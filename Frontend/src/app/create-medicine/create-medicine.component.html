@@ -1,0 +1,49 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+  <a class="navbar-brand" routerLink="/home">ABHRADIP HOSPITALS</a>
+  <div class="ms-auto">
+    <a class="btn btn-danger" routerLink="/home">Logout</a>
+  </div>
+</nav>
+
+<main class="container py-4">
+  <h1 class="h2 text-center mb-4">Add Medicine</h1>
+
+  @if (errorMessage) {
+    <div class="alert alert-danger" role="alert">{{ errorMessage }}</div>
+  }
+
+  <form (ngSubmit)="saveMedicine()">
+    <div class="mb-3">
+      <label for="drugName" class="form-label">Medicine name</label>
+      <input
+        id="drugName"
+        type="text"
+        class="form-control"
+        [(ngModel)]="medicine.drugName"
+        name="drugName"
+        required
+      />
+    </div>
+
+    <div class="mb-3">
+      <label for="stock" class="form-label">Stock</label>
+      <input
+        id="stock"
+        type="number"
+        class="form-control"
+        [(ngModel)]="medicine.stock"
+        name="stock"
+        min="0"
+        step="1"
+        required
+      />
+    </div>
+
+    <div class="d-flex gap-2">
+      <button type="submit" class="btn btn-success" [disabled]="isSaving">
+        {{ isSaving ? 'Saving...' : 'Add Medicine' }}
+      </button>
+      <a class="btn btn-secondary" routerLink="/medicine">Cancel</a>
+    </div>
+  </form>
+</main>

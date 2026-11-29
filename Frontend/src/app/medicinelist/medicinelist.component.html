@@ -29,9 +29,9 @@
       <h1 class="h2 mb-1">Medicines</h1>
       <p class="text-secondary mb-0">View Medicines</p>
     </div>
-    <!-- <a class="btn btn-primary" routerLink="/create-patient" [queryParams]="{ returnTo: '/doctor' }">
-      <span aria-hidden="true">+</span> Add Patient
-    </a> -->
+    <a class="btn btn-primary" routerLink="/create-medicine">
+      <span aria-hidden="true">+</span> Add Medicine
+    </a>
   </header>
 
   @if (actionErrorMessage) {
@@ -58,7 +58,7 @@
             </tr>
           } @empty {
             <tr>
-              <td colspan="3" class="text-center text-secondary py-4">No medicines found.</td>
+              <td colspan="2" class="text-center text-secondary py-4">No medicines found.</td>
             </tr>
           }
         </tbody>

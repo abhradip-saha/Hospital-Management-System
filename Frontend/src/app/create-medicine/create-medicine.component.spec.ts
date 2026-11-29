@@ -1,0 +1,45 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormsModule } from '@angular/forms';
+import { Router, RouterModule } from '@angular/router';
+import { of } from 'rxjs';
+import { vi } from 'vitest';
+import { MedicineService } from '../service/medicine.service';
+import { CreateMedicineComponent } from './create-medicine.component';
+
+describe('CreateMedicineComponent', () => {
+  let fixture: ComponentFixture<CreateMedicineComponent>;
+  let component: CreateMedicineComponent;
+  let createMedicine: ReturnType<typeof vi.fn>;
+  let router: Router;
+
+  beforeEach(async () => {
+    const medicineService = {
+      createMedicine: vi.fn(() => of({ id: 1, drugName: 'Paracetamol', stock: '20' })),
+    };
+
+    await TestBed.configureTestingModule({
+      declarations: [CreateMedicineComponent],
+      imports: [FormsModule, RouterModule.forRoot([])],
+      providers: [{ provide: MedicineService, useValue: medicineService }],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(CreateMedicineComponent);
+    component = fixture.componentInstance;
+    createMedicine = medicineService.createMedicine;
+    router = TestBed.inject(Router);
+    vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    fixture.detectChanges();
+  });
+
+  it('creates a medicine and returns to the medicine list', () => {
+    component.medicine = { drugName: 'Paracetamol', stock: '20' };
+
+    component.saveMedicine();
+
+    expect(createMedicine).toHaveBeenCalledWith({
+      drugName: 'Paracetamol',
+      stock: '20',
+    });
+    expect(router.navigate).toHaveBeenCalledWith(['/medicine']);
+  });
+});

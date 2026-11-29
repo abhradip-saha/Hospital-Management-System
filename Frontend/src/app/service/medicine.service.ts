@@ -14,4 +14,8 @@ export class MedicineService {
   getMedicines():Observable<MedicineClass[]> {
     return this.httpClient.get<MedicineClass[]>(`${this.baseUrl}`);
   }
+
+  createMedicine(medicine: Omit<MedicineClass, 'id'>): Observable<MedicineClass> {
+    return this.httpClient.post<MedicineClass>(`${this.baseUrl}/insert`, medicine);
+  }
 }

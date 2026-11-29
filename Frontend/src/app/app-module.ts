@@ -12,6 +12,7 @@ import { PatientFormComponent } from './patient-form/patient-form.component';
 import { HomeComponent } from './home/home.component';
 import { DoctordashComponent } from './doctordash/doctordash.component';
 import { MedicinelistComponent } from './medicinelist/medicinelist.component';
+import { CreateMedicineComponent } from './create-medicine/create-medicine.component';
 
 @NgModule({
   declarations: [
@@ -23,6 +24,7 @@ import { MedicinelistComponent } from './medicinelist/medicinelist.component';
     HomeComponent,
     DoctordashComponent,
     MedicinelistComponent,
+    CreateMedicineComponent,
   ],
   imports: [BrowserModule, AppRoutingModule, HttpClientModule, FormsModule],
   providers: [provideBrowserGlobalErrorListeners()],

@@ -10,6 +10,7 @@ import { CreateAppointmmentComponent } from './create-appointmment/create-appoin
 import { FormsModule } from '@angular/forms';
 import { PatientFormComponent } from './patient-form/patient-form.component';
 import { HomeComponent } from './home/home.component';
+import { DoctordashComponent } from './doctordash/doctordash.component';
 
 @NgModule({
   declarations: [
@@ -19,6 +20,7 @@ import { HomeComponent } from './home/home.component';
     CreateAppointmmentComponent,
     PatientFormComponent,
     HomeComponent,
+    DoctordashComponent,
   ],
   imports: [BrowserModule, AppRoutingModule, HttpClientModule, FormsModule],
   providers: [provideBrowserGlobalErrorListeners()],

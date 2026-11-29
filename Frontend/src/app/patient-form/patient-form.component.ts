@@ -15,6 +15,7 @@ export class PatientFormComponent {
   isEditMode = false;
   isLoading = false;
   patientLoaded = false;
+  returnRoute: '/admin' | '/doctor' = '/admin';
   private patientId: number | null = null;
 
   constructor(
@@ -24,6 +25,10 @@ export class PatientFormComponent {
   ) {}
 
   ngOnInit(): void {
+    if (this.route.snapshot.queryParamMap.get('returnTo') === '/doctor') {
+      this.returnRoute = '/doctor';
+    }
+
     const idParam = this.route.snapshot.paramMap.get('id');
     if (idParam === null) {
       return;
@@ -114,6 +119,6 @@ export class PatientFormComponent {
   }
 
   goToPatientList(): void {
-    this.router.navigate(['/admin']);
+    this.router.navigate([this.returnRoute]);
   }
 }

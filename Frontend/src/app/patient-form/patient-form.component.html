@@ -1,5 +1,5 @@
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-  <a class="navbar-brand text-white" routerLink="/admin">ABHRADIP HOSPITALS</a>
+  <a class="navbar-brand text-white" routerLink="/home">ABHRADIP HOSPITALS</a>
   <div class="ms-auto">
     <a class="btn btn-danger" routerLink="/home">Logout</a>
   </div>
@@ -45,7 +45,7 @@
       </div>
       <div class="d-flex gap-2 mt-3">
         <button type="submit" class="btn btn-success">{{ isEditMode ? 'Update' : 'Submit' }}</button>
-        <button type="button" class="btn btn-secondary" routerLink="/admin">Cancel</button>
+        <button type="button" class="btn btn-secondary" [routerLink]="returnRoute">Cancel</button>
       </div>
     </form>
   }

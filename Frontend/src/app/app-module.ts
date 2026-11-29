@@ -6,12 +6,20 @@ import { App } from './app.component';
 import { Admindash } from './admindash/admindash.component';
 import { HttpClientModule } from '@angular/common/http';
 import { Appointment } from './appointment/appointment.component';
-import { CreateAppointmmentComponent } from './create-appointmment.component/create-appointmment.component';
+import { CreateAppointmmentComponent } from './create-appointmment/create-appointmment.component';
 import { FormsModule } from '@angular/forms';
 import { PatientFormComponent } from './patient-form/patient-form.component';
+import { HomeComponent } from './home/home.component';
 
 @NgModule({
-  declarations: [App, Admindash, Appointment, CreateAppointmmentComponent, PatientFormComponent],
+  declarations: [
+    App,
+    Admindash,
+    Appointment,
+    CreateAppointmmentComponent,
+    PatientFormComponent,
+    HomeComponent,
+  ],
   imports: [BrowserModule, AppRoutingModule, HttpClientModule, FormsModule],
   providers: [provideBrowserGlobalErrorListeners()],
   bootstrap: [App],

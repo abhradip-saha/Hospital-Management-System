@@ -2,8 +2,9 @@ import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { Admindash } from './admindash/admindash.component';
 import { Appointment } from './appointment/appointment.component';
-import { CreateAppointmmentComponent } from './create-appointmment.component/create-appointmment.component';
+import { CreateAppointmmentComponent } from './create-appointmment/create-appointmment.component';
 import { PatientFormComponent } from './patient-form/patient-form.component';
+import { HomeComponent } from './home/home.component';
 
 const routes: Routes = [
   { path: 'admin', component: Admindash },
@@ -12,7 +13,8 @@ const routes: Routes = [
   { path: 'edit-appointment/:id', component: CreateAppointmmentComponent },
   { path: 'create-patient', component: PatientFormComponent },
   { path: 'edit-patient/:id', component: PatientFormComponent },
-  { path: '', redirectTo: '/admin', pathMatch: 'full' }
+  { path:'home', component: HomeComponent },
+  { path: '', redirectTo: '/home', pathMatch: 'full' }
 ];
 
 @NgModule({

@@ -11,6 +11,7 @@ import { FormsModule } from '@angular/forms';
 import { PatientFormComponent } from './patient-form/patient-form.component';
 import { HomeComponent } from './home/home.component';
 import { DoctordashComponent } from './doctordash/doctordash.component';
+import { MedicinelistComponent } from './medicinelist/medicinelist.component';
 
 @NgModule({
   declarations: [
@@ -21,6 +22,7 @@ import { DoctordashComponent } from './doctordash/doctordash.component';
     PatientFormComponent,
     HomeComponent,
     DoctordashComponent,
+    MedicinelistComponent,
   ],
   imports: [BrowserModule, AppRoutingModule, HttpClientModule, FormsModule],
   providers: [provideBrowserGlobalErrorListeners()],

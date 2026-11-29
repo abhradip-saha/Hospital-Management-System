@@ -6,6 +6,7 @@ import { CreateAppointmmentComponent } from './create-appointmment/create-appoin
 import { PatientFormComponent } from './patient-form/patient-form.component';
 import { HomeComponent } from './home/home.component';
 import { DoctordashComponent } from './doctordash/doctordash.component';
+import { MedicinelistComponent } from './medicinelist/medicinelist.component';
 
 const routes: Routes = [
   { path: 'admin', component: Admindash },
@@ -17,6 +18,7 @@ const routes: Routes = [
   { path:'home', component: HomeComponent },
   { path: '', redirectTo: '/home', pathMatch: 'full' },
   { path: 'doctor', component: DoctordashComponent },
+  { path: 'medicine', component: MedicinelistComponent }
 ];
 
 @NgModule({

@@ -1,0 +1,68 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+  <a class="navbar-brand" routerLink="/home">ABHRADIP HOSPITALS</a>
+  <button
+    class="navbar-toggler"
+    type="button"
+    data-bs-toggle="collapse"
+    data-bs-target="#navbarSupportedContent"
+    aria-controls="navbarSupportedContent"
+    aria-expanded="false"
+    aria-label="Toggle navigation"
+  >
+    <span class="navbar-toggler-icon"></span>
+  </button>
+  <div class="collapse navbar-collapse" id="navbarSupportedContent">
+    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+      <li class="nav-item">
+        <a class="nav-link" routerLink="/doctor">View Patients</a>
+      </li>
+    </ul>
+    <a class="btn btn-danger" routerLink="/home">Logout</a>
+  </div>
+</nav>
+
+<main class="container py-4">
+  <header
+    class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4"
+  >
+    <div>
+      <h1 class="h2 mb-1">Medicines</h1>
+      <p class="text-secondary mb-0">View Medicines</p>
+    </div>
+    <!-- <a class="btn btn-primary" routerLink="/create-patient" [queryParams]="{ returnTo: '/doctor' }">
+      <span aria-hidden="true">+</span> Add Patient
+    </a> -->
+  </header>
+
+  @if (actionErrorMessage) {
+    <div class="alert alert-danger" role="alert">{{ actionErrorMessage }}</div>
+  }
+
+  <section class="card shadow-sm">
+    <div class="card-header bg-white">
+      <h2 class="h5 mb-0">Current Medicines</h2>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-striped table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Medicine</th>
+            <th>Stock</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (medicine of medicines(); track medicine.id) {
+            <tr>
+              <td>{{ medicine.drugName }}</td>
+              <td>{{ medicine.stock }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="3" class="text-center text-secondary py-4">No medicines found.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>

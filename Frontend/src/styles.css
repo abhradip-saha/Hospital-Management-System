@@ -60,6 +60,7 @@ body {
 .table-responsive > .table {
   width: 100%;
   min-width: 720px;
+  table-layout: fixed;
 }
 
 .card {
@@ -100,8 +101,106 @@ body {
 
 .table-responsive th,
 .table-responsive td {
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
   vertical-align: middle;
+}
+
+.admin-patient-table th:nth-child(1),
+.admin-patient-table td:nth-child(1) {
+  width: 25%;
+}
+
+.admin-patient-table th:nth-child(2),
+.admin-patient-table td:nth-child(2) {
+  width: 12%;
+}
+
+.admin-patient-table th:nth-child(3),
+.admin-patient-table td:nth-child(3),
+.admin-patient-table th:nth-child(4),
+.admin-patient-table td:nth-child(4) {
+  width: 15%;
+}
+
+.admin-patient-table th:nth-child(5),
+.admin-patient-table td:nth-child(5) {
+  width: 33%;
+}
+
+.doctor-patient-table th:nth-child(1),
+.doctor-patient-table td:nth-child(1) {
+  width: 20%;
+}
+
+.doctor-patient-table th:nth-child(2),
+.doctor-patient-table td:nth-child(2) {
+  width: 8%;
+}
+
+.doctor-patient-table th:nth-child(3),
+.doctor-patient-table td:nth-child(3) {
+  width: 14%;
+}
+
+.doctor-patient-table th:nth-child(4),
+.doctor-patient-table td:nth-child(4) {
+  width: 10%;
+}
+
+.doctor-patient-table th:nth-child(5),
+.doctor-patient-table td:nth-child(5) {
+  width: 18%;
+}
+
+.doctor-patient-table th:nth-child(6),
+.doctor-patient-table td:nth-child(6) {
+  width: 12%;
+}
+
+.doctor-patient-table th:nth-child(7),
+.doctor-patient-table td:nth-child(7) {
+  width: 18%;
+}
+
+.appointment-table th:nth-child(1),
+.appointment-table td:nth-child(1) {
+  width: 25%;
+}
+
+.appointment-table th:nth-child(2),
+.appointment-table td:nth-child(2) {
+  width: 12%;
+}
+
+.appointment-table th:nth-child(3),
+.appointment-table td:nth-child(3) {
+  width: 28%;
+}
+
+.appointment-table th:nth-child(4),
+.appointment-table td:nth-child(4) {
+  width: 15%;
+}
+
+.appointment-table th:nth-child(5),
+.appointment-table td:nth-child(5) {
+  width: 20%;
+}
+
+.medicine-table th:nth-child(1),
+.medicine-table td:nth-child(1) {
+  width: 40%;
+}
+
+.medicine-table th:nth-child(2),
+.medicine-table td:nth-child(2) {
+  width: 20%;
+}
+
+.medicine-table th:nth-child(3),
+.medicine-table td:nth-child(3) {
+  width: 40%;
 }
 
 .btn {
@@ -205,6 +304,81 @@ body {
 .action-buttons .btn:focus-visible {
   outline: 0;
   box-shadow: 0 0 0 0.2rem rgba(52, 64, 84, 0.2);
+}
+
+@media (max-width: 991.98px) {
+  .table-responsive {
+    overflow: visible;
+  }
+
+  .table-responsive > .table {
+    min-width: 0;
+    display: block;
+    table-layout: auto;
+  }
+
+  .table-responsive > .table > thead {
+    display: none;
+  }
+
+  .table-responsive > .table > tbody {
+    display: block;
+  }
+
+  .table-responsive > .table > tbody > tr {
+    display: block;
+    width: 100%;
+    margin-bottom: 0.75rem;
+    overflow: hidden;
+    border: 1px solid var(--surface-border);
+    border-radius: 0.65rem;
+    background-color: #fff;
+    box-shadow: 0 0.125rem 0.5rem rgba(16, 24, 40, 0.05);
+  }
+
+  .table-striped > tbody > tr > td {
+    background-color: #fff !important;
+  }
+
+  .table-responsive > .table > tbody > tr > td {
+    display: grid;
+    width: auto !important;
+    min-width: 0;
+    grid-template-columns: minmax(7rem, 0.4fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 0.75rem;
+    padding: 0.7rem 0.85rem;
+    border-bottom: 1px solid #eef1f5;
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: break-word;
+  }
+
+  .table-responsive > .table > tbody > tr > td:last-child {
+    border-bottom: 0;
+  }
+
+  .table-responsive > .table > tbody > tr > td::before {
+    content: attr(data-label);
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.025em;
+    text-transform: uppercase;
+  }
+
+  .table-responsive > .table > tbody > tr > td[colspan] {
+    display: block;
+    text-align: center;
+  }
+
+  .table-responsive > .table > tbody > tr > td[colspan]::before {
+    content: none;
+  }
+
+  .action-buttons .btn {
+    flex: 0 1 auto;
+  }
 }
 
 @media (max-width: 575.98px) {

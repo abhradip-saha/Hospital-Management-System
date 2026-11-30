@@ -41,10 +41,9 @@
       <h2 class="h5 mb-0">Current Patients</h2>
     </div>
     <div class="table-responsive">
-      <table class="table table-striped table-hover align-middle mb-0">
+      <table class="table table-striped table-hover align-middle mb-0 admin-patient-table">
         <thead>
           <tr>
-            <th>ID</th>
             <th>Name</th>
             <th>Age</th>
             <th>Fees</th>
@@ -55,12 +54,11 @@
         <tbody>
           @for (patient of patients(); track patient.id) {
             <tr>
-              <td>{{ patient.id }}</td>
-              <td>{{ patient.name }}</td>
-              <td>{{ patient.age }}</td>
-              <td>{{ patient.fees }}</td>
-              <td>{{ patient.urgency }}</td>
-              <td>
+              <td data-label="Name">{{ patient.name }}</td>
+              <td data-label="Age">{{ patient.age }}</td>
+              <td data-label="Fees">{{ patient.fees }}</td>
+              <td data-label="Urgency">{{ patient.urgency }}</td>
+              <td data-label="Action">
                 <div class="action-buttons">
                   <button (click)="updatePatient(patient)" class="btn btn-primary">Update</button>
                   <button (click)="deletePatient(patient.id)" class="btn btn-danger">Delete</button>
@@ -69,7 +67,7 @@
             </tr>
           } @empty {
             <tr>
-              <td colspan="9" class="text-center text-secondary py-4">No patients found.</td>
+              <td colspan="5" class="text-center text-secondary py-4">No patients found.</td>
             </tr>
           }
         </tbody>

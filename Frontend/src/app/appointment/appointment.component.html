@@ -41,10 +41,9 @@
       <h2 class="h5 mb-0">Current Appointments</h2>
     </div>
     <div class="table-responsive">
-      <table class="table table-striped table-hover align-middle mb-0">
+      <table class="table table-striped table-hover align-middle mb-0 appointment-table">
         <thead>
           <tr>
-            <th>ID</th>
             <th>Name</th>
             <th>Age</th>
             <th>Symptoms</th>
@@ -55,12 +54,11 @@
         <tbody>
           @for (appointment of appointments(); track appointment.id) {
             <tr>
-              <td>{{ appointment.id }}</td>
-              <td>{{ appointment.name }}</td>
-              <td>{{ appointment.age }}</td>
-              <td>{{ appointment.symptoms }}</td>
-              <td>{{ appointment.number }}</td>
-              <td>
+              <td data-label="Name">{{ appointment.name }}</td>
+              <td data-label="Age">{{ appointment.age }}</td>
+              <td data-label="Symptoms">{{ appointment.symptoms }}</td>
+              <td data-label="Number">{{ appointment.number }}</td>
+              <td data-label="Action">
                 <div class="action-buttons">
                   <button (click)="updateAppointment(appointment)" class="btn btn-primary">Update</button>
                   <button (click)="deleteAppointment(appointment.id)" class="btn btn-danger">Delete</button>
@@ -69,7 +67,7 @@
             </tr>
           } @empty {
             <tr>
-              <td colspan="6" class="text-center text-secondary py-4">No appointments found.</td>
+              <td colspan="5" class="text-center text-secondary py-4">No appointments found.</td>
             </tr>
           }
         </tbody>

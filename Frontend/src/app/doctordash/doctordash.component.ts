@@ -28,4 +28,17 @@ export class DoctordashComponent {
       this.patients.set(data);
     });
   }
+
+  updatePatient(patient: Patient): void {
+    if (patient.id === undefined) {
+      this.actionErrorMessage = 'Cannot update this patient because its ID is missing.';
+      return;
+    }
+
+    this.actionErrorMessage = '';
+    this.router.navigate(['/edit-patient', patient.id], {
+      queryParams: { returnTo: '/doctor' },
+      state: { patient },
+    });
+  }
 }

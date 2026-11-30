@@ -80,6 +80,38 @@ body {
   font-weight: 600;
 }
 
+.table-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--surface-border);
+  background-color: #fff;
+}
+
+.table-tools .table-search {
+  flex: 1 1 16rem;
+  min-width: min(100%, 14rem);
+}
+
+.table-tools .form-select {
+  flex: 0 1 12rem;
+  min-width: 10rem;
+}
+
+.table-tools .form-control,
+.table-tools .form-select {
+  min-height: 2.7rem;
+  border-color: #d0d5dd;
+  border-radius: 0.5rem;
+}
+
+.table-tools .btn {
+  flex: 0 0 auto;
+  min-height: 2.7rem;
+}
+
 .table {
   color: #344054;
 }
@@ -385,6 +417,20 @@ body {
   main.container,
   main.container-fluid {
     padding-inline: 0.75rem;
+  }
+
+  .table-tools {
+    padding: 0.85rem;
+  }
+
+  .table-tools .table-search,
+  .table-tools .form-select {
+    flex-basis: 100%;
+    min-width: 0;
+  }
+
+  .table-tools .btn {
+    width: 100%;
   }
 
   .action-buttons .btn {

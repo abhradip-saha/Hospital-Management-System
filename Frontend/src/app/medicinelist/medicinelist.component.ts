@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import { MedicineService } from '../service/medicine.service';
 import { MedicineClass } from '../class/medicine.class';
 import { Router } from '@angular/router';
@@ -12,6 +12,24 @@ import { Router } from '@angular/router';
 export class MedicinelistComponent {
 
   medicines = signal<MedicineClass[]>([]);
+  searchTerm = signal('');
+  stockFilter = signal<'all' | 'in-stock' | 'out-of-stock'>('all');
+  filteredMedicines = computed(() => {
+    const query = this.searchTerm().trim().toLocaleLowerCase();
+    const stockFilter = this.stockFilter();
+
+    return this.medicines().filter((medicine) => {
+      const matchesSearch = [medicine.drugName, medicine.stock]
+        .some((value) => value.toLocaleLowerCase().includes(query));
+      const hasStock = Number(medicine.stock) > 0;
+      const matchesStock =
+        stockFilter === 'all' ||
+        (stockFilter === 'in-stock' && hasStock) ||
+        (stockFilter === 'out-of-stock' && !hasStock);
+
+      return matchesSearch && matchesStock;
+    });
+  });
   actionErrorMessage = '';
 
   constructor(
@@ -28,6 +46,11 @@ export class MedicinelistComponent {
     this.medicineService.getMedicines().subscribe((data) => {
       this.medicines.set(data);
     });
+  }
+
+  clearFilters(): void {
+    this.searchTerm.set('');
+    this.stockFilter.set('all');
   }
 
   updateMedicine(medicine: MedicineClass): void {

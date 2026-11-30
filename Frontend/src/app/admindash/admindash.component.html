@@ -40,6 +40,30 @@
     <div class="card-header bg-white">
       <h2 class="h5 mb-0">Current Patients</h2>
     </div>
+    <div class="table-tools">
+      <label class="visually-hidden" for="admin-patient-search">Search patients</label>
+      <input
+        id="admin-patient-search"
+        class="form-control table-search"
+        type="search"
+        placeholder="Search patients..."
+        [ngModel]="searchTerm()"
+        (ngModelChange)="searchTerm.set($event)"
+      />
+      <label class="visually-hidden" for="admin-urgency-filter">Filter by urgency</label>
+      <select
+        id="admin-urgency-filter"
+        class="form-select"
+        [ngModel]="urgencyFilter()"
+        (ngModelChange)="urgencyFilter.set($event)"
+      >
+        <option value="">All urgency</option>
+        @for (urgency of urgencyOptions(); track urgency) {
+          <option [value]="urgency">{{ urgency }}</option>
+        }
+      </select>
+      <button type="button" class="btn btn-outline-secondary" (click)="clearFilters()">Clear</button>
+    </div>
     <div class="table-responsive">
       <table class="table table-striped table-hover align-middle mb-0 admin-patient-table">
         <thead>
@@ -52,7 +76,7 @@
           </tr>
         </thead>
         <tbody>
-          @for (patient of patients(); track patient.id) {
+          @for (patient of filteredPatients(); track patient.id) {
             <tr>
               <td data-label="Name">{{ patient.name }}</td>
               <td data-label="Age">{{ patient.age }}</td>
@@ -67,7 +91,7 @@
             </tr>
           } @empty {
             <tr>
-              <td colspan="5" class="text-center text-secondary py-4">No patients found.</td>
+              <td colspan="5" class="text-center text-secondary py-4">No patients match the current search or filters.</td>
             </tr>
           }
         </tbody>

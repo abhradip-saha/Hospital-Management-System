@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import { AppointmentService } from '../service/appointment.service';
 import { AppointmentClass } from '../class/appointment.class';
 import { Router } from '@angular/router';
@@ -11,6 +11,27 @@ import { Router } from '@angular/router';
 })
 export class Appointment {
   appointments = signal<AppointmentClass[]>([]);
+  searchTerm = signal('');
+  symptomsFilter = signal('');
+  symptomsOptions = computed(() =>
+    [...new Set(this.appointments().map((appointment) => appointment.symptoms).filter(Boolean))]
+      .sort((first, second) => first.localeCompare(second)),
+  );
+  filteredAppointments = computed(() => {
+    const query = this.searchTerm().trim().toLocaleLowerCase();
+    const symptoms = this.symptomsFilter();
+
+    return this.appointments().filter((appointment) => {
+      const matchesSearch = [
+        appointment.name,
+        appointment.age,
+        appointment.symptoms,
+        appointment.number,
+      ].some((value) => value.toLocaleLowerCase().includes(query));
+
+      return matchesSearch && (!symptoms || appointment.symptoms === symptoms);
+    });
+  });
   actionErrorMessage = '';
 
   constructor(private appointmentService: AppointmentService, private router: Router) {}
@@ -22,6 +43,11 @@ export class Appointment {
     this.appointmentService.getAllAppointments().subscribe((data) => {
       this.appointments.set(data);
     });
+  }
+
+  clearFilters(): void {
+    this.searchTerm.set('');
+    this.symptomsFilter.set('');
   }
   updateAppointment(appointment: AppointmentClass) {
     if (appointment.id === undefined) {

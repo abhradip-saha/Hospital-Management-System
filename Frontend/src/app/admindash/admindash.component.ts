@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import { Patient } from '../class/patient.class';
 import { PatientService } from '../service/patient.service';
 import { Router } from '@angular/router';
@@ -11,6 +11,27 @@ import { Router } from '@angular/router';
 })
 export class Admindash {
   patients = signal<Patient[]>([]);
+  searchTerm = signal('');
+  urgencyFilter = signal('');
+  urgencyOptions = computed(() =>
+    [...new Set(this.patients().map((patient) => patient.urgency).filter(Boolean))]
+      .sort((first, second) => first.localeCompare(second)),
+  );
+  filteredPatients = computed(() => {
+    const query = this.searchTerm().trim().toLocaleLowerCase();
+    const urgency = this.urgencyFilter();
+
+    return this.patients().filter((patient) => {
+      const matchesSearch = [
+        patient.name,
+        patient.age,
+        patient.fees,
+        patient.urgency,
+      ].some((value) => value.toLocaleLowerCase().includes(query));
+
+      return matchesSearch && (!urgency || patient.urgency === urgency);
+    });
+  });
 
   actionErrorMessage = '';
 
@@ -27,6 +48,11 @@ export class Admindash {
     this.patientService.getPatientList().subscribe((data) => {
       this.patients.set(data);
     });
+  }
+
+  clearFilters(): void {
+    this.searchTerm.set('');
+    this.urgencyFilter.set('');
   }
 
   updatePatient(patient: Patient): void {

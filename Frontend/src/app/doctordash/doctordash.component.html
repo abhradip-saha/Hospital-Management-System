@@ -65,7 +65,10 @@
               <td>{{ patient.prescription }}</td>
               <td>{{ patient.urgency }}</td>
               <td>
-                <button (click)="updatePatient(patient)" class="btn btn-primary">Update</button>
+                <div class="d-flex gap-2">
+                  <button (click)="updatePatient(patient)" class="btn btn-primary">Update</button>
+                  <button (click)="deletePatient(patient.id)" class="btn btn-danger">Delete</button>
+                </div>
               </td>
             </tr>
           } @empty {

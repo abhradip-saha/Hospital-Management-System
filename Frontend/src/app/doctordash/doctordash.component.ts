@@ -41,4 +41,20 @@ export class DoctordashComponent {
       state: { patient },
     });
   }
+
+  deletePatient(id: number | undefined): void {
+    if (id === undefined) {
+      this.actionErrorMessage = 'Cannot delete this patient because its ID is missing.';
+      return;
+    }
+
+    this.actionErrorMessage = '';
+    this.patientService.deletePatient(id).subscribe({
+      next: () => this.getPatients(),
+      error: (error: unknown) => {
+        console.error('Failed to delete patient:', error);
+        this.actionErrorMessage = 'Unable to delete the patient. Please try again.';
+      },
+    });
+  }
 }

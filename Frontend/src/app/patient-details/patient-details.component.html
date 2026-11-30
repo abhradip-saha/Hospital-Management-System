@@ -1,0 +1,43 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+  <a class="navbar-brand" routerLink="/doctor">ABHRADIP HOSPITALS</a>
+  <div class="ms-auto">
+    <a class="btn btn-danger" routerLink="/home">Logout</a>
+  </div>
+</nav>
+
+<main class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h2 mb-0">Patient Details</h1>
+  </div>
+
+  @if (errorMessage) {
+    <div class="alert alert-danger" role="alert">{{ errorMessage }}</div>
+  }
+  @if (isLoading) {
+    <div class="alert alert-info" role="status">Loading patient...</div>
+  }
+  @if (!isLoading && !errorMessage) {
+    <section class="card shadow-sm">
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-sm-3">Name</dt>
+          <dd class="col-sm-9">{{ patient.name }}</dd>
+          <dt class="col-sm-3">Age</dt>
+          <dd class="col-sm-9">{{ patient.age }}</dd>
+          <dt class="col-sm-3">Blood Group</dt>
+          <dd class="col-sm-9">{{ patient.blood }}</dd>
+          <dt class="col-sm-3">Dose</dt>
+          <dd class="col-sm-9">{{ patient.dose }}</dd>
+          <dt class="col-sm-3">Prescription</dt>
+          <dd class="col-sm-9">{{ patient.prescription }}</dd>
+          <dt class="col-sm-3">Fees</dt>
+          <dd class="col-sm-9">{{ patient.fees }}</dd>
+          <dt class="col-sm-3">Urgency</dt>
+          <dd class="col-sm-9">{{ patient.urgency }}</dd>
+        </dl>
+      </div>
+    </section>
+    <button type="button" class="btn btn-secondary mt-3 back-button" (click)="goToDoctorDashboard()">Back</button>
+  }
+  
+</main>

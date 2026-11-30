@@ -42,6 +42,18 @@ export class DoctordashComponent {
     });
   }
 
+  viewPatient(patient: Patient): void {
+    if (patient.id === undefined) {
+      this.actionErrorMessage = 'Cannot view this patient because its ID is missing.';
+      return;
+    }
+
+    this.actionErrorMessage = '';
+    this.router.navigate(['/view-patient', patient.id], {
+      state: { patient },
+    });
+  }
+
   deletePatient(id: number | undefined): void {
     if (id === undefined) {
       this.actionErrorMessage = 'Cannot delete this patient because its ID is missing.';

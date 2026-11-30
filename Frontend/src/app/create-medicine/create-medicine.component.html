@@ -6,7 +6,7 @@
 </nav>
 
 <main class="container py-4">
-  <h1 class="h2 text-center mb-4">Add Medicine</h1>
+  <h1 class="h2 text-center mb-4">{{ isEditMode ? 'Update Medicine' : 'Add Medicine' }}</h1>
 
   @if (errorMessage) {
     <div class="alert alert-danger" role="alert">{{ errorMessage }}</div>
@@ -41,7 +41,7 @@
 
     <div class="d-flex gap-2">
       <button type="submit" class="btn btn-success" [disabled]="isSaving">
-        {{ isSaving ? 'Saving...' : 'Add Medicine' }}
+        {{ isSaving ? 'Saving...' : (isEditMode ? 'Update' : 'Add Medicine') }}
       </button>
       <a class="btn btn-secondary" routerLink="/medicine">Cancel</a>
     </div>

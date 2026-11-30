@@ -48,6 +48,7 @@
           <tr>
             <th>Medicine</th>
             <th>Stock</th>
+            <th>Action</th>
           </tr>
         </thead>
         <tbody>
@@ -55,10 +56,16 @@
             <tr>
               <td>{{ medicine.drugName }}</td>
               <td>{{ medicine.stock }}</td>
+              <td>
+                <div class="d-flex gap-2">
+                  <button (click)="updateMedicine(medicine)" class="btn btn-primary">Update</button>
+                  <button (click)="deleteMedicine(medicine.id)" class="btn btn-danger">Delete</button>
+                </div>
+              </td>
             </tr>
           } @empty {
             <tr>
-              <td colspan="2" class="text-center text-secondary py-4">No medicines found.</td>
+              <td colspan="3" class="text-center text-secondary py-4">No medicines found.</td>
             </tr>
           }
         </tbody>

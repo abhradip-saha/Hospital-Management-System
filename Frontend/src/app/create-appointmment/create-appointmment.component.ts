@@ -14,6 +14,7 @@ export class CreateAppointmmentComponent {
   errorMessage: string | null = null;
   isEditMode = false;
   isLoading = false;
+  isSaving = false;
   appointmentLoaded = false;
   private appointmentId: number | null = null;
 
@@ -79,18 +80,22 @@ export class CreateAppointmmentComponent {
 
   saveAppointment(): void {
     this.errorMessage = null;
+    this.isSaving = true;
     const handleSuccess = (data: AppointmentClass) => {
       console.log(this.isEditMode ? 'Appointment updated:' : 'Appointment created:', data);
+      this.isSaving = false;
       this.goToAppointment();
     };
     const handleError = (error: unknown) => {
       console.error(`Failed to ${this.isEditMode ? 'update' : 'create'} appointment:`, error);
       this.errorMessage = `Unable to ${this.isEditMode ? 'update' : 'create'} the appointment. Please try again.`;
+      this.isSaving = false;
     };
 
     if (this.isEditMode) {
       if (this.appointmentId === null) {
         this.errorMessage = 'A valid appointment ID is required to update this appointment.';
+        this.isSaving = false;
         return;
       }
 

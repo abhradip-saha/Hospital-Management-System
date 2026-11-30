@@ -14,6 +14,7 @@ export class PatientFormComponent {
   errorMessage: string | null = null;
   isEditMode = false;
   isLoading = false;
+  isSaving = false;
   patientLoaded = false;
   returnRoute: '/admin' | '/doctor' = '/admin';
   private patientId: number | null = null;
@@ -90,18 +91,22 @@ export class PatientFormComponent {
 
   savePatient(): void {
     this.errorMessage = null;
+    this.isSaving = true;
     const handleSuccess = (patient: Patient) => {
       console.log(this.isEditMode ? 'Patient updated:' : 'Patient created:', patient);
+      this.isSaving = false;
       this.goToPatientList();
     };
     const handleError = (error: unknown) => {
       console.error(`Failed to ${this.isEditMode ? 'update' : 'create'} patient:`, error);
       this.errorMessage = `Unable to ${this.isEditMode ? 'update' : 'create'} the patient. Please try again.`;
+      this.isSaving = false;
     };
 
     if (this.isEditMode) {
       if (this.patientId === null) {
         this.errorMessage = 'A valid patient ID is required to update this patient.';
+        this.isSaving = false;
         return;
       }
 

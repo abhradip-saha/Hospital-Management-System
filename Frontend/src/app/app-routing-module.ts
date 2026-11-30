@@ -23,6 +23,7 @@ const routes: Routes = [
   { path: 'doctor', component: DoctordashComponent },
   { path: 'medicine', component: MedicinelistComponent },
   { path: 'create-medicine', component: CreateMedicineComponent },
+  { path: 'edit-medicine/:id', component: CreateMedicineComponent },
 ];
 
 @NgModule({

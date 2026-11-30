@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { of } from 'rxjs';
 import { vi } from 'vitest';
 import { MedicineService } from '../service/medicine.service';
@@ -15,12 +15,24 @@ describe('CreateMedicineComponent', () => {
   beforeEach(async () => {
     const medicineService = {
       createMedicine: vi.fn(() => of({ id: 1, drugName: 'Paracetamol', stock: '20' })),
+      getMedicineById: vi.fn(() => of({ id: 1, drugName: 'Paracetamol', stock: '20' })),
+      updateMedicine: vi.fn(() => of({ id: 1, drugName: 'Paracetamol', stock: '20' })),
     };
 
     await TestBed.configureTestingModule({
       declarations: [CreateMedicineComponent],
       imports: [FormsModule, RouterModule.forRoot([])],
-      providers: [{ provide: MedicineService, useValue: medicineService }],
+      providers: [
+        { provide: MedicineService, useValue: medicineService },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: {
+              paramMap: { get: () => null },
+            },
+          },
+        },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CreateMedicineComponent);

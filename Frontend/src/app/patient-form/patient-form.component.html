@@ -14,7 +14,7 @@
     <div class="alert alert-info" role="status">Loading patient...</div>
   }
   @if (!isEditMode || patientLoaded) {
-    <form (ngSubmit)="savePatient()">
+    <form class="form-card" (ngSubmit)="savePatient()">
       <div class="form-group">
         <label for="name">Name:</label>
         <input id="name" type="text" class="form-control" [(ngModel)]="patient.name" name="name" required />

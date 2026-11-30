@@ -1,4 +1,4 @@
-<nav style="margin: auto" class="navbar navbar-expand-lg navbar-dark bg-dark">
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
   <a style="color: white" class="navbar-brand" routerLink="/home">ABHRADIP HOSPITALS</a>
   <button
     class="navbar-toggler"
@@ -40,7 +40,7 @@
         <div class="alert alert-info" role="status">Loading appointment...</div>
     }
     @if (!isEditMode || appointmentLoaded) {
-    <form (ngSubmit)="onSubmit()">
+    <form class="form-card" (ngSubmit)="onSubmit()">
         <div class="form-group">
             <label for="name">Name:</label>
             <input

@@ -1,1 +1,36 @@
 /* You can add global styles to this file, and also import other style files */
+
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.table-responsive > .table {
+  width: 100%;
+  min-width: 720px;
+}
+
+.table-responsive th,
+.table-responsive td {
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.action-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+@media (max-width: 575.98px) {
+  main.container,
+  main.container-fluid {
+    padding-inline: 0.75rem;
+  }
+
+  .action-buttons .btn {
+    flex: 1 1 auto;
+  }
+}

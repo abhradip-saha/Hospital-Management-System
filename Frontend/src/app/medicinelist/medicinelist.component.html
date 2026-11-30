@@ -57,7 +57,7 @@
               <td>{{ medicine.drugName }}</td>
               <td>{{ medicine.stock }}</td>
               <td>
-                <div class="d-flex gap-2">
+                <div class="action-buttons">
                   <button (click)="updateMedicine(medicine)" class="btn btn-primary">Update</button>
                   <button (click)="deleteMedicine(medicine.id)" class="btn btn-danger">Delete</button>
                 </div>

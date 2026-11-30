@@ -61,7 +61,7 @@
               <td>{{ appointment.symptoms }}</td>
               <td>{{ appointment.number }}</td>
               <td>
-                <div class="d-flex gap-2">
+                <div class="action-buttons">
                   <button (click)="updateAppointment(appointment)" class="btn btn-primary">Update</button>
                   <button (click)="deleteAppointment(appointment.id)" class="btn btn-danger">Delete</button>
                 </div>

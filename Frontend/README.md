@@ -1,59 +1,132 @@
-# Frontend
+# Hospital Management System - Frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.31.
+The frontend is an Angular single-page application. It provides the browser UI
+for patient, appointment, and medicine workflows and calls the Spring Boot API.
 
-## Development server
+## Requirements
 
-To start a local development server, run:
+- Node.js compatible with Angular 21
+- npm (the project specifies npm 11.5.1)
+- The backend running at `http://localhost:8080` for local API requests
 
-```bash
-ng serve
+## Install
+
+From this directory:
+
+```powershell
+npm ci
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+`npm ci` installs the exact dependency versions recorded in `package-lock.json`.
 
-## Code scaffolding
+## Environment
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+The frontend reads the backend base URL from `Frontend/.env`. On a fresh clone,
+create it from the example if it does not already exist:
 
-```bash
-ng generate component component-name
+```powershell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Set `BACKEND_URL` to the backend origin without the `/api` suffix, for example
+`http://localhost:8080`. The npm `start`, `build`, `watch`, and `test` scripts
+generate `public/runtime-config.js` from this value before running. The
+generated file is ignored by Git.
 
-```bash
-ng generate --help
+The same `.env` value is used for development and production; there is no
+separate production environment file. Change `BACKEND_URL` before creating a
+production build. Build pipelines may provide `BACKEND_URL` as a process
+environment variable instead of creating `.env`.
+
+## Run locally
+
+Start the development server:
+
+```powershell
+npm start
 ```
 
-## Building
+Open [http://localhost:4200](http://localhost:4200). The development
+configuration calls `http://localhost:8080/api`; start the backend and MySQL
+database as described in `../Backend/README.md`.
 
-To build the project run:
+The generated browser configuration appends `/api` to `BACKEND_URL`. The
+backend's `FRONTEND_URL` setting controls which frontend origin can make
+cross-origin API requests; configure it in `Backend/.env` as described in
+`../Backend/README.md`.
 
-```bash
-ng build
+These settings are included in the browser bundle and are visible to users.
+Never put database passwords, API secrets, or other credentials in frontend
+configuration.
+
+## Build
+
+Create the production build:
+
+```powershell
+npm run build
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+The Angular CLI writes compiled files under `dist/`. To continuously rebuild
+with development settings:
 
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
+```powershell
+npm run watch
 ```
 
-## Running end-to-end tests
+## Deploy the frontend
 
-For end-to-end (e2e) testing, run:
+1. Set `BACKEND_URL` in `Frontend/.env` to the reachable backend origin without
+   `/api`, for example `https://api.example.com`. A hosting pipeline can set
+   `BACKEND_URL` as a process environment variable instead; it takes precedence
+   over `.env`.
+2. From this directory, install dependencies and build:
 
-```bash
-ng e2e
+   ```powershell
+   npm ci
+   npm run build
+   ```
+
+3. Publish the contents of `dist/Frontend/browser/` to a static web host. The
+   generated `runtime-config.js` is part of the output and must be served with
+   the application.
+4. Configure the backend's `FRONTEND_URL` to the exact public frontend origin
+   (scheme, host, optional port; no path). Use HTTPS for the public frontend
+   and API.
+5. Configure the static host to fall back to `index.html` for Angular routes.
+
+The backend URL is public and included in the generated runtime configuration.
+If it changes after the build, update the deployed `runtime-config.js` or
+rebuild with the new `BACKEND_URL`.
+
+## Tests
+
+Run the configured Angular tests:
+
+```powershell
+npm test
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+The configured test runner may stay active in watch mode. Stop it with
+`Ctrl+C`.
 
-## Additional Resources
+## Troubleshooting
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+- **API requests fail locally:** Ensure MySQL and the backend are running, then
+  confirm the backend is listening on port `8080`.
+- **CORS errors:** Confirm `FRONTEND_URL` in `Backend/.env` matches the origin
+  shown in the browser address bar.
+- **API requests fail in production:** Confirm `BACKEND_URL` points to the
+  deployed backend and that `FRONTEND_URL` matches the deployed frontend
+  origin.
+- **Dependency or build errors:** Run `npm ci` from this directory and retry
+  the build.
+
+## Project scripts
+
+| Command | Purpose |
+| --- | --- |
+| `npm start` | Start the Angular development server |
+| `npm run build` | Create the production build |
+| `npm run watch` | Rebuild with development settings when files change |
+| `npm test` | Run Angular tests |

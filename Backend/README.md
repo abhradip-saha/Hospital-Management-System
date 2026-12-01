@@ -1,0 +1,149 @@
+# Hospital Management System - Backend
+
+The backend is a Spring Boot REST API using Spring Data JPA and MySQL. The
+frontend calls the API under `/api`.
+
+## Requirements
+
+- JDK 21
+- MySQL server
+- PowerShell on Windows (or a shell that can run the Maven wrapper)
+
+The project includes the Maven Wrapper, so a separate Maven installation is
+not required.
+
+## Database and environment
+
+Create the database if it does not already exist:
+
+```sql
+CREATE DATABASE hospital_management_system;
+```
+
+On a fresh clone, from this directory, create `.env` from the example if it
+doesn't already exist:
+
+```powershell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+```
+
+Edit `.env` and set values for:
+
+| Variable | Purpose | Example |
+| --- | --- | --- |
+| `DB_URL` | JDBC URL of the MySQL database | `jdbc:mysql://localhost:3306/hospital_management_system` |
+| `DB_USERNAME` | MySQL account used by the app | `your_mysql_username` |
+| `DB_PASSWORD` | Password for that account | `your_mysql_password` |
+| `FRONTEND_URL` | Origin allowed to call the API from a browser | `http://localhost:4200` |
+
+`application.properties` loads `.env` when the backend is started from either
+the repository root or this directory. The root `.gitignore` excludes `.env`;
+keep credentials in `.env`, not in tracked files.
+
+The current Hibernate setting is `spring.jpa.hibernate.ddl-auto=update`, which
+updates the schema on startup. For production, use a managed database and a
+reviewed schema migration strategy rather than relying on automatic schema
+updates.
+
+## Run locally
+
+From `Backend/`:
+
+```powershell
+.\mvnw.cmd spring-boot:run
+```
+
+The API listens on port `8080` by default. Keep the database available while
+the application is running.
+
+## Build and test
+
+Run the test suite:
+
+```powershell
+.\mvnw.cmd test
+```
+
+Build the executable JAR:
+
+```powershell
+.\mvnw.cmd clean package
+```
+
+Run the packaged application:
+
+```powershell
+java -jar target\Hospital-Management-System-0.0.1-SNAPSHOT.jar
+```
+
+## REST endpoints
+
+All endpoints return and accept JSON where applicable.
+
+| Resource | List | Get one | Create | Update | Delete |
+| --- | --- | --- | --- | --- | --- |
+| Patients | `GET /api/patients` | `GET /api/patients/{id}` | `POST /api/patients/insert` | `PUT /api/patients/update/{id}` | `DELETE /api/patients/delete/{id}` |
+| Appointments | `GET /api/appointments` | `GET /api/appointments/{id}` | `POST /api/appointments/insert` | `PUT /api/appointments/update/{id}` | `DELETE /api/appointments/delete/{id}` |
+| Medicines | `GET /api/medicines` | `GET /api/medicines/{id}` | `POST /api/medicines/insert` | `PUT /api/medicines/update/{id}` | `DELETE /api/medicines/delete/{id}` |
+
+Medicine updates also accept `PUT /api/medicines/{id}`. Requests that reference
+an unknown ID return `404` for the endpoints that use `ResponseEntity`.
+
+## CORS and deployment
+
+The allowed browser origin is read from `FRONTEND_URL` in `Backend/.env`.
+Configure it to match the frontend origin. If frontend and backend are served
+through a same-origin reverse proxy, browser CORS configuration may not be
+needed.
+
+Keep database credentials out of source control and logs. A database password
+that was previously committed should be rotated; removing it from the current
+configuration does not erase it from Git history.
+
+## Deploy the backend
+
+1. Provision a reachable MySQL database and create the
+   `hospital_management_system` schema. Use a dedicated database account with
+   only the permissions the app needs.
+2. Set these environment variables in the hosting platform's secret or
+   environment settings:
+   - `DB_URL`: JDBC URL for the production database.
+   - `DB_USERNAME` and `DB_PASSWORD`: production database credentials.
+   - `FRONTEND_URL`: exact public frontend origin, including scheme and
+     optional port, without a path (for example `https://hospital.example`).
+3. Build the application from `Backend/`:
+
+   ```powershell
+   .\mvnw.cmd clean package
+   ```
+
+4. Deploy `target/Hospital-Management-System-0.0.1-SNAPSHOT.jar` and start it
+   with:
+
+   ```powershell
+   java -jar target\Hospital-Management-System-0.0.1-SNAPSHOT.jar
+   ```
+
+   The service listens on port `8080` by default. If the hosting platform
+   assigns a different port, set Spring Boot's `SERVER_PORT` environment
+   variable to match.
+5. Set the frontend's `BACKEND_URL` to the reachable backend origin. The
+   frontend adds `/api`.
+6. Verify that the service connects to MySQL and that the frontend can call an
+   endpoint such as `GET /api/patients`.
+
+For production, configure HTTPS, restrict network access to the database, and
+use a reviewed database migration strategy. The current schema setting is
+`ddl-auto=update`; review it before production use.
+
+## Troubleshooting
+
+- **Could not resolve `DB_URL`, `DB_USERNAME`, or `DB_PASSWORD`:** Ensure
+  `Backend/.env` exists and contains all three variables, or export them as
+  environment variables.
+- **Database connection refused:** Check that MySQL is running, the JDBC URL
+  and port are correct, and the database exists.
+- **Access denied by MySQL:** Check the username/password in `.env` and the
+  account's database permissions.
+- **Frontend cannot call the API:** Verify the backend is listening on port
+  `8080` and that the frontend origin is permitted by CORS.

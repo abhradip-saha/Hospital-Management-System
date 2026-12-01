@@ -4,9 +4,13 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
+    "prestart": "node scripts/generate-runtime-config.mjs",
     "build": "ng build",
+    "prebuild": "node scripts/generate-runtime-config.mjs",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "prewatch": "node scripts/generate-runtime-config.mjs",
+    "test": "ng test",
+    "pretest": "node scripts/generate-runtime-config.mjs"
   },
   "private": true,
   "packageManager": "npm@11.5.1",

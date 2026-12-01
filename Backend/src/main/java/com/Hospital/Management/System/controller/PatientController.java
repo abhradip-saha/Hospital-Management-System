@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.Hospital.Management.System.entity.Patient;
 import com.Hospital.Management.System.repository.PatientRepository;
 
-@CrossOrigin(origins = "http://localhost:4200")
+@CrossOrigin(origins = "${app.cors.allowed-origin}")
 @RestController 
 @RequestMapping("/api/patients")
 public class PatientController {

@@ -20,7 +20,7 @@ import org.springframework.http.ResponseEntity;
 import java.util.HashMap;
 import java.util.Map;
 
-@CrossOrigin(origins = "http://localhost:4200")
+@CrossOrigin(origins = "${app.cors.allowed-origin}")
 @RestController
 @RequestMapping ("/api/medicines")
 public class MedicineController {

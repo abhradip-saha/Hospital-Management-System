@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.Hospital.Management.System.doclogin.entity.Appointment;
 import com.Hospital.Management.System.doclogin.repository.AppointmentsRepository;
 
-@CrossOrigin(origins = "http://localhost:4200")
+@CrossOrigin(origins = "${app.cors.allowed-origin}")
 @RestController 
 @RequestMapping("/api/appointments") 
 public class AppointmentController {

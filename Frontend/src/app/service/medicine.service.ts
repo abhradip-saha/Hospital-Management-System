@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { MedicineClass } from '../class/medicine.class';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
@@ -9,7 +10,7 @@ import { MedicineClass } from '../class/medicine.class';
 export class MedicineService {
   constructor(private httpClient: HttpClient) {}
 
-  private baseUrl = 'http://localhost:8080/api/medicines';
+  private baseUrl = `${environment.apiBaseUrl}/medicines`;
 
   getMedicines():Observable<MedicineClass[]> {
     return this.httpClient.get<MedicineClass[]>(`${this.baseUrl}`);

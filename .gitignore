@@ -1,0 +1,19 @@
+.vscode/
+
+# Build output and dependencies
+/node_modules/
+/target/
+/dist/
+/.angular/
+
+# IDE files
+.idea/
+*.iml
+*.swp
+*.swo
+
+# Generated logs and operating system files
+*.log
+.DS_Store
+Thumbs.db
+Desktop.ini

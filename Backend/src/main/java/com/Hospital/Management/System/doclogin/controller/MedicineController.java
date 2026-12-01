@@ -50,7 +50,7 @@ public class MedicineController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    @PutMapping("/update/{id}")
+    @PutMapping({"/update/{id}", "/{id}"})
     public ResponseEntity<Medicine> updateMedicine(
             @PathVariable Long id,
             @RequestBody Medicine updatedMedicine) {

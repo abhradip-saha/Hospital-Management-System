@@ -10,6 +10,7 @@ describe('CreateMedicineComponent', () => {
   let fixture: ComponentFixture<CreateMedicineComponent>;
   let component: CreateMedicineComponent;
   let createMedicine: ReturnType<typeof vi.fn>;
+  let updateMedicine: ReturnType<typeof vi.fn>;
   let router: Router;
 
   beforeEach(async () => {
@@ -38,6 +39,7 @@ describe('CreateMedicineComponent', () => {
     fixture = TestBed.createComponent(CreateMedicineComponent);
     component = fixture.componentInstance;
     createMedicine = medicineService.createMedicine;
+    updateMedicine = medicineService.updateMedicine;
     router = TestBed.inject(Router);
     vi.spyOn(router, 'navigate').mockResolvedValue(true);
     fixture.detectChanges();
@@ -53,5 +55,15 @@ describe('CreateMedicineComponent', () => {
       stock: '20',
     });
     expect(router.navigate).toHaveBeenCalledWith(['/medicine']);
+  });
+
+  it('requires a valid medicine ID when in edit mode', () => {
+    component.isEditMode = true;
+    component.medicine = { id: 1, drugName: 'Paracetamol', stock: '20' };
+
+    component.saveMedicine();
+
+    expect(updateMedicine).not.toHaveBeenCalled();
+    expect(component.errorMessage).toContain('valid medicine ID');
   });
 });

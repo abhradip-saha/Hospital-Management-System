@@ -12,6 +12,10 @@
     <div class="alert alert-danger" role="alert">{{ errorMessage }}</div>
   }
 
+  @if (isLoading) {
+    <div class="alert alert-secondary" role="status">Loading medicine...</div>
+  }
+
   <form class="form-card" (ngSubmit)="saveMedicine()">
     <div class="mb-3">
       <label for="drugName" class="form-label">Medicine name</label>

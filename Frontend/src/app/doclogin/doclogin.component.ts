@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
+import { DocauthService } from '../service/docauth.service';
 
 @Component({
   selector: 'app-doclogin.component',
@@ -13,20 +14,19 @@ export class DocloginComponent {
 
   inValidLogin=false;
   
-  constructor(private router: Router) {}
+  constructor(private router: Router, private docauthService: DocauthService) {}
 
   checkLogin() {
-    if(this.username === 'abhradip' && this.password === 'abhradip') {
-      sessionStorage.setItem('username', this.username);
-      alert('Login Successful');
-      this.inValidLogin=false;
+    const isAuthenticated = this.docauthService.authenticate(this.username, this.password);
+    if (isAuthenticated) {
       this.router.navigate(['/doctor']);
-      return true;
-    } else {
-      alert('Invalid Credentials');
-      this.inValidLogin=true;
+      alert('Login Successful');
+      this.inValidLogin = false;
+    }
+    else {
+      this.inValidLogin = true;
       this.router.navigate(['/doclogin']);
-      return false;
+      alert('Invalid Credentials');
     }
   }
 }

@@ -15,6 +15,7 @@ import { MedicinelistComponent } from './medicinelist/medicinelist.component';
 import { CreateMedicineComponent } from './create-medicine/create-medicine.component';
 import { PatientDetailsComponent } from './patient-details/patient-details.component';
 import { DocloginComponent } from './doclogin/doclogin.component';
+import { AdminloginComponent } from './adminlogin/adminlogin.component';
 
 @NgModule({
   declarations: [
@@ -29,6 +30,7 @@ import { DocloginComponent } from './doclogin/doclogin.component';
     CreateMedicineComponent,
     PatientDetailsComponent,
     DocloginComponent,
+    AdminloginComponent,
   ],
   imports: [BrowserModule, AppRoutingModule, HttpClientModule, FormsModule],
   providers: [provideBrowserGlobalErrorListeners()],

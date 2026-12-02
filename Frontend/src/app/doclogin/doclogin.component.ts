@@ -20,7 +20,6 @@ export class DocloginComponent {
     const isAuthenticated = this.docauthService.authenticate(this.username, this.password);
     if (isAuthenticated) {
       this.router.navigate(['/doctor']);
-      alert('Login Successful');
       this.inValidLogin = false;
     }
     else {

@@ -10,6 +10,7 @@ import { MedicinelistComponent } from './medicinelist/medicinelist.component';
 import { CreateMedicineComponent } from './create-medicine/create-medicine.component';
 import { PatientDetailsComponent } from './patient-details/patient-details.component';
 import { DocloginComponent } from './doclogin/doclogin.component';
+import { AdminloginComponent } from './adminlogin/adminlogin.component';
 
 const routes: Routes = [
   { path: 'admin', component: Admindash },
@@ -25,7 +26,8 @@ const routes: Routes = [
   { path: 'medicine', component: MedicinelistComponent },
   { path: 'create-medicine', component: CreateMedicineComponent },
   { path: 'edit-medicine/:id', component: CreateMedicineComponent },
-  { path: 'doclogin', component: DocloginComponent },
+  { path: 'doctor-login', component: DocloginComponent },
+  { path: 'admin-login', component: AdminloginComponent },
 ];
 
 @NgModule({

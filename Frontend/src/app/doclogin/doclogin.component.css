@@ -1,0 +1,221 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  background: #f3f6fa;
+}
+
+.doctor-login-navbar {
+  min-height: 4.25rem;
+  box-shadow: 0 0.25rem 1rem rgba(16, 24, 40, 0.12);
+}
+
+.doctor-login-navbar .navbar-brand {
+  letter-spacing: 0.035em;
+}
+
+.doctor-login-nav-label {
+  color: rgba(255, 255, 255, 0.68);
+  font-size: 0.9rem;
+}
+
+.doctor-login-page {
+  display: grid;
+  min-height: calc(100vh - 4.25rem);
+  place-items: center;
+  padding: clamp(1.25rem, 5vw, 4rem) 1rem;
+  background:
+    radial-gradient(ellipse at 12% 18%, rgba(13, 110, 253, 0.08), transparent 34rem),
+    #f3f6fa;
+}
+
+.doctor-login-layout {
+  display: grid;
+  width: min(100%, 980px);
+  min-height: 510px;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  overflow: hidden;
+  border: 1px solid #e3e8ef;
+  border-radius: 1.25rem;
+  background: #fff;
+  box-shadow: 0 1.25rem 3.5rem rgba(16, 24, 40, 0.12);
+}
+
+.doctor-login-welcome {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+  padding: clamp(2rem, 5vw, 4rem);
+  color: #fff;
+  background: linear-gradient(145deg, #123654 0%, #116b75 100%);
+}
+
+.doctor-login-welcome::after {
+  position: absolute;
+  right: -7rem;
+  bottom: -9rem;
+  width: 21rem;
+  height: 21rem;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 2rem rgba(255, 255, 255, 0.04),
+    0 0 0 4rem rgba(255, 255, 255, 0.035);
+  content: "";
+}
+
+.doctor-login-eyebrow,
+.doctor-login-badge {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.doctor-login-eyebrow {
+  margin-bottom: 1.5rem;
+  color: #b7e7e5;
+}
+
+.doctor-login-welcome h1 {
+  max-width: 13ch;
+  margin-bottom: 1rem;
+  font-size: clamp(2.1rem, 4vw, 3.1rem);
+  font-weight: 700;
+  line-height: 1.08;
+}
+
+.doctor-login-welcome p {
+  max-width: 30rem;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 1.05rem;
+  line-height: 1.65;
+}
+
+.doctor-login-form-panel {
+  align-self: center;
+  width: min(100%, 28rem);
+  margin-inline: auto;
+  padding: clamp(2rem, 5vw, 4rem);
+}
+
+.doctor-login-heading {
+  margin-bottom: 2rem;
+}
+
+.doctor-login-badge {
+  display: inline-block;
+  margin-bottom: 1rem;
+  color: #0f766e;
+}
+
+.doctor-login-heading h2 {
+  margin-bottom: 0.5rem;
+  color: #1d2939;
+  font-size: clamp(1.8rem, 3vw, 2.25rem);
+  font-weight: 700;
+}
+
+.doctor-login-heading p {
+  margin: 0;
+  color: #667085;
+}
+
+.doctor-login-form .form-label {
+  color: #344054;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.doctor-login-form .form-control {
+  min-height: 3rem;
+  border-color: #d0d5dd;
+  border-radius: 0.65rem;
+}
+
+.doctor-login-form .form-control:focus {
+  border-color: #338c91;
+  box-shadow: 0 0 0 0.2rem rgba(17, 107, 117, 0.15);
+}
+
+.doctor-login-submit {
+  min-height: 3rem;
+  border-color: #116b75;
+  border-radius: 0.65rem;
+  background: #116b75;
+}
+
+.doctor-login-submit:hover,
+.doctor-login-submit:focus-visible {
+  border-color: #0d5660;
+  background: #0d5660;
+}
+
+.doctor-signup-submit {
+  min-height: 3rem;
+  margin-top: 0.75rem;
+  border: 1px solid #b8d8d8;
+  border-radius: 0.65rem;
+  color: #116b75;
+  background: #fff;
+}
+
+.doctor-signup-submit:hover,
+.doctor-signup-submit:focus-visible {
+  border-color: #116b75;
+  color: #0d5660;
+  background: #edf8f7;
+}
+
+.doctor-login-back-link {
+  display: block;
+  margin-top: 1.25rem;
+  color: #475467;
+  font-size: 0.9rem;
+  text-align: center;
+  text-decoration: none;
+}
+
+.doctor-login-back-link:hover {
+  color: #116b75;
+  text-decoration: underline;
+}
+
+@media (max-width: 767.98px) {
+  .doctor-login-layout {
+    max-width: 36rem;
+    grid-template-columns: 1fr;
+  }
+
+  .doctor-login-welcome {
+    min-height: 15rem;
+  }
+
+  .doctor-login-welcome h1 {
+    max-width: 18ch;
+  }
+
+  .doctor-login-form-panel {
+    width: 100%;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .doctor-login-layout {
+    border-radius: 0.9rem;
+  }
+
+  .doctor-login-welcome {
+    min-height: 13rem;
+  }
+
+  .doctor-login-form-panel {
+    padding: 1.5rem;
+  }
+
+  .doctor-login-navbar .navbar-nav {
+    align-items: flex-start;
+    padding-top: 0.5rem;
+  }
+}

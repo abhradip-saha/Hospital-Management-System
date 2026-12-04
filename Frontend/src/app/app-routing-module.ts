@@ -12,21 +12,22 @@ import { PatientDetailsComponent } from './patient-details/patient-details.compo
 import { DocloginComponent } from './doclogin/doclogin.component';
 import { AdminloginComponent } from './adminlogin/adminlogin.component';
 import { AdminauthguardService } from './service/adminauthguard.service';
+import { DoctorauthguardService } from './service/doctorauthguard.service';
 
 const routes: Routes = [
   { path: 'admin', component: Admindash, canActivate: [AdminauthguardService] },
   { path:'appointmentlist', component: Appointment , canActivate: [AdminauthguardService] },
   { path: 'create-appointment', component: CreateAppointmmentComponent, canActivate: [AdminauthguardService] },
   { path: 'edit-appointment/:id', component: CreateAppointmmentComponent, canActivate: [AdminauthguardService] },
-  { path: 'create-patient', component: PatientFormComponent, canActivate: [AdminauthguardService] },
-  { path: 'edit-patient/:id', component: PatientFormComponent, canActivate: [AdminauthguardService] },
-  { path: 'view-patient/:id', component: PatientDetailsComponent, canActivate: [AdminauthguardService] },
+  { path: 'create-patient', component: PatientFormComponent, canActivate: [AdminauthguardService, DoctorauthguardService] },
+  { path: 'edit-patient/:id', component: PatientFormComponent, canActivate: [AdminauthguardService, DoctorauthguardService] },
+  { path: 'view-patient/:id', component: PatientDetailsComponent, canActivate: [AdminauthguardService, DoctorauthguardService] },
   { path:'home', component: HomeComponent },
   { path: '', redirectTo: '/home', pathMatch: 'full' },
-  { path: 'doctor', component: DoctordashComponent },
-  { path: 'medicine', component: MedicinelistComponent },
-  { path: 'create-medicine', component: CreateMedicineComponent },
-  { path: 'edit-medicine/:id', component: CreateMedicineComponent },
+  { path: 'doctor', component: DoctordashComponent, canActivate: [DoctorauthguardService] },
+  { path: 'medicine', component: MedicinelistComponent, canActivate: [DoctorauthguardService] },
+  { path: 'create-medicine', component: CreateMedicineComponent, canActivate: [DoctorauthguardService] },
+  { path: 'edit-medicine/:id', component: CreateMedicineComponent, canActivate: [DoctorauthguardService] },
   { path: 'doctor-login', component: DocloginComponent },
   { path: 'admin-login', component: AdminloginComponent },
 ];

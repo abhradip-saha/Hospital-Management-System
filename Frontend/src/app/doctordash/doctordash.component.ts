@@ -2,6 +2,7 @@ import { Component, computed, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { PatientService } from '../service/patient.service';
 import { Patient } from '../class/patient.class';
+import { DocauthService } from '../service/docauth.service';
 
 @Component({
   selector: 'app-doctordash.component',
@@ -49,6 +50,7 @@ export class DoctordashComponent {
 
   constructor(
     private patientService: PatientService,
+    private docAuthService: DocauthService,
     private router: Router,
   ) {}
 
@@ -107,5 +109,11 @@ export class DoctordashComponent {
         this.actionErrorMessage = 'Unable to delete the patient. Please try again.';
       },
     });
+  }
+
+  
+  logout() {
+    this.docAuthService.logout();
+    this.router.navigate(['home']);
   }
 }

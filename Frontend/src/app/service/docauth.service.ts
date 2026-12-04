@@ -14,4 +14,15 @@ export class DocauthService {
       return false;
     }
   }
+
+  isUserLoggedIn(){
+    console.log("Doctor Logged In: ")
+    let user = sessionStorage.getItem('username')
+    return user !== null;
+  }
+
+  logout() {
+    console.log("Logging out doctor");
+    sessionStorage.removeItem('username');
+  }
 }

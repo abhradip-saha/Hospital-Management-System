@@ -1,6 +1,5 @@
 # Hospital Management System
 
-
 This repository contains an Angular frontend, a Spring Boot REST API, and a
 MySQL database integration.
 

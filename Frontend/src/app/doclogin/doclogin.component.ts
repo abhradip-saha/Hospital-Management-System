@@ -24,7 +24,7 @@ export class DocloginComponent {
     }
     else {
       this.inValidLogin = true;
-      this.router.navigate(['/doclogin']);
+      this.router.navigate(['/doctor-login']);
       alert('Invalid Credentials');
     }
   }

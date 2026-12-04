@@ -2,6 +2,7 @@ import { Component, computed, signal } from '@angular/core';
 import { Patient } from '../class/patient.class';
 import { PatientService } from '../service/patient.service';
 import { Router } from '@angular/router';
+import { AdminAuthService } from '../service/admin-auth.service';
 
 @Component({
   selector: 'app-admindash',
@@ -38,6 +39,7 @@ export class Admindash {
   constructor(
     private patientService: PatientService,
     private router: Router,
+    private adminAuthService: AdminAuthService,
   ) {}
 
   ngOnInit(): void {
@@ -81,5 +83,10 @@ export class Admindash {
         this.actionErrorMessage = 'Unable to delete the patient. Please try again.';
       },
     });
+  }
+
+  logout() {
+    this.adminAuthService.logout();
+    this.router.navigate(['home']);
   }
 }

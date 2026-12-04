@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
 import { DocauthService } from '../service/docauth.service';
+import { AdminAuthService } from '../service/admin-auth.service';
 
 @Component({
   selector: 'app-adminlogin.component',
@@ -9,18 +10,18 @@ import { DocauthService } from '../service/docauth.service';
   styleUrl: '../doclogin/doclogin.component.css',
 })
 export class AdminloginComponent {
-  username = '';
-  password = '';
+  adminUsername = '';
+  adminPassword = '';
 
   constructor(
     private router: Router,
-    private docauthService: DocauthService,
+    private adminAuthService: AdminAuthService,
   ) {}
 
   checkLogin(): void {
-    const isAuthenticated = this.docauthService.authenticate(
-      this.username,
-      this.password,
+    const isAuthenticated = this.adminAuthService.authenticate(
+      this.adminUsername,
+      this.adminPassword,
     );
 
     if (isAuthenticated) {
@@ -28,7 +29,7 @@ export class AdminloginComponent {
       return;
     }
 
-    this.router.navigate(['/adlogin']);
+    this.router.navigate(['/admin-login']);
     alert('Invalid Credentials');
   }
 }

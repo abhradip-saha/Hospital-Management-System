@@ -11,15 +11,16 @@ import { CreateMedicineComponent } from './create-medicine/create-medicine.compo
 import { PatientDetailsComponent } from './patient-details/patient-details.component';
 import { DocloginComponent } from './doclogin/doclogin.component';
 import { AdminloginComponent } from './adminlogin/adminlogin.component';
+import { AdminauthguardService } from './service/adminauthguard.service';
 
 const routes: Routes = [
-  { path: 'admin', component: Admindash },
-  { path:'appointmentlist', component: Appointment },
-  { path: 'create-appointment', component: CreateAppointmmentComponent },
-  { path: 'edit-appointment/:id', component: CreateAppointmmentComponent },
-  { path: 'create-patient', component: PatientFormComponent },
-  { path: 'edit-patient/:id', component: PatientFormComponent },
-  { path: 'view-patient/:id', component: PatientDetailsComponent },
+  { path: 'admin', component: Admindash, canActivate: [AdminauthguardService] },
+  { path:'appointmentlist', component: Appointment , canActivate: [AdminauthguardService] },
+  { path: 'create-appointment', component: CreateAppointmmentComponent, canActivate: [AdminauthguardService] },
+  { path: 'edit-appointment/:id', component: CreateAppointmmentComponent, canActivate: [AdminauthguardService] },
+  { path: 'create-patient', component: PatientFormComponent, canActivate: [AdminauthguardService] },
+  { path: 'edit-patient/:id', component: PatientFormComponent, canActivate: [AdminauthguardService] },
+  { path: 'view-patient/:id', component: PatientDetailsComponent, canActivate: [AdminauthguardService] },
   { path:'home', component: HomeComponent },
   { path: '', redirectTo: '/home', pathMatch: 'full' },
   { path: 'doctor', component: DoctordashComponent },

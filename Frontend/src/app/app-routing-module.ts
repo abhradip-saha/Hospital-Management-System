@@ -15,6 +15,7 @@ import { AdminDoctorsListComponent } from './admin-doctors-list/admin-doctors-li
 import { RoleGuardService } from './service/role-guard.service';
 
 const routes: Routes = [
+  { path: 'admin/doctors/:id/edit', component: AdminDoctorsComponent, canActivate: [RoleGuardService], data: { roles: ['ADMIN'] } },
   { path: 'admin/doctors/new', component: AdminDoctorsComponent, canActivate: [RoleGuardService], data: { roles: ['ADMIN'] } },
   { path: 'admin/doctors', component: AdminDoctorsListComponent, canActivate: [RoleGuardService], data: { roles: ['ADMIN'] } },
   { path: 'admin', component: Admindash, canActivate: [RoleGuardService], data: { roles: ['ADMIN'] } },

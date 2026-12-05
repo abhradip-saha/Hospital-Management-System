@@ -1,6 +1,7 @@
 package com.Hospital.Management.System.entity;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
@@ -36,7 +37,7 @@ public class Doctor {
     @Column(name = "phone_number", nullable = false, length = 16)
     private String phoneNumber;
 
-    @OneToOne(fetch = FetchType.LAZY, optional = false)
+    @OneToOne(fetch = FetchType.LAZY, optional = false, cascade = CascadeType.REMOVE)
     @JoinColumn(name = "user_account_id", nullable = false, unique = true)
     private UserAccount userAccount;
 
@@ -90,5 +91,20 @@ public class Doctor {
 
     public UserAccount getUserAccount() {
         return userAccount;
+    }
+
+    public void updateProfile(
+            String firstName,
+            String lastName,
+            Integer age,
+            String specialization,
+            String email,
+            String phoneNumber) {
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.age = age;
+        this.specialization = specialization;
+        this.email = email;
+        this.phoneNumber = phoneNumber;
     }
 }

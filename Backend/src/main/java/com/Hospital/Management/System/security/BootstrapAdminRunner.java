@@ -42,9 +42,9 @@ public class BootstrapAdminRunner implements ApplicationRunner {
             throw new IllegalStateException(
                     "Configure BOOTSTRAP_ADMIN_USERNAME with 3-64 letters, digits, dots, underscores, or hyphens.");
         }
-        if (password.length() < 12 || password.getBytes(StandardCharsets.UTF_8).length > 72) {
+        if (password.length() < 8 || password.getBytes(StandardCharsets.UTF_8).length > 72) {
             throw new IllegalStateException(
-                    "Configure BOOTSTRAP_ADMIN_PASSWORD with at least 12 characters and no more than 72 UTF-8 bytes.");
+                    "Configure BOOTSTRAP_ADMIN_PASSWORD with at least 8 characters and no more than 72 UTF-8 bytes.");
         }
         if (userAccountRepository.existsByUsername(normalizedUsername)) {
             throw new IllegalStateException("The bootstrap admin username is already assigned to another profile.");

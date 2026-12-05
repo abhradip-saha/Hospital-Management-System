@@ -59,7 +59,8 @@ describe('HomeComponent', () => {
     fixture.detectChanges();
 
     expect(authService.logout).toHaveBeenCalledOnce();
-    expect(fixture.nativeElement.textContent).toContain('Staff Login');
+    expect(fixture.nativeElement.textContent).toContain('Login');
+    expect(fixture.nativeElement.textContent).not.toContain('Staff Login');
     expect(fixture.nativeElement.textContent).not.toContain('Logout');
   });
 });

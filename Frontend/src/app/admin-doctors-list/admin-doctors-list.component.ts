@@ -14,8 +14,10 @@ import { AuthService } from '../service/auth.service';
 export class AdminDoctorsListComponent implements OnInit {
   readonly doctors = signal<DoctorProfile[]>([]);
   readonly errorMessage = signal<string | null>(null);
+  readonly actionErrorMessage = signal<string | null>(null);
   readonly successMessage = signal<string | null>(null);
   readonly isLoading = signal(false);
+  readonly deletingId = signal<string | null>(null);
 
   constructor(
     private readonly doctorService: AdminDoctorService,
@@ -53,6 +55,44 @@ export class AdminDoctorsListComponent implements OnInit {
           : error instanceof TimeoutError
             ? 'Loading doctors timed out. Check the server and try again.'
             : 'Unable to load doctors. Please try again.');
+      },
+    });
+  }
+
+  deleteDoctor(doctor: DoctorProfile): void {
+    if (this.deletingId() !== null) {
+      return;
+    }
+
+    const confirmed = window.confirm(
+      `Delete ${doctor.firstName} ${doctor.lastName} and their login account?`,
+    );
+    if (!confirmed) {
+      return;
+    }
+
+    this.actionErrorMessage.set(null);
+    this.successMessage.set(null);
+    this.deletingId.set(doctor.id);
+    this.doctorService.deleteDoctor(doctor.id).pipe(
+      timeout({ first: 15_000 }),
+      finalize(() => this.deletingId.set(null)),
+    ).subscribe({
+      next: () => {
+        this.doctors.update((doctors) => doctors.filter((item) => item.id !== doctor.id));
+        this.successMessage.set(`Doctor ${doctor.firstName} ${doctor.lastName} was deleted.`);
+      },
+      error: (error: unknown) => {
+        const status = error instanceof HttpErrorResponse ? error.status : null;
+        this.actionErrorMessage.set(status === 0
+          ? 'Could not reach the server. Check your connection and try again.'
+          : status === 403
+            ? 'Only an administrator can delete doctor profiles.'
+            : status === 404
+              ? 'Doctor profile not found. Reload the directory and try again.'
+              : error instanceof TimeoutError
+                ? 'The delete request timed out. Check the server and try again.'
+                : 'Unable to delete the doctor. Please try again.');
       },
     });
   }

@@ -14,10 +14,16 @@ describe('AdminDoctorsComponent', () => {
   let fixture: ComponentFixture<AdminDoctorsComponent>;
   let component: AdminDoctorsComponent;
   let createDoctor: ReturnType<typeof vi.fn>;
+  let updateDoctor: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
-    const doctorService = { createDoctor: vi.fn() };
+    const doctorService = {
+      createDoctor: vi.fn(),
+      getDoctor: vi.fn(),
+      updateDoctor: vi.fn(),
+    };
     createDoctor = doctorService.createDoctor;
+    updateDoctor = doctorService.updateDoctor;
 
     await TestBed.configureTestingModule({
       declarations: [AdminDoctorsComponent, StaffNavbarComponent],
@@ -47,6 +53,47 @@ describe('AdminDoctorsComponent', () => {
     expect(fixture.nativeElement.querySelector('[aria-label="Hide password"]')).not.toBeNull();
   });
 
+  it('shows email format feedback as soon as an invalid address is entered', async () => {
+    const emailInput = fixture.nativeElement.querySelector('#doctor-email') as HTMLInputElement;
+    emailInput.value = 'not-an-email';
+    emailInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(emailInput.classList.contains('is-invalid')).toBe(true);
+    expect(fixture.nativeElement.querySelector('#doctor-email-error')?.textContent)
+      .toContain('Enter a valid email address.');
+
+    emailInput.value = 'ada@example.com';
+    emailInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(emailInput.classList.contains('is-invalid')).toBe(false);
+    expect(fixture.nativeElement.querySelector('#doctor-email-error')).toBeNull();
+  });
+
+  it('requires 8 password characters and accepts a valid 8-character password', async () => {
+    const passwordInput = fixture.nativeElement.querySelector('#doctor-password') as HTMLInputElement;
+
+    passwordInput.value = 'Abcd123';
+    passwordInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(passwordInput.classList.contains('is-invalid')).toBe(true);
+    expect(fixture.nativeElement.querySelector('#doctor-password-error')?.textContent)
+      .toContain('Password must contain at least 8 characters.');
+
+    passwordInput.value = 'Abcd1234';
+    passwordInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(passwordInput.classList.contains('is-invalid')).toBe(false);
+    expect(fixture.nativeElement.querySelector('#doctor-password-error')).toBeNull();
+  });
+
   it('renders backend validation errors and clears the submitting state', async () => {
     createDoctor.mockReturnValue(throwError(() => new HttpErrorResponse({
       status: 400,
@@ -65,7 +112,7 @@ describe('AdminDoctorsComponent', () => {
     component.username = 'Abhradip Saha';
     component.password = 'secure-doctor-password';
 
-    component.createDoctor();
+    component.saveDoctor();
     await fixture.whenStable();
 
     expect(component.errorMessage()).toContain('username: Username format is invalid.');
@@ -74,7 +121,7 @@ describe('AdminDoctorsComponent', () => {
       .toContain('Username format is invalid.');
   });
 
-  it('explains that doctor creation requires an administrator account', async () => {
+  it('explains that doctor management requires an administrator session', async () => {
     createDoctor.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 403 })));
     component.firstName = 'Ada';
     component.lastName = 'Lovelace';
@@ -86,11 +133,11 @@ describe('AdminDoctorsComponent', () => {
     component.username = 'doctor1';
     component.password = 'secure-doctor-password';
 
-    component.createDoctor();
+    component.saveDoctor();
     await fixture.whenStable();
 
     expect(component.errorMessage()).toBe(
-      'Only an administrator can create doctor profiles. Sign in with an admin account.',
+      'The server denied this request because your session does not have the ADMIN role. Sign out and sign in with an administrator account.',
     );
     expect(component.isSubmitting()).toBe(false);
   });
@@ -107,7 +154,7 @@ describe('AdminDoctorsComponent', () => {
     component.username = 'doctor1';
     component.password = 'secure-doctor-password';
 
-    component.createDoctor();
+    component.saveDoctor();
     await fixture.whenStable();
 
     expect(component.errorMessage()).toBe('Username is not unique.');
@@ -127,7 +174,7 @@ describe('AdminDoctorsComponent', () => {
       component.phoneNumber = '4155552671';
       component.username = 'doctor1';
       component.password = 'secure-doctor-password';
-      component.createDoctor();
+      component.saveDoctor();
       vi.advanceTimersByTime(15_000);
       await fixture.whenStable();
 
@@ -160,7 +207,7 @@ describe('AdminDoctorsComponent', () => {
     component.phoneNumber = ' 4155552671 ';
     component.username = ' doctor1 ';
     component.password = 'secure-doctor-password';
-    component.createDoctor();
+    component.saveDoctor();
     await fixture.whenStable();
 
     expect(createDoctor).toHaveBeenCalledWith({
@@ -176,12 +223,57 @@ describe('AdminDoctorsComponent', () => {
     expect(router.navigate).toHaveBeenCalledWith(['/admin/doctors'], {
       state: { successMessage: 'Doctor Ada Lovelace was created.' },
     });
+  });
 
-    it('offers country flags and calling codes for doctor phone numbers', () => {
-      const unitedStates = component.phoneCountries.find((country) => country.code === 'US');
+  it('updates the doctor profile without sending a password', async () => {
+    updateDoctor.mockReturnValue(of({
+      id: 'doctor-id',
+      firstName: 'Ada',
+      lastName: 'Lovelace',
+      age: 36,
+      specialization: 'Cardiology',
+      email: 'ada@example.com',
+      phoneNumber: '+14155552671',
+      username: 'doctor1',
+    }));
+    component.isEditMode = true;
+    component.doctorId = 'doctor-id';
+    component.doctorLoaded.set(true);
+    component.firstName = 'Ada';
+    component.lastName = 'Lovelace';
+    component.age = 36;
+    component.specialization = 'Cardiology';
+    component.email = 'ada@example.com';
+    component.phoneCountry = 'US';
+    component.phoneNumber = '4155552671';
+    component.username = 'doctor1';
 
-      expect(unitedStates?.flag).toBe('🇺🇸');
-      expect(unitedStates?.callingCode).toBe('+1');
+    component.saveDoctor();
+    await fixture.whenStable();
+
+    expect(updateDoctor).toHaveBeenCalledWith('doctor-id', {
+      firstName: 'Ada',
+      lastName: 'Lovelace',
+      age: 36,
+      specialization: 'Cardiology',
+      email: 'ada@example.com',
+      phoneNumber: '+14155552671',
+      username: 'doctor1',
     });
+  });
+
+  it('does not show a password field while editing a doctor', () => {
+    component.isEditMode = true;
+    component.doctorLoaded.set(true);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('#doctor-password')).toBeNull();
+  });
+
+  it('offers country flags and calling codes for doctor phone numbers', () => {
+    const unitedStates = component.phoneCountries.find((country) => country.code === 'US');
+
+    expect(unitedStates?.flag).toBe('🇺🇸');
+    expect(unitedStates?.callingCode).toBe('+1');
   });
 });

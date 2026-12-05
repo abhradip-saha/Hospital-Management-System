@@ -11,10 +11,15 @@ import { StaffNavbarComponent } from '../staff-navbar/staff-navbar.component';
 describe('AdminDoctorsListComponent', () => {
   let fixture: ComponentFixture<AdminDoctorsListComponent>;
   let getDoctors: ReturnType<typeof vi.fn>;
+  let deleteDoctor: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
-    const doctorService = { getDoctors: vi.fn() };
+    const doctorService = {
+      getDoctors: vi.fn(),
+      deleteDoctor: vi.fn(() => of(void 0)),
+    };
     getDoctors = doctorService.getDoctors;
+    deleteDoctor = doctorService.deleteDoctor;
     getDoctors.mockReturnValue(of([{
       id: 'doctor-id',
       firstName: 'Ada',
@@ -49,8 +54,26 @@ describe('AdminDoctorsListComponent', () => {
       .toBe('staffNavigation');
     expect(fixture.nativeElement.querySelector('#staffNavigation a[href="/appointmentlist"]'))
       .not.toBeNull();
+    expect(fixture.nativeElement.querySelector('a[href="/admin/doctors/doctor-id/edit"]'))
+      .not.toBeNull();
     expect(fixture.nativeElement.textContent).toContain('Ada Lovelace');
     expect(fixture.nativeElement.textContent).toContain('Cardiology');
     expect(fixture.nativeElement.textContent).toContain('doctor1');
+  });
+
+  it('confirms and removes a doctor profile and its account from the list', async () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    fixture.componentInstance.deleteDoctor(fixture.componentInstance.doctors()[0]);
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(confirm).toHaveBeenCalledOnce();
+    expect(deleteDoctor).toHaveBeenCalledWith('doctor-id');
+    expect(fixture.componentInstance.doctors()).toEqual([]);
+    expect(fixture.nativeElement.textContent).toContain('Doctor Ada Lovelace was deleted.');
+    confirm.mockRestore();
   });
 });

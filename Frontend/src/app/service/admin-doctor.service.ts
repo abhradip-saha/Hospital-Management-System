@@ -14,7 +14,9 @@ export interface DoctorProfile {
   username: string;
 }
 
-export interface CreateDoctorRequest extends Omit<DoctorProfile, 'id'> {
+export type UpdateDoctorRequest = Omit<DoctorProfile, 'id'>;
+
+export interface CreateDoctorRequest extends UpdateDoctorRequest {
   password: string;
 }
 
@@ -28,7 +30,19 @@ export class AdminDoctorService {
     return this.http.get<DoctorProfile[]>(this.doctorsUrl);
   }
 
+  getDoctor(id: string): Observable<DoctorProfile> {
+    return this.http.get<DoctorProfile>(`${this.doctorsUrl}/${encodeURIComponent(id)}`);
+  }
+
   createDoctor(request: CreateDoctorRequest): Observable<DoctorProfile> {
     return this.http.post<DoctorProfile>(this.doctorsUrl, request);
+  }
+
+  updateDoctor(id: string, request: UpdateDoctorRequest): Observable<DoctorProfile> {
+    return this.http.put<DoctorProfile>(`${this.doctorsUrl}/${encodeURIComponent(id)}`, request);
+  }
+
+  deleteDoctor(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.doctorsUrl}/${encodeURIComponent(id)}`);
   }
 }

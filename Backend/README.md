@@ -37,7 +37,7 @@ Edit `.env` and set values for:
 | `FRONTEND_URL` | Origin allowed to call the API from a browser | `http://localhost:4200` |
 | `JWT_SECRET` | Base64-encoded random secret of at least 32 bytes for signing access tokens | Generate as shown below |
 | `BOOTSTRAP_ADMIN_USERNAME` | Initial admin username, used only if no admin account exists | `admin` |
-| `BOOTSTRAP_ADMIN_PASSWORD` | Initial admin password, at least 12 characters | Set a unique secret |
+| `BOOTSTRAP_ADMIN_PASSWORD` | Initial admin password, at least 8 characters | Set a unique secret |
 
 `application.properties` loads `.env` when the backend is started from either
 the repository root or this directory. The root `.gitignore` excludes `.env`;

@@ -1,14 +1,21 @@
 <app-staff-navbar (logoutRequested)="logout()"></app-staff-navbar>
 
 <main class="container py-4">
-  <h1 class="h2 mb-3">Create doctor</h1>
-  <p class="text-secondary">Create a doctor profile and its secure login account.</p>
+  <h1 class="h2 mb-3">{{ isEditMode ? 'Update doctor' : 'Create doctor' }}</h1>
+  <p class="text-secondary">
+    {{ isEditMode ? 'Update the doctor profile and login username.' : 'Create a doctor profile and its secure login account.' }}
+  </p>
 
   @if (errorMessage(); as message) {
     <div class="alert alert-danger" role="alert">{{ message }}</div>
   }
 
-  <form #doctorForm="ngForm" class="form-card" (ngSubmit)="createDoctor(doctorForm)">
+  @if (isLoading()) {
+    <div class="alert alert-info" role="status">Loading doctor profile...</div>
+  }
+
+  @if (!isEditMode || doctorLoaded()) {
+  <form #doctorForm="ngForm" class="form-card" (ngSubmit)="saveDoctor(doctorForm)">
     <div class="mb-3">
       <label for="doctor-first-name" class="form-label">First name</label>
       <input id="doctor-first-name" class="form-control" type="text" name="firstName"
@@ -55,12 +62,22 @@
 
     <div class="mb-3">
       <label for="doctor-email" class="form-label">Email</label>
-      <input id="doctor-email" class="form-control" type="email" name="email"
+      <input id="doctor-email" class="form-control" type="email" email name="email"
         [(ngModel)]="email" #emailModel="ngModel" maxlength="254"
         [class.is-invalid]="emailModel.invalid && (emailModel.dirty || emailModel.touched)"
+        [attr.aria-invalid]="emailModel.invalid && (emailModel.dirty || emailModel.touched)"
+        aria-describedby="doctor-email-error"
         required />
       @if (emailModel.invalid && (emailModel.dirty || emailModel.touched)) {
-        <div class="invalid-feedback">Enter a valid email address.</div>
+        <div id="doctor-email-error" class="invalid-feedback d-block" role="alert">
+          @if (emailModel.errors?.['required']) {
+            Email is required.
+          } @else if (emailModel.errors?.['email']) {
+            Enter a valid email address.
+          } @else {
+            Email must be 254 characters or fewer.
+          }
+        </div>
       }
     </div>
 
@@ -122,6 +139,7 @@
       }
     </div>
 
+    @if (!isEditMode) {
     <div class="mb-3">
       <label for="doctor-password" class="form-label">Temporary password</label>
       <div class="input-group">
@@ -133,7 +151,7 @@
           [(ngModel)]="password"
           #passwordModel="ngModel"
           autocomplete="new-password"
-          minlength="12"
+          minlength="8"
           maxlength="72"
           [class.is-invalid]="passwordModel.invalid && (passwordModel.dirty || passwordModel.touched)"
           aria-describedby="doctor-password-help doctor-password-error"
@@ -162,23 +180,25 @@
           </svg>
         </button>
       </div>
-      <div id="doctor-password-help" class="form-text">At least 12 characters. Share it securely with the doctor.</div>
+      <div id="doctor-password-help" class="form-text">At least 8 characters. Share it securely with the doctor.</div>
       @if (passwordModel.invalid && (passwordModel.dirty || passwordModel.touched)) {
         <div id="doctor-password-error" class="invalid-feedback d-block">
           @if (passwordModel.errors?.['required']) {
             Password is required.
           } @else if (passwordModel.errors?.['minlength']) {
-            Password must contain at least 12 characters.
+            Password must contain at least 8 characters.
           } @else {
             Password must contain no more than 72 characters.
           }
         </div>
       }
     </div>
+    }
 
     <button class="btn btn-primary" type="submit" [disabled]="isSubmitting()">
-      {{ isSubmitting() ? 'Creating...' : 'Create doctor' }}
+      {{ isSubmitting() ? (isEditMode ? 'Saving...' : 'Creating...') : (isEditMode ? 'Update doctor' : 'Create doctor') }}
     </button>
     <a class="btn btn-secondary ms-2" routerLink="/admin/doctors">Cancel</a>
   </form>
+  }
 </main>

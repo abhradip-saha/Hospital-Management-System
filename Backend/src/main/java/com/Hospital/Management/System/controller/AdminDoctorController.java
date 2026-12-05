@@ -16,8 +16,11 @@ import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -51,6 +54,33 @@ public class AdminDoctorController {
         return doctorAccountService.getDoctors().stream()
                 .map(AdminDoctorController::toResponse)
                 .toList();
+    }
+
+    @GetMapping("/{id}")
+    public DoctorResponse getDoctor(@PathVariable UUID id) {
+        return toResponse(doctorAccountService.getDoctor(id));
+    }
+
+    @PutMapping("/{id}")
+    public DoctorResponse updateDoctor(
+            @PathVariable UUID id,
+            @Valid @RequestBody UpdateDoctorRequest request) {
+        Doctor doctor = doctorAccountService.updateDoctor(
+                id,
+                request.firstName(),
+                request.lastName(),
+                request.age(),
+                request.specialization(),
+                request.email(),
+                request.phoneNumber(),
+                request.username());
+        return toResponse(doctor);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteDoctor(@PathVariable UUID id) {
+        doctorAccountService.deleteDoctor(id);
+        return ResponseEntity.noContent().build();
     }
 
     private static DoctorResponse toResponse(Doctor doctor) {
@@ -93,8 +123,36 @@ public class AdminDoctorController {
             @Pattern(regexp = "[a-zA-Z0-9._-]{3,64}", message = "Username may contain letters, digits, dots, underscores, and hyphens.")
             String username,
             @NotBlank(message = "Password is required.")
-            @Size(min = 12, max = 72, message = "Password must contain 12-72 characters.")
+            @Size(min = 8, max = 72, message = "Password must contain 8-72 characters.")
             String password) {
+    }
+
+    public record UpdateDoctorRequest(
+            @NotBlank(message = "First name is required.")
+            @Size(max = 80, message = "First name must be 80 characters or fewer.")
+            String firstName,
+            @NotBlank(message = "Last name is required.")
+            @Size(max = 80, message = "Last name must be 80 characters or fewer.")
+            String lastName,
+            @NotNull(message = "Age is required.")
+            @Min(value = 1, message = "Age must be at least 1.")
+            @Max(value = 120, message = "Age must be 120 or less.")
+            Integer age,
+            @NotBlank(message = "Specialization is required.")
+            @Size(max = 120, message = "Specialization must be 120 characters or fewer.")
+            String specialization,
+            @NotBlank(message = "Email is required.")
+            @Email(message = "Enter a valid email address.")
+            @Size(max = 254, message = "Email must be 254 characters or fewer.")
+            String email,
+            @NotBlank(message = "Phone number is required.")
+            @Size(max = 16, message = "Phone number must be in E.164 format.")
+            @ValidPhoneNumber
+            String phoneNumber,
+            @NotBlank(message = "Username is required.")
+            @Size(min = 3, max = 64, message = "Username must contain 3-64 characters.")
+            @Pattern(regexp = "[a-zA-Z0-9._-]{3,64}", message = "Username may contain letters, digits, dots, underscores, and hyphens.")
+            String username) {
     }
 
     public record DoctorResponse(

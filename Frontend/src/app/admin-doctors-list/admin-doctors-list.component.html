@@ -18,6 +18,9 @@
       <button type="button" class="btn btn-outline-danger" [disabled]="isLoading()" (click)="loadDoctors()">Retry</button>
     </div>
   }
+  @if (actionErrorMessage(); as message) {
+    <div class="alert alert-danger" role="alert">{{ message }}</div>
+  }
 
   <section class="card shadow-sm">
     <div class="card-header bg-white">
@@ -38,17 +41,27 @@
               <th>Email</th>
               <th>Phone</th>
               <th>Login username</th>
+              <th>Actions</th>
             </tr>
           </thead>
           <tbody>
             @for (doctor of doctors(); track doctor.id) {
               <tr>
-                <td>{{ doctor.firstName }} {{ doctor.lastName }}</td>
-                <td>{{ doctor.specialization }}</td>
-                <td>{{ doctor.age }}</td>
-                <td>{{ doctor.email }}</td>
-                <td>{{ doctor.phoneNumber }}</td>
-                <td>{{ doctor.username }}</td>
+                <td data-label="Name">{{ doctor.firstName }} {{ doctor.lastName }}</td>
+                <td data-label="Specialization">{{ doctor.specialization }}</td>
+                <td data-label="Age">{{ doctor.age }}</td>
+                <td data-label="Email">{{ doctor.email }}</td>
+                <td data-label="Phone">{{ doctor.phoneNumber }}</td>
+                <td data-label="Login username">{{ doctor.username }}</td>
+                <td data-label="Actions">
+                  <div class="action-buttons">
+                    <a class="btn btn-primary" [routerLink]="['/admin/doctors', doctor.id, 'edit']">Update</a>
+                    <button class="btn btn-danger" type="button" [disabled]="deletingId() !== null"
+                      (click)="deleteDoctor(doctor)">
+                      {{ deletingId() === doctor.id ? 'Deleting...' : 'Delete' }}
+                    </button>
+                  </div>
+                </td>
               </tr>
             }
           </tbody>

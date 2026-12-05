@@ -52,4 +52,8 @@ public class UserAccount {
     public UserRole getRole() {
         return role;
     }
+
+    public void updateUsername(String username) {
+        this.username = username;
+    }
 }

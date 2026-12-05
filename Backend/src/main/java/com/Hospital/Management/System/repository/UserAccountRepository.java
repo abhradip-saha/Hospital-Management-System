@@ -11,5 +11,7 @@ public interface UserAccountRepository extends JpaRepository<UserAccount, UUID> 
 
     boolean existsByUsername(String username);
 
+    boolean existsByUsernameAndIdNot(String username, UUID id);
+
     boolean existsByRole(UserRole role);
 }

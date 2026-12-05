@@ -18,6 +18,8 @@ import com.Hospital.Management.System.security.JwtTokenService;
 import com.Hospital.Management.System.security.UserRole;
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import java.time.Instant;
+import java.util.Optional;
+import java.util.UUID;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 import org.springframework.http.HttpStatus;
@@ -108,6 +110,107 @@ class AuthSecurityTests {
 
         assertEquals(HttpStatus.CONFLICT, exception.getStatusCode());
         verify(userAccountRepository, never()).save(any(UserAccount.class));
+        verify(doctorRepository, never()).save(any(Doctor.class));
+    }
+
+    @Test
+    void updatesDoctorProfileAndLoginUsernameWithoutChangingPassword() {
+        UserAccountRepository userAccountRepository = mock(UserAccountRepository.class);
+        DoctorRepository doctorRepository = mock(DoctorRepository.class);
+        UserAccount account = new UserAccount("doctor1", "encoded-password", UserRole.DOCTOR);
+        Doctor doctor = new Doctor(
+                "Ada",
+                "Lovelace",
+                36,
+                "Cardiology",
+                "ada@example.com",
+                "+14155552671",
+                account);
+        UUID doctorId = UUID.randomUUID();
+        when(doctorRepository.findById(doctorId)).thenReturn(Optional.of(doctor));
+        when(userAccountRepository.existsByUsernameAndIdNot("doctor2", null)).thenReturn(false);
+        when(doctorRepository.save(doctor)).thenReturn(doctor);
+
+        Doctor updated = new DoctorAccountService(
+                userAccountRepository,
+                doctorRepository,
+                new BCryptPasswordEncoder())
+                .updateDoctor(
+                        doctorId,
+                        " Ada ",
+                        " Lovelace ",
+                        37,
+                        " Neurology ",
+                        " ada@example.com ",
+                        "+14155552671",
+                        "Doctor2");
+
+        assertEquals("Ada", updated.getFirstName());
+        assertEquals("Lovelace", updated.getLastName());
+        assertEquals(37, updated.getAge());
+        assertEquals("Neurology", updated.getSpecialization());
+        assertEquals("doctor2", updated.getUserAccount().getUsername());
+        assertEquals("encoded-password", updated.getUserAccount().getPasswordHash());
+        verify(doctorRepository).save(doctor);
+    }
+
+    @Test
+    void deletesDoctorProfileById() {
+        UserAccountRepository userAccountRepository = mock(UserAccountRepository.class);
+        DoctorRepository doctorRepository = mock(DoctorRepository.class);
+        Doctor doctor = new Doctor(
+                "Ada",
+                "Lovelace",
+                36,
+                "Cardiology",
+                "ada@example.com",
+                "+14155552671",
+                new UserAccount("doctor1", "encoded-password", UserRole.DOCTOR));
+        UUID doctorId = UUID.randomUUID();
+        when(doctorRepository.findById(doctorId)).thenReturn(Optional.of(doctor));
+
+        new DoctorAccountService(
+                userAccountRepository,
+                doctorRepository,
+                new BCryptPasswordEncoder())
+                .deleteDoctor(doctorId);
+
+        verify(doctorRepository).delete(doctor);
+    }
+
+    @Test
+    void reportsDuplicateUsernameWhenUpdatingDoctorAsConflict() {
+        UserAccountRepository userAccountRepository = mock(UserAccountRepository.class);
+        DoctorRepository doctorRepository = mock(DoctorRepository.class);
+        Doctor doctor = new Doctor(
+                "Ada",
+                "Lovelace",
+                36,
+                "Cardiology",
+                "ada@example.com",
+                "+14155552671",
+                new UserAccount("doctor1", "encoded-password", UserRole.DOCTOR));
+        UUID doctorId = UUID.randomUUID();
+        when(doctorRepository.findById(doctorId)).thenReturn(Optional.of(doctor));
+        when(userAccountRepository.existsByUsernameAndIdNot("doctor2", null)).thenReturn(true);
+        DoctorAccountService service = new DoctorAccountService(
+                userAccountRepository,
+                doctorRepository,
+                new BCryptPasswordEncoder());
+
+        ResponseStatusException exception = org.junit.jupiter.api.Assertions.assertThrows(
+                ResponseStatusException.class,
+                () -> service.updateDoctor(
+                        doctorId,
+                        "Ada",
+                        "Lovelace",
+                        36,
+                        "Cardiology",
+                        "ada@example.com",
+                        "+14155552671",
+                        "Doctor2"));
+
+        assertEquals(HttpStatus.CONFLICT, exception.getStatusCode());
         verify(doctorRepository, never()).save(any(Doctor.class));
     }
 }

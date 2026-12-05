@@ -8,6 +8,7 @@ import { AppointmentService } from '../service/appointment.service';
 import { AuthSessionService } from '../service/auth-session.service';
 import { StaffNavbarComponent } from '../staff-navbar/staff-navbar.component';
 import { Appointment } from './appointment.component';
+import { AppointmentClass } from '../class/appointment.class';
 
 describe('Appointment', () => {
   let component: Appointment;
@@ -37,5 +38,25 @@ describe('Appointment', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('filters appointments by moved urgency and includes moved fields in search', () => {
+    const appointment = Object.assign(new AppointmentClass(), {
+      name: 'Taylor',
+      age: 35,
+      symptoms: 'Headache',
+      phoneNumber: '+14155552671',
+      dosageInstructions: 'Once daily',
+      fees: 25.5,
+      urgency: 'high',
+    });
+    component.appointments.set([appointment]);
+
+    component.urgencyFilter.set('high');
+    expect(component.filteredAppointments()).toEqual([appointment]);
+
+    component.urgencyFilter.set('');
+    component.searchTerm.set('once daily');
+    expect(component.filteredAppointments()).toEqual([appointment]);
   });
 });

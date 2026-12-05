@@ -11,6 +11,16 @@ import { StaffNavbarComponent } from '../staff-navbar/staff-navbar.component';
 import { PatientFormComponent } from './patient-form.component';
 
 describe('PatientFormComponent', () => {
+  const validPatient = () => Object.assign(new Patient(), {
+    name: 'Taylor',
+    age: 35,
+    blood: 'O+',
+    email: 'taylor@example.com',
+    phoneNumber: '9876543210',
+    username: 'taylor',
+    prescription: 'Medication',
+  });
+
   let fixture: ComponentFixture<PatientFormComponent>;
   let component: PatientFormComponent;
   let returnTo: string | null;
@@ -25,7 +35,7 @@ describe('PatientFormComponent', () => {
     navigate = vi.fn().mockResolvedValue(true);
     const patientService = {
       createPatient: vi.fn(() => of(new Patient())),
-      getPatientById: vi.fn(() => of(new Patient())),
+      getPatientById: vi.fn(() => of(validPatient())),
       updatePatient: vi.fn(() => of(new Patient())),
     };
     createPatient = patientService.createPatient;
@@ -57,11 +67,13 @@ describe('PatientFormComponent', () => {
 
     fixture = TestBed.createComponent(PatientFormComponent);
     component = fixture.componentInstance;
+    component.patient = validPatient();
   });
 
   it('returns to the doctor dashboard after creating a patient from there', () => {
     returnTo = '/doctor';
     fixture.detectChanges();
+    component.patient = validPatient();
 
     component.savePatient();
 
@@ -70,6 +82,7 @@ describe('PatientFormComponent', () => {
 
   it('returns to the admin dashboard when no return destination is provided', () => {
     fixture.detectChanges();
+    component.patient = validPatient();
 
     component.savePatient();
 
@@ -81,6 +94,7 @@ describe('PatientFormComponent', () => {
       throwError(() => new HttpErrorResponse({ status: 404 })),
     );
     fixture.detectChanges();
+    component.patient = validPatient();
 
     component.savePatient();
 
@@ -94,6 +108,7 @@ describe('PatientFormComponent', () => {
       error: { message: 'Patient record conflicts with an existing record.' },
     })));
     fixture.detectChanges();
+    component.patient = validPatient();
 
     component.savePatient();
 
@@ -107,6 +122,7 @@ describe('PatientFormComponent', () => {
       error: { message: 'Patient record conflicts with an existing record.' },
     })));
     fixture.detectChanges();
+    component.patient = validPatient();
 
     component.savePatient();
 
@@ -119,6 +135,7 @@ describe('PatientFormComponent', () => {
       throwError(() => new HttpErrorResponse({ status: 404 })),
     );
     fixture.detectChanges();
+    component.patient = validPatient();
 
     component.savePatient();
 
@@ -145,9 +162,31 @@ describe('PatientFormComponent', () => {
     expect(submitButton.disabled).toBe(false);
   });
 
+  it('keeps patient email optional while requiring username and phone', async () => {
+    fixture.detectChanges();
+
+    const emailInput = fixture.nativeElement.querySelector('#email') as HTMLInputElement;
+    const usernameInput = fixture.nativeElement.querySelector('#username') as HTMLInputElement;
+    const phoneInput = fixture.nativeElement.querySelector('#phoneNumber') as HTMLInputElement;
+
+    expect(emailInput.required).toBe(false);
+    expect(usernameInput.required).toBe(true);
+    expect(phoneInput.required).toBe(true);
+
+    emailInput.value = 'invalid-email';
+    emailInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(emailInput.validity.typeMismatch).toBe(true);
+    expect(component.patient.email).toBe('invalid-email');
+    expect(fixture.nativeElement.textContent).toContain('Enter a valid email address.');
+  });
+
   it('reports navigation rejection after a successful save', async () => {
     navigate.mockRejectedValue(new Error('Navigation failed'));
     fixture.detectChanges();
+    component.patient = validPatient();
 
     component.savePatient();
     await new Promise((resolve) => setTimeout(resolve, 0));
@@ -162,6 +201,7 @@ describe('PatientFormComponent', () => {
   it('reports cancelled navigation after a successful save', async () => {
     navigate.mockResolvedValue(false);
     fixture.detectChanges();
+    component.patient = validPatient();
 
     component.savePatient();
     await new Promise((resolve) => setTimeout(resolve, 0));
@@ -176,6 +216,7 @@ describe('PatientFormComponent', () => {
       throw new Error('Navigation failed');
     });
     fixture.detectChanges();
+    component.patient = validPatient();
 
     component.savePatient();
 

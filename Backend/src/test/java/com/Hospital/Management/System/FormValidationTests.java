@@ -34,17 +34,17 @@ class FormValidationTests {
     }
 
     @Test
-    void rejectsBlankPatientNameNegativeAgeAndInvalidFees() {
+    void rejectsBlankPatientNameNegativeAgeAndBlankPatientUsername() {
         Patient patient = validPatient();
         patient.setName(" ");
         patient.setAge(-1);
-        patient.setFees(new BigDecimal("-0.01"));
+        patient.setUsername(" ");
 
         Set<ConstraintViolation<Patient>> violations = validator.validate(patient);
 
         assertTrue(hasViolation(violations, "name"));
         assertTrue(hasViolation(violations, "age"));
-        assertTrue(hasViolation(violations, "fees"));
+        assertTrue(hasViolation(violations, "username"));
     }
 
     @Test
@@ -80,32 +80,62 @@ class FormValidationTests {
     }
 
     @Test
-    void rejectsBloodGroupsAndUrgencyOutsideTheSupportedOptions() {
+    void rejectsBloodGroupsOutsideTheSupportedOptions() {
         Patient patient = validPatient();
         patient.setBlood("C+");
-        patient.setUrgency("urgent");
 
         Set<ConstraintViolation<Patient>> violations = validator.validate(patient);
 
         assertTrue(hasViolation(violations, "blood"));
-        assertTrue(hasViolation(violations, "urgency"));
     }
 
     @Test
-    void rejectsFeesWithMoreThanTwoDecimalPlaces() {
-        Patient patient = validPatient();
-        patient.setFees(new BigDecimal("25.501"));
+    void rejectsAppointmentUrgencyOutsideTheSupportedOptions() {
+        Appointment appointment = validAppointment();
+        appointment.setUrgency("urgent");
 
-        assertTrue(hasViolation(validator.validate(patient), "fees"));
+        assertTrue(hasViolation(validator.validate(appointment), "urgency"));
+    }
+
+    @Test
+    void rejectsAppointmentFeesBelowZeroOrWithMoreThanTwoDecimalPlaces() {
+        Appointment appointment = validAppointment();
+        appointment.setFees(new BigDecimal("-0.01"));
+
+        assertTrue(hasViolation(validator.validate(appointment), "fees"));
+
+        appointment.setFees(new BigDecimal("25.501"));
+
+        assertTrue(hasViolation(validator.validate(appointment), "fees"));
+    }
+
+    @Test
+    void allowsOptionalPatientEmailButRejectsMalformedEmail() {
+        Patient patient = validPatient();
+        patient.setEmail(null);
+
+        assertTrue(validator.validate(patient).isEmpty());
+
+        patient.setEmail("invalid-email");
+
+        assertTrue(hasViolation(validator.validate(patient), "email"));
+    }
+
+    @Test
+    void requiresPatientPhoneAndUsername() {
+        Patient patient = validPatient();
+        patient.setPhoneNumber("");
+        patient.setUsername("");
+
+        Set<ConstraintViolation<Patient>> violations = validator.validate(patient);
+
+        assertTrue(hasViolation(violations, "phoneNumber"));
+        assertTrue(hasViolation(violations, "username"));
     }
 
     @Test
     void acceptsValidFormValues() {
-        Appointment appointment = new Appointment();
-        appointment.setName("Taylor");
-        appointment.setAge(35);
-        appointment.setSymptoms("Headache");
-        appointment.setPhoneNumber("+919876543210");
+        Appointment appointment = validAppointment();
 
         Medicine medicine = new Medicine();
         medicine.setDrugName("Paracetamol");
@@ -119,13 +149,25 @@ class FormValidationTests {
     private static Patient validPatient() {
         Patient patient = new Patient();
         patient.setName("Taylor");
+        patient.setEmail("taylor@example.com");
+        patient.setPhoneNumber("+14155552671");
+        patient.setUsername("taylor");
         patient.setAge(35);
         patient.setBlood("O+");
         patient.setPrescription("Medication");
-        patient.setDose("Once daily");
-        patient.setFees(new BigDecimal("25.50"));
-        patient.setUrgency("medium");
         return patient;
+    }
+
+    private static Appointment validAppointment() {
+        Appointment appointment = new Appointment();
+        appointment.setName("Taylor");
+        appointment.setAge(35);
+        appointment.setSymptoms("Headache");
+        appointment.setPhoneNumber("+14155552671");
+        appointment.setDosageInstructions("Once daily");
+        appointment.setFees(new BigDecimal("25.50"));
+        appointment.setUrgency("medium");
+        return appointment;
     }
 
     private static boolean hasViolation(Set<? extends ConstraintViolation<?>> violations, String property) {

@@ -47,6 +47,18 @@
           <option [value]="symptoms">{{ symptoms }}</option>
         }
       </select>
+      <label class="visually-hidden" for="appointment-urgency-filter">Filter by urgency</label>
+      <select
+        id="appointment-urgency-filter"
+        class="form-select"
+        [ngModel]="urgencyFilter()"
+        (ngModelChange)="urgencyFilter.set($event)"
+      >
+        <option value="">All urgency</option>
+        @for (urgency of urgencyOptions(); track urgency) {
+          <option [value]="urgency">{{ urgency }}</option>
+        }
+      </select>
       <button type="button" class="btn btn-outline-secondary" (click)="clearFilters()">Clear</button>
     </div>
     <div class="table-responsive">
@@ -57,6 +69,9 @@
             <th>Age</th>
             <th>Symptoms</th>
             <th>Phone Number</th>
+            <th>Dosage instructions</th>
+            <th>Fees</th>
+            <th>Urgency</th>
             <th>Action</th>
           </tr>
         </thead>
@@ -67,6 +82,9 @@
               <td data-label="Age">{{ appointment.age }}</td>
               <td data-label="Symptoms">{{ appointment.symptoms }}</td>
               <td data-label="Phone Number">{{ appointment.phoneNumber }}</td>
+              <td data-label="Dosage instructions">{{ appointment.dosageInstructions }}</td>
+              <td data-label="Fees">{{ appointment.fees | currency:'INR' }}</td>
+              <td data-label="Urgency">{{ appointment.urgency }}</td>
               <td data-label="Action">
                 <div class="action-buttons">
                   <button (click)="updateAppointment(appointment)" class="btn btn-primary">Update</button>
@@ -78,7 +96,7 @@
             </tr>
           } @empty {
             <tr>
-              <td colspan="5" class="text-center text-secondary py-4">
+              <td colspan="8" class="text-center text-secondary py-4">
                 @if (isLoading) {
                   <span role="status">Loading appointments...</span>
                 } @else if (loadErrorMessage) {

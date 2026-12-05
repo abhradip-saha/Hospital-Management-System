@@ -16,13 +16,19 @@ export class Appointment {
   appointments = signal<AppointmentClass[]>([]);
   searchTerm = signal('');
   symptomsFilter = signal('');
+  urgencyFilter = signal('');
   symptomsOptions = computed(() =>
     [...new Set(this.appointments().map((appointment) => appointment.symptoms).filter(Boolean))]
+      .sort((first, second) => first.localeCompare(second)),
+  );
+  urgencyOptions = computed(() =>
+    [...new Set(this.appointments().map((appointment) => appointment.urgency).filter(Boolean))]
       .sort((first, second) => first.localeCompare(second)),
   );
   filteredAppointments = computed(() => {
     const query = this.searchTerm().trim().toLocaleLowerCase();
     const symptoms = this.symptomsFilter();
+    const urgency = this.urgencyFilter();
 
     return this.appointments().filter((appointment) => {
       const matchesSearch = [
@@ -30,9 +36,14 @@ export class Appointment {
         String(appointment.age ?? ''),
         appointment.symptoms,
         appointment.phoneNumber,
+        appointment.dosageInstructions,
+        String(appointment.fees ?? ''),
+        appointment.urgency,
       ].some((value) => value.toLocaleLowerCase().includes(query));
 
-      return matchesSearch && (!symptoms || appointment.symptoms === symptoms);
+      return matchesSearch &&
+        (!symptoms || appointment.symptoms === symptoms) &&
+        (!urgency || appointment.urgency === urgency);
     });
   });
   actionErrorMessage = '';
@@ -69,6 +80,7 @@ export class Appointment {
   clearFilters(): void {
     this.searchTerm.set('');
     this.symptomsFilter.set('');
+    this.urgencyFilter.set('');
   }
   updateAppointment(appointment: AppointmentClass) {
     if (appointment.id === undefined) {

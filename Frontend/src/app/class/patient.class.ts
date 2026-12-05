@@ -3,8 +3,8 @@ export class Patient {
     name:string="";
     age:number | null=null;
     blood:string="";
+    email:string | null=null;
+    phoneNumber:string="";
+    username:string="";
     prescription:string="";
-    dose:string="";
-    fees:number | null=null;
-    urgency:string="";
 }

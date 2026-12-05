@@ -60,9 +60,9 @@ public class PatientController {
                     patient.setAge(updatedPatient.getAge());
                     patient.setBlood(updatedPatient.getBlood());
                     patient.setPrescription(updatedPatient.getPrescription());
-                    patient.setDose(updatedPatient.getDose());
-                    patient.setFees(updatedPatient.getFees());
-                    patient.setUrgency(updatedPatient.getUrgency());
+                    patient.setEmail(updatedPatient.getEmail());
+                    patient.setPhoneNumber(updatedPatient.getPhoneNumber());
+                    patient.setUsername(updatedPatient.getUsername());
                     return ResponseEntity.ok(patientRepository.save(patient));
                 })
                 .orElse(ResponseEntity.notFound().build());

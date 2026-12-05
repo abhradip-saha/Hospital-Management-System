@@ -15,24 +15,19 @@ import { AuthService } from '../service/auth.service';
 export class Admindash {
   patients = signal<Patient[]>([]);
   searchTerm = signal('');
-  urgencyFilter = signal('');
-  urgencyOptions = computed(() =>
-    [...new Set(this.patients().map((patient) => patient.urgency).filter(Boolean))]
-      .sort((first, second) => first.localeCompare(second)),
-  );
   filteredPatients = computed(() => {
     const query = this.searchTerm().trim().toLocaleLowerCase();
-    const urgency = this.urgencyFilter();
 
     return this.patients().filter((patient) => {
       const matchesSearch = [
         patient.name,
         String(patient.age ?? ''),
-        String(patient.fees ?? ''),
-        patient.urgency,
+        patient.username,
+        patient.email ?? '',
+        patient.phoneNumber,
       ].some((value) => value.toLocaleLowerCase().includes(query));
 
-      return matchesSearch && (!urgency || patient.urgency === urgency);
+      return matchesSearch;
     });
   });
 
@@ -70,7 +65,6 @@ export class Admindash {
 
   clearFilters(): void {
     this.searchTerm.set('');
-    this.urgencyFilter.set('');
   }
 
   updatePatient(patient: Patient): void {

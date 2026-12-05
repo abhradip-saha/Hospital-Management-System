@@ -104,7 +104,13 @@ export class CreateAppointmmentComponent {
       'symptoms' in value &&
       typeof value.symptoms === 'string' &&
       'phoneNumber' in value &&
-      typeof value.phoneNumber === 'string'
+      typeof value.phoneNumber === 'string' &&
+      'dosageInstructions' in value &&
+      typeof value.dosageInstructions === 'string' &&
+      'fees' in value &&
+      (typeof value.fees === 'number' || value.fees === null) &&
+      'urgency' in value &&
+      typeof value.urgency === 'string'
     );
   }
 

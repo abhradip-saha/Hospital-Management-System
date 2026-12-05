@@ -15,19 +15,13 @@ import { AuthService } from '../service/auth.service';
 export class DoctordashComponent {
   patients = signal<Patient[]>([]);
   searchTerm = signal('');
-  urgencyFilter = signal('');
   bloodGroupFilter = signal('');
-  urgencyOptions = computed(() =>
-    [...new Set(this.patients().map((patient) => patient.urgency).filter(Boolean))]
-      .sort((first, second) => first.localeCompare(second)),
-  );
   bloodGroupOptions = computed(() =>
     [...new Set(this.patients().map((patient) => patient.blood).filter(Boolean))]
       .sort((first, second) => first.localeCompare(second)),
   );
   filteredPatients = computed(() => {
     const query = this.searchTerm().trim().toLocaleLowerCase();
-    const urgency = this.urgencyFilter();
     const bloodGroup = this.bloodGroupFilter();
 
     return this.patients().filter((patient) => {
@@ -35,14 +29,14 @@ export class DoctordashComponent {
         patient.name,
         String(patient.age ?? ''),
         patient.blood,
-        patient.dose,
+        patient.username,
+        patient.email ?? '',
+        patient.phoneNumber,
         patient.prescription,
-        patient.urgency,
       ].some((value) => value.toLocaleLowerCase().includes(query));
 
       return (
         matchesSearch &&
-        (!urgency || patient.urgency === urgency) &&
         (!bloodGroup || patient.blood === bloodGroup)
       );
     });
@@ -82,7 +76,6 @@ export class DoctordashComponent {
 
   clearFilters(): void {
     this.searchTerm.set('');
-    this.urgencyFilter.set('');
     this.bloodGroupFilter.set('');
   }
 

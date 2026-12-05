@@ -35,18 +35,6 @@
         [ngModel]="searchTerm()"
         (ngModelChange)="searchTerm.set($event)"
       />
-      <label class="visually-hidden" for="doctor-urgency-filter">Filter by urgency</label>
-      <select
-        id="doctor-urgency-filter"
-        class="form-select"
-        [ngModel]="urgencyFilter()"
-        (ngModelChange)="urgencyFilter.set($event)"
-      >
-        <option value="">All urgency</option>
-        @for (urgency of urgencyOptions(); track urgency) {
-          <option [value]="urgency">{{ urgency }}</option>
-        }
-      </select>
       <label class="visually-hidden" for="doctor-blood-filter">Filter by blood group</label>
       <select
         id="doctor-blood-filter"
@@ -68,9 +56,10 @@
             <th>Name</th>
             <th>Age</th>
             <th>Blood Group</th>
-            <th>Dosage instructions</th>
+            <th>Username</th>
+            <th>Email</th>
+            <th>Phone</th>
             <th>Prescription</th>
-            <th>Urgency</th>
             <th>Action</th>
           </tr>
         </thead>
@@ -80,9 +69,10 @@
               <td data-label="Name">{{ patient.name }}</td>
               <td data-label="Age">{{ patient.age }}</td>
               <td data-label="Blood Group">{{ patient.blood }}</td>
-              <td data-label="Dosage instructions">{{ patient.dose }}</td>
+              <td data-label="Username">{{ patient.username }}</td>
+              <td data-label="Email">{{ patient.email || '—' }}</td>
+              <td data-label="Phone">{{ patient.phoneNumber }}</td>
               <td data-label="Prescription">{{ patient.prescription }}</td>
-              <td data-label="Urgency">{{ patient.urgency }}</td>
               <td data-label="Action">
                 <div class="action-buttons">
                   <button (click)="viewPatient(patient)" class="btn btn-info">View</button>
@@ -95,7 +85,7 @@
             </tr>
           } @empty {
             <tr>
-              <td colspan="7" class="text-center text-secondary py-4">
+              <td colspan="8" class="text-center text-secondary py-4">
                 @if (isLoading) {
                   <span role="status">Loading patients...</span>
                 } @else if (loadErrorMessage) {

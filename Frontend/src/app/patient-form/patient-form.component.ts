@@ -6,6 +6,8 @@ import { navigateWithHandling } from '../navigation';
 import { PatientService } from '../service/patient.service';
 import { getServerErrorMessage, getValidationErrorMessage } from '../validation-error';
 import { AuthService } from '../service/auth.service';
+import { CountryCode, parsePhoneNumberFromString } from 'libphonenumber-js';
+import { phoneCountryOptions } from '../service/phone-country-options';
 
 @Component({
   selector: 'app-patient-form',
@@ -22,6 +24,10 @@ export class PatientFormComponent {
   saveCompleted = false;
   patientLoaded = false;
   returnRoute: '/admin' | '/doctor' = '/admin';
+  phoneCountry: CountryCode = 'IN';
+  phoneNumberError: string | null = null;
+  private readonly countryNames = new Intl.DisplayNames(['en'], { type: 'region' });
+  readonly phoneCountries = phoneCountryOptions;
   private patientId: string | null = null;
 
   constructor(
@@ -47,6 +53,7 @@ export class PatientFormComponent {
     if (this.isPatientForId(navigationPatient, idParam)) {
       this.patient = navigationPatient;
       this.patientLoaded = true;
+      this.setPhoneCountryFromNumber(navigationPatient.phoneNumber);
       return;
     }
 
@@ -69,6 +76,7 @@ export class PatientFormComponent {
     this.patientService.getPatientById(id).subscribe({
       next: (patient) => {
         this.patient = patient;
+        this.setPhoneCountryFromNumber(patient.phoneNumber);
         this.patientLoaded = true;
         this.isLoading = false;
       },
@@ -92,15 +100,45 @@ export class PatientFormComponent {
       (typeof value.age === 'number' || value.age === null) &&
       'blood' in value &&
       typeof value.blood === 'string' &&
+      'email' in value &&
+      (typeof value.email === 'string' || value.email === null) &&
+      'phoneNumber' in value &&
+      typeof value.phoneNumber === 'string' &&
+      'username' in value &&
+      typeof value.username === 'string' &&
       'prescription' in value &&
-      typeof value.prescription === 'string' &&
-      'dose' in value &&
-      typeof value.dose === 'string' &&
-      'fees' in value &&
-      (typeof value.fees === 'number' || value.fees === null) &&
-      'urgency' in value &&
-      typeof value.urgency === 'string'
+      typeof value.prescription === 'string'
     );
+  }
+
+  onPhoneNumberChange(value: string): void {
+    this.patient.phoneNumber = value;
+    this.phoneNumberError = null;
+  }
+
+  onPhoneCountryChange(value: CountryCode): void {
+    this.phoneCountry = value;
+    this.phoneNumberError = null;
+  }
+
+  private setPhoneCountryFromNumber(value: string): void {
+    const parsed = parsePhoneNumberFromString(value);
+    if (parsed?.country !== undefined) {
+      this.phoneCountry = parsed.country;
+    }
+  }
+
+  private normalizePhoneNumber(): boolean {
+    const parsed = parsePhoneNumberFromString(this.patient.phoneNumber, this.phoneCountry);
+    if (!parsed?.isValid() || parsed.country !== this.phoneCountry) {
+      this.phoneNumberError = `Enter a valid phone number for ${this.countryNames.of(this.phoneCountry) ?? this.phoneCountry}.`;
+      this.errorMessage = this.phoneNumberError;
+      return false;
+    }
+
+    this.patient.phoneNumber = parsed.number;
+    this.phoneNumberError = null;
+    return true;
   }
 
   savePatient(): void {
@@ -109,6 +147,9 @@ export class PatientFormComponent {
     }
 
     this.errorMessage = null;
+    if (!this.normalizePhoneNumber()) {
+      return;
+    }
     this.isSaving = true;
     if (this.isEditMode) {
       if (this.patientId === null) {

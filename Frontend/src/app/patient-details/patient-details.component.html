@@ -26,18 +26,18 @@
         <dl class="row mb-0">
           <dt class="col-sm-3">Name</dt>
           <dd class="col-sm-9">{{ patient.name }}</dd>
+          <dt class="col-sm-3">Username</dt>
+          <dd class="col-sm-9">{{ patient.username }}</dd>
+          <dt class="col-sm-3">Email</dt>
+          <dd class="col-sm-9">{{ patient.email || '—' }}</dd>
+          <dt class="col-sm-3">Phone</dt>
+          <dd class="col-sm-9">{{ patient.phoneNumber }}</dd>
           <dt class="col-sm-3">Age</dt>
           <dd class="col-sm-9">{{ patient.age }}</dd>
           <dt class="col-sm-3">Blood Group</dt>
           <dd class="col-sm-9">{{ patient.blood }}</dd>
-          <dt class="col-sm-3">Dosage instructions</dt>
-          <dd class="col-sm-9">{{ patient.dose }}</dd>
           <dt class="col-sm-3">Prescription</dt>
           <dd class="col-sm-9">{{ patient.prescription }}</dd>
-          <dt class="col-sm-3">Fees</dt>
-          <dd class="col-sm-9">{{ patient.fees | currency:'INR' }}</dd>
-          <dt class="col-sm-3">Urgency</dt>
-          <dd class="col-sm-9">{{ patient.urgency }}</dd>
         </dl>
       </div>
     </section>

@@ -9,7 +9,11 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Digits;
 import com.Hospital.Management.System.validation.ValidPhoneNumber;
+import java.math.BigDecimal;
 import java.util.UUID;
 
 @Entity 
@@ -37,14 +41,21 @@ public class Appointment {
     @Column(name = "phonenumber")
     private String phoneNumber;
 
-    public Appointment(UUID id, String name, Integer age, String symptoms, String phoneNumber) {
-        super();
-        this.id = id;
-        this.name = name;
-        this.age = age;
-        this.symptoms = symptoms;
-        this.phoneNumber = phoneNumber;
-    }
+    @NotBlank(message = "Dosage instructions are required.")
+    @Size(max = 255, message = "Dosage instructions must be 255 characters or fewer.")
+    @Column(name = "dosage_instructions")
+    private String dosageInstructions;
+
+    @NotNull(message = "Fees are required.")
+    @PositiveOrZero(message = "Fees must be zero or more.")
+    @Digits(integer = 10, fraction = 2, message = "Fees must have no more than two decimal places.")
+    @Column(name = "fees", precision = 12, scale = 2)
+    private BigDecimal fees;
+
+    @NotBlank(message = "Urgency is required.")
+    @Pattern(regexp = "(?i)^(low|medium|high)$", message = "Urgency must be low, medium, or high.")
+    @Column(name = "urgency")
+    private String urgency;
 
     public Appointment() {
         super();
@@ -88,5 +99,29 @@ public class Appointment {
 
     public void setPhoneNumber(String phoneNumber) {
         this.phoneNumber = phoneNumber;
+    }
+
+    public String getDosageInstructions() {
+        return dosageInstructions;
+    }
+
+    public void setDosageInstructions(String dosageInstructions) {
+        this.dosageInstructions = dosageInstructions;
+    }
+
+    public BigDecimal getFees() {
+        return fees;
+    }
+
+    public void setFees(BigDecimal fees) {
+        this.fees = fees;
+    }
+
+    public String getUrgency() {
+        return urgency;
+    }
+
+    public void setUrgency(String urgency) {
+        this.urgency = urgency;
     }
 }

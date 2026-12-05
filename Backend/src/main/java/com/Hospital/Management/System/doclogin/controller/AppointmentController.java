@@ -61,6 +61,9 @@ public class AppointmentController {
                     appointment.setAge(updatedAppointment.getAge());
                     appointment.setSymptoms(updatedAppointment.getSymptoms());
                     appointment.setPhoneNumber(updatedAppointment.getPhoneNumber());
+                    appointment.setDosageInstructions(updatedAppointment.getDosageInstructions());
+                    appointment.setFees(updatedAppointment.getFees());
+                    appointment.setUrgency(updatedAppointment.getUrgency());
                     return ResponseEntity.ok(appointmentRepository.save(appointment));
                 })
                 .orElse(ResponseEntity.notFound().build());

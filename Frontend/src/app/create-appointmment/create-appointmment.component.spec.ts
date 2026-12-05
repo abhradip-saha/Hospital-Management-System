@@ -54,11 +54,19 @@ describe('CreateAppointmmentComponent', () => {
     component.appointment.age = 35;
     component.appointment.symptoms = 'Headache';
     component.appointment.phoneNumber = '9876543210';
+    component.appointment.dosageInstructions = 'Once daily';
+    component.appointment.fees = 25.5;
+    component.appointment.urgency = 'medium';
 
     component.saveAppointment();
 
     expect(createAppointment).toHaveBeenCalledWith(
-      expect.objectContaining({ phoneNumber: '+919876543210' }),
+      expect.objectContaining({
+        phoneNumber: '+919876543210',
+        dosageInstructions: 'Once daily',
+        fees: 25.5,
+        urgency: 'medium',
+      }),
     );
     expect(navigate).toHaveBeenCalledWith(['/appointmentlist']);
   });
@@ -86,6 +94,9 @@ describe('CreateAppointmmentComponent', () => {
     component.appointment.age = 35;
     component.appointment.symptoms = 'Headache';
     component.appointment.phoneNumber = '9876543210';
+    component.appointment.dosageInstructions = 'Once daily';
+    component.appointment.fees = 25.5;
+    component.appointment.urgency = 'medium';
 
     component.saveAppointment();
 
@@ -99,6 +110,9 @@ describe('CreateAppointmmentComponent', () => {
     component.appointment.age = 35;
     component.appointment.symptoms = 'Headache';
     component.appointment.phoneNumber = '+919876543210';
+    component.appointment.dosageInstructions = 'Once daily';
+    component.appointment.fees = 25.5;
+    component.appointment.urgency = 'medium';
     fixture.detectChanges();
 
     const submitButton = fixture.nativeElement.querySelector('button[type="submit"]') as HTMLButtonElement;
@@ -111,5 +125,15 @@ describe('CreateAppointmmentComponent', () => {
     fixture.detectChanges();
 
     expect(submitButton.disabled).toBe(false);
+  });
+
+  it('requires dosage instructions, fees, and urgency on the appointment form', () => {
+    const dosageInput = fixture.nativeElement.querySelector('#dosageInstructions') as HTMLInputElement;
+    const feesInput = fixture.nativeElement.querySelector('#fees') as HTMLInputElement;
+    const urgencySelect = fixture.nativeElement.querySelector('#urgency') as HTMLSelectElement;
+
+    expect(dosageInput.required).toBe(true);
+    expect(feesInput.required).toBe(true);
+    expect(urgencySelect.required).toBe(true);
   });
 });

@@ -21,7 +21,7 @@ public class Medicine {
 
     @NotBlank(message = "Medicine name is required.")
     @Size(max = 255, message = "Medicine name must be 255 characters or fewer.")
-    @Column(name = "drug_name")
+    @Column(name = "drug_name", nullable = false, unique = true)
     private String drugName;
 
     @NotNull(message = "Stock is required.")

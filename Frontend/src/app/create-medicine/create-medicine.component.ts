@@ -4,7 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { MedicineClass } from '../class/medicine.class';
 import { navigateWithHandling } from '../navigation';
 import { MedicineService } from '../service/medicine.service';
-import { getValidationErrorMessage } from '../validation-error';
+import { getServerErrorMessage, getValidationErrorMessage } from '../validation-error';
 import { AuthService } from '../service/auth.service';
 
 @Component({
@@ -150,6 +150,9 @@ export class CreateMedicineComponent {
       ? action === 'update'
         ? 'Medicine not found.'
         : 'The medicine creation endpoint was not found.'
+      : status === 409
+        ? getServerErrorMessage(error)
+          ?? `The medicine could not be ${action === 'update' ? 'updated' : 'created'} because of a data conflict.`
       : status === 400
         ? action === 'update'
           ? 'The medicine update request was rejected. Check the ID and entered values.'

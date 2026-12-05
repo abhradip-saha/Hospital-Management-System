@@ -19,7 +19,7 @@
         <div class="alert alert-info" role="status">Loading appointment...</div>
     }
     @if (!isEditMode || appointmentLoaded) {
-    <form class="form-card" autocomplete="off" (ngSubmit)="onSubmit()">
+    <form #appointmentForm="ngForm" class="form-card" autocomplete="off" (ngSubmit)="onSubmit()">
         <div class="form-group">
             <label for="name">Name:</label>
             <input
@@ -97,7 +97,8 @@
             }
         </div>
         <div class="d-flex gap-2 mt-3">
-            <button type="submit" class="btn btn-success" [disabled]="isSaving || saveCompleted">
+            <button type="submit" class="btn btn-primary"
+                [disabled]="isSaving || saveCompleted || (isEditMode && appointmentForm.pristine)">
                 {{ isSaving ? 'Saving...' : saveCompleted ? 'Saved' : (isEditMode ? 'Update' : 'Submit') }}
             </button>
             <button type="button" class="btn btn-secondary" routerLink="/appointmentlist">Cancel</button>

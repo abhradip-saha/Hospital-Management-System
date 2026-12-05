@@ -8,5 +8,7 @@ import java.util.UUID;
 
 @Repository 
 public interface MedicineRepository extends JpaRepository<Medicine, UUID> {
+    boolean existsByDrugNameIgnoreCase(String drugName);
 
+    boolean existsByDrugNameIgnoreCaseAndIdNot(String drugName, UUID id);
 }

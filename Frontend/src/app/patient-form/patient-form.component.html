@@ -20,7 +20,7 @@
     <div class="alert alert-info" role="status">Loading patient...</div>
   }
   @if (!isEditMode || patientLoaded) {
-    <form class="form-card" autocomplete="off" (ngSubmit)="savePatient()">
+    <form #patientForm="ngForm" class="form-card" autocomplete="off" (ngSubmit)="savePatient()">
       <div class="form-group">
         <label for="name">Name:</label>
         <input id="name" type="text" class="form-control" [(ngModel)]="patient.name" name="name" autocomplete="off" required />
@@ -65,7 +65,8 @@
         </select>
       </div>
       <div class="d-flex gap-2 mt-3">
-        <button type="submit" class="btn btn-success" [disabled]="isSaving || saveCompleted">
+        <button type="submit" class="btn btn-primary"
+          [disabled]="isSaving || saveCompleted || (isEditMode && patientForm.pristine)">
           {{ isSaving ? 'Saving...' : saveCompleted ? 'Saved' : (isEditMode ? 'Update' : 'Submit') }}
         </button>
         <button type="button" class="btn btn-secondary" [routerLink]="returnRoute">Cancel</button>

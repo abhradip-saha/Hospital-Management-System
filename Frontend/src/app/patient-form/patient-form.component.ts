@@ -4,7 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { Patient } from '../class/patient.class';
 import { navigateWithHandling } from '../navigation';
 import { PatientService } from '../service/patient.service';
-import { getValidationErrorMessage } from '../validation-error';
+import { getServerErrorMessage, getValidationErrorMessage } from '../validation-error';
 import { AuthService } from '../service/auth.service';
 
 @Component({
@@ -159,7 +159,8 @@ export class PatientFormComponent {
         this.errorMessage = 'The patient creation endpoint was not found.';
         break;
       case 409:
-        this.errorMessage = 'The patient could not be created because of a data conflict.';
+        this.errorMessage = getServerErrorMessage(error)
+          ?? 'The patient could not be created because of a data conflict.';
         break;
       default:
         this.errorMessage = status !== null && status >= 500
@@ -190,7 +191,8 @@ export class PatientFormComponent {
         this.errorMessage = 'Patient not found.';
         break;
       case 409:
-        this.errorMessage = 'The patient could not be updated because of a data conflict.';
+        this.errorMessage = getServerErrorMessage(error)
+          ?? 'The patient could not be updated because of a data conflict.';
         break;
       default:
         this.errorMessage = status !== null && status >= 500

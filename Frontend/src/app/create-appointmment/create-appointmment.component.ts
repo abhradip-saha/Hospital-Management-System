@@ -3,7 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { AppointmentClass } from '../class/appointment.class';
 import { navigateWithHandling } from '../navigation';
 import { AppointmentService } from '../service/appointment.service';
-import { getValidationErrorMessage } from '../validation-error';
+import { getServerErrorMessage, getValidationErrorMessage } from '../validation-error';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../service/auth.service';
 import {
@@ -185,6 +185,9 @@ export class CreateAppointmmentComponent {
       ? action === 'update'
         ? 'Appointment not found.'
         : 'The appointment creation endpoint was not found.'
+      : status === 409
+        ? getServerErrorMessage(error)
+          ?? `The appointment could not be ${action === 'update' ? 'updated' : 'created'} because of a data conflict.`
       : status === 400
         ? action === 'update'
           ? 'The appointment update request was rejected. Check the ID and entered values.'

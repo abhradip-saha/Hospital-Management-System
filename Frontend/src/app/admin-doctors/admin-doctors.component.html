@@ -195,7 +195,8 @@
     </div>
     }
 
-    <button class="btn btn-primary" type="submit" [disabled]="isSubmitting()">
+    <button class="btn btn-primary" type="submit"
+      [disabled]="isSubmitting() || (isEditMode && doctorForm.pristine)">
       {{ isSubmitting() ? (isEditMode ? 'Saving...' : 'Creating...') : (isEditMode ? 'Update doctor' : 'Create doctor') }}
     </button>
     <a class="btn btn-secondary ms-2" routerLink="/admin/doctors">Cancel</a>

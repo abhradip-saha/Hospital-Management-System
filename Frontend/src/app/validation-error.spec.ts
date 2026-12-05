@@ -1,6 +1,24 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { describe, expect, it } from 'vitest';
-import { getValidationErrorMessage } from './validation-error';
+import { getServerErrorMessage, getValidationErrorMessage } from './validation-error';
+
+describe('getServerErrorMessage', () => {
+  it('extracts a server message or problem detail from HTTP errors', () => {
+    expect(getServerErrorMessage(new HttpErrorResponse({
+      status: 409,
+      error: { message: 'Username is not unique.' },
+    }))).toBe('Username is not unique.');
+    expect(getServerErrorMessage(new HttpErrorResponse({
+      status: 409,
+      error: { detail: 'Record already exists.' },
+    }))).toBe('Record already exists.');
+  });
+
+  it('returns null when the response has no readable message', () => {
+    expect(getServerErrorMessage(new HttpErrorResponse({ status: 409 }))).toBeNull();
+    expect(getServerErrorMessage(new Error('failed'))).toBeNull();
+  });
+});
 
 describe('getValidationErrorMessage', () => {
   it('formats server field errors for display', () => {

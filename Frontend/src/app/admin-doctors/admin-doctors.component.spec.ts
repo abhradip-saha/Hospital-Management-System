@@ -160,6 +160,27 @@ describe('AdminDoctorsComponent', () => {
     expect(component.errorMessage()).toBe('Username is not unique.');
   });
 
+  it('prefers the duplicate reason when the response status differs', async () => {
+    createDoctor.mockReturnValue(throwError(() => new HttpErrorResponse({
+      status: 403,
+      error: { message: 'Username is not unique.' },
+    })));
+    component.firstName = 'Ada';
+    component.lastName = 'Lovelace';
+    component.age = 36;
+    component.specialization = 'Cardiology';
+    component.email = 'ada@example.com';
+    component.phoneCountry = 'US';
+    component.phoneNumber = '4155552671';
+    component.username = 'abhradip-saha';
+    component.password = 'Abcd1234';
+
+    component.saveDoctor();
+    await fixture.whenStable();
+
+    expect(component.errorMessage()).toBe('Username is not unique.');
+  });
+
   it('stops waiting and displays a timeout message when the request never responds', async () => {
     createDoctor.mockReturnValue(NEVER);
     vi.useFakeTimers();
@@ -260,6 +281,31 @@ describe('AdminDoctorsComponent', () => {
       phoneNumber: '+14155552671',
       username: 'doctor1',
     });
+  });
+
+  it('keeps the update button disabled until the edit form changes', async () => {
+    component.isEditMode = true;
+    component.doctorLoaded.set(true);
+    component.firstName = 'Ada';
+    component.lastName = 'Lovelace';
+    component.age = 36;
+    component.specialization = 'Cardiology';
+    component.email = 'ada@example.com';
+    component.phoneCountry = 'US';
+    component.phoneNumber = '4155552671';
+    component.username = 'doctor1';
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const submitButton = fixture.nativeElement.querySelector('button[type="submit"]') as HTMLButtonElement;
+    expect(submitButton.disabled).toBe(true);
+
+    const firstNameInput = fixture.nativeElement.querySelector('#doctor-first-name') as HTMLInputElement;
+    firstNameInput.value = 'Ada Augusta';
+    firstNameInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    expect(submitButton.disabled).toBe(false);
   });
 
   it('does not show a password field while editing a doctor', () => {

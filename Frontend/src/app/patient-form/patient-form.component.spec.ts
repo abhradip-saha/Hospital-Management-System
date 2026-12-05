@@ -88,6 +88,31 @@ describe('PatientFormComponent', () => {
     expect(component.isSaving).toBe(false);
   });
 
+  it('shows the server conflict message when patient creation returns 409', () => {
+    createPatient.mockReturnValue(throwError(() => new HttpErrorResponse({
+      status: 409,
+      error: { message: 'Patient record conflicts with an existing record.' },
+    })));
+    fixture.detectChanges();
+
+    component.savePatient();
+
+    expect(component.errorMessage).toBe('Patient record conflicts with an existing record.');
+  });
+
+  it('shows the server conflict message when patient update returns 409', () => {
+    patientId = '550e8400-e29b-41d4-a716-446655440000';
+    updatePatient.mockReturnValue(throwError(() => new HttpErrorResponse({
+      status: 409,
+      error: { message: 'Patient record conflicts with an existing record.' },
+    })));
+    fixture.detectChanges();
+
+    component.savePatient();
+
+    expect(component.errorMessage).toBe('Patient record conflicts with an existing record.');
+  });
+
   it('reports a missing patient when an update returns 404', () => {
     patientId = '550e8400-e29b-41d4-a716-446655440000';
     updatePatient.mockReturnValue(
@@ -100,6 +125,24 @@ describe('PatientFormComponent', () => {
     expect(updatePatient).toHaveBeenCalledWith(patientId, component.patient);
     expect(component.errorMessage).toBe('Patient not found.');
     expect(component.isSaving).toBe(false);
+  });
+
+  it('keeps the update button disabled until the patient form changes', async () => {
+    patientId = '550e8400-e29b-41d4-a716-446655440000';
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const submitButton = fixture.nativeElement.querySelector('button[type="submit"]') as HTMLButtonElement;
+    expect(submitButton.disabled).toBe(true);
+    expect(submitButton.classList.contains('btn-primary')).toBe(true);
+
+    const nameInput = fixture.nativeElement.querySelector('#name') as HTMLInputElement;
+    nameInput.value = 'Taylor';
+    nameInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    expect(submitButton.disabled).toBe(false);
   });
 
   it('reports navigation rejection after a successful save', async () => {

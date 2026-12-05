@@ -13,7 +13,7 @@ import {
 } from '../service/admin-doctor.service';
 import { phoneCountryOptions, PhoneCountryOption } from '../service/phone-country-options';
 import { navigateWithHandling } from '../navigation';
-import { getValidationErrorMessage } from '../validation-error';
+import { getServerErrorMessage, getValidationErrorMessage } from '../validation-error';
 
 @Component({
   selector: 'app-admin-doctors',
@@ -160,8 +160,11 @@ export class AdminDoctorsComponent implements OnInit {
       },
       error: (error: unknown) => {
         const status = error instanceof HttpErrorResponse ? error.status : null;
+        const responseMessage = getServerErrorMessage(error) ?? '';
+        const isUsernameConflict = status === 409
+          || responseMessage.includes('Username is not unique.');
         const message = (status === 400 ? getValidationErrorMessage(error) : null)
-          ?? (status === 409
+          ?? (isUsernameConflict
             ? 'Username is not unique.'
             : status === 403
               ? 'The server denied this request because your session does not have the ADMIN role. Sign out and sign in with an administrator account.'

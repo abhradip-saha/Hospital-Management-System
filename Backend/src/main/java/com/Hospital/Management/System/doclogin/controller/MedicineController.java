@@ -17,6 +17,8 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -28,7 +30,7 @@ import jakarta.validation.Valid;
 @RequestMapping ("/api/medicines")
 public class MedicineController {
 
-    MedicineRepository medicineRepository;
+    private final MedicineRepository medicineRepository;
     
     public MedicineController(MedicineRepository medicineRepository) {
         super();
@@ -38,6 +40,7 @@ public class MedicineController {
     @PostMapping("/insert")   
     public Medicine createMedicine(@Valid @RequestBody Medicine medicine) {
         medicine.setId(null);
+        medicine.setDrugName(normalizeUniqueDrugName(medicine.getDrugName(), null));
         return medicineRepository.save(medicine);
     }
 
@@ -60,11 +63,22 @@ public class MedicineController {
             @Valid @RequestBody Medicine updatedMedicine) {
         return medicineRepository.findById(id)
                 .map(medicine -> {
-                    medicine.setDrugName(updatedMedicine.getDrugName());
+                    medicine.setDrugName(normalizeUniqueDrugName(updatedMedicine.getDrugName(), id));
                     medicine.setStock(updatedMedicine.getStock());
                     return ResponseEntity.ok(medicineRepository.save(medicine));
                 })
                 .orElse(ResponseEntity.notFound().build());
+    }
+
+    private String normalizeUniqueDrugName(String drugName, UUID ignoredId) {
+        String normalizedName = drugName.trim();
+        boolean alreadyExists = ignoredId == null
+                ? medicineRepository.existsByDrugNameIgnoreCase(normalizedName)
+                : medicineRepository.existsByDrugNameIgnoreCaseAndIdNot(normalizedName, ignoredId);
+        if (alreadyExists) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Medicine name is not unique.");
+        }
+        return normalizedName;
     }
 
     @DeleteMapping("/delete/{id}")

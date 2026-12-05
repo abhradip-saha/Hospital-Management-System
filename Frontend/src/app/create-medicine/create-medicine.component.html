@@ -23,7 +23,7 @@
   }
 
   @if (!isEditMode || medicineLoaded) {
-  <form class="form-card" autocomplete="off" (ngSubmit)="saveMedicine()">
+  <form #medicineForm="ngForm" class="form-card" autocomplete="off" (ngSubmit)="saveMedicine()">
     <div class="mb-3">
       <label for="drugName" class="form-label">Medicine name</label>
       <input
@@ -53,7 +53,8 @@
     </div>
 
     <div class="d-flex gap-2">
-      <button type="submit" class="btn btn-success" [disabled]="isSaving || saveCompleted">
+      <button type="submit" class="btn btn-primary"
+        [disabled]="isSaving || saveCompleted || (isEditMode && medicineForm.pristine)">
         {{ isSaving ? 'Saving...' : saveCompleted ? 'Saved' : (isEditMode ? 'Update' : 'Add Medicine') }}
       </button>
       <a class="btn btn-secondary" routerLink="/medicine">Cancel</a>

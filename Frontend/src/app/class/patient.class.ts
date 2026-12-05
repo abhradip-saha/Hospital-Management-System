@@ -6,5 +6,4 @@ export class Patient {
     email:string | null=null;
     phoneNumber:string="";
     username:string="";
-    prescription:string="";
 }

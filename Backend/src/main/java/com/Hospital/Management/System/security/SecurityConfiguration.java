@@ -46,6 +46,8 @@ public class SecurityConfiguration {
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
                         .requestMatchers("/api/admin/**").hasRole(UserRole.ADMIN.name())
+                        .requestMatchers("/api/doctors").hasAnyRole(
+                                UserRole.ADMIN.name(), UserRole.DOCTOR.name())
                         .requestMatchers(
                                 "/api/patients", "/api/patients/**",
                                 "/api/appointments", "/api/appointments/**",

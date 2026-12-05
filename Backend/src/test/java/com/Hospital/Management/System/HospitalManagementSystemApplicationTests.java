@@ -3,10 +3,16 @@ package com.Hospital.Management.System;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.Hospital.Management.System.doclogin.entity.Medicine;
+import com.Hospital.Management.System.doclogin.repository.AppointmentsRepository;
 import com.Hospital.Management.System.doclogin.repository.MedicineRepository;
+import com.Hospital.Management.System.entity.Doctor;
+import com.Hospital.Management.System.repository.DoctorRepository;
+import com.Hospital.Management.System.repository.PatientRepository;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
@@ -27,6 +33,15 @@ class HospitalManagementSystemApplicationTests {
 
     @Autowired
     private MedicineRepository medicineRepository;
+
+    @Autowired
+    private AppointmentsRepository appointmentsRepository;
+
+    @Autowired
+    private DoctorRepository doctorRepository;
+
+    @Autowired
+    private PatientRepository patientRepository;
 
     @Test
     void duplicateDoctorUsernameReturnsConflictForAdmin() throws Exception {
@@ -111,16 +126,117 @@ class HospitalManagementSystemApplicationTests {
                 .andExpect(status().isConflict());
     }
 
+    @Test
+    void appointmentTokensResetDailyAndDoctorDirectoryIsAvailableToDoctors() throws Exception {
+        patientRepository.deleteAll();
+        appointmentsRepository.deleteAll();
+        String adminToken = adminAccessToken();
+        mockMvc.perform(post("/api/admin/doctors")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "firstName":"Grace",
+                                  "lastName":"Hopper",
+                                  "age":40,
+                                  "specialization":"General Medicine",
+                                  "email":"grace@example.com",
+                                  "phoneNumber":"+14155552672",
+                                  "username":"token-doctor",
+                                  "password":"Abcd1234"
+                                }
+                                """))
+                .andExpect(status().isCreated());
+
+        Doctor doctor = doctorRepository.findAllByOrderByLastNameAscFirstNameAsc().stream()
+                .filter(candidate -> candidate.getUserAccount().getUsername().equals("token-doctor"))
+                .findFirst()
+                .orElseThrow();
+        String doctorToken = accessToken("token-doctor", "Abcd1234", "DOCTOR");
+
+        mockMvc.perform(get("/api/doctors")
+                        .header("Authorization", "Bearer " + doctorToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").exists());
+        mockMvc.perform(get("/api/admin/doctors")
+                        .header("Authorization", "Bearer " + doctorToken))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(post("/api/patients/insert")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "name":"Taylor",
+                                  "age":35,
+                                  "blood":"O+",
+                                  "email":null,
+                                  "phoneNumber":"+14155552671",
+                                  "username":"patient-one"
+                                }
+                                """))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/patients")
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].username").value("patient-one"));
+
+        String firstDay = "2099-01-01";
+        String secondDay = "2099-01-02";
+        createAppointment(adminToken, doctor.getId().toString(), firstDay, "one")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.appointmentToken").value(1));
+        createAppointment(adminToken, doctor.getId().toString(), firstDay, "two")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.appointmentToken").value(2));
+        createAppointment(adminToken, doctor.getId().toString(), secondDay, "three")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.appointmentToken").value(1));
+        mockMvc.perform(get("/api/appointments")
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].doctorId").exists())
+                .andExpect(jsonPath("$[0].doctorName").exists());
+    }
+
+    private org.springframework.test.web.servlet.ResultActions createAppointment(
+            String token,
+            String doctorId,
+            String appointmentDate,
+            String nameSuffix) throws Exception {
+        return mockMvc.perform(post("/api/appointments/insert")
+                .header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {
+                          "name":"Taylor %s",
+                          "age":35,
+                          "symptoms":"Headache",
+                          "prescription":"Medication",
+                          "phoneNumber":"+14155552671",
+                          "dosageInstructions":"Once daily",
+                          "fees":25.50,
+                          "urgency":"medium",
+                          "doctorId":"%s",
+                          "appointmentDate":"%s"
+                        }
+                        """.formatted(nameSuffix, doctorId, appointmentDate)));
+    }
+
     private String adminAccessToken() throws Exception {
+        return accessToken("test-admin", "correct-horse-battery", "ADMIN");
+    }
+
+    private String accessToken(String username, String password, String expectedRole) throws Exception {
         MvcResult loginResult = mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"username":"test-admin","password":"correct-horse-battery"}
-                                """))
+                                {"username":"%s","password":"%s"}
+                                """.formatted(username, password)))
                 .andExpect(status().isOk())
                 .andReturn();
         String loginResponse = loginResult.getResponse().getContentAsString();
-        assertTrue(loginResponse.contains("\"role\":\"ADMIN\""));
+        assertTrue(loginResponse.contains("\"role\":\"" + expectedRole + "\""));
         Matcher accessTokenMatcher = Pattern.compile("\"accessToken\":\"([^\"]+)\"")
                 .matcher(loginResponse);
         assertTrue(accessTokenMatcher.find(), "Login response must contain an access token.");

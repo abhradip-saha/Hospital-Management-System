@@ -105,9 +105,7 @@ export class PatientFormComponent {
       'phoneNumber' in value &&
       typeof value.phoneNumber === 'string' &&
       'username' in value &&
-      typeof value.username === 'string' &&
-      'prescription' in value &&
-      typeof value.prescription === 'string'
+      typeof value.username === 'string'
     );
   }
 

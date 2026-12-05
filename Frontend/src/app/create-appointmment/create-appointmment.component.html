@@ -18,6 +18,12 @@
     @if (isLoading) {
         <div class="alert alert-info" role="status">Loading appointment...</div>
     }
+    @if (doctorLoadError) {
+        <div class="alert alert-danger d-flex justify-content-between align-items-center gap-3" role="alert">
+            <span>{{ doctorLoadError }}</span>
+            <button type="button" class="btn btn-outline-danger" [disabled]="isLoadingDoctors" (click)="loadDoctors()">Retry</button>
+        </div>
+    }
     @if (!isEditMode || appointmentLoaded) {
     <form #appointmentForm="ngForm" class="form-card" autocomplete="off" (ngSubmit)="onSubmit()">
         <div class="form-group">
@@ -55,6 +61,19 @@
             class="form-control"
             [(ngModel)]="appointment.symptoms"
             name="symptoms"
+            autocomplete="off"
+            required
+            />
+        </div>
+        <div class="form-group">
+            <label for="prescription">Prescription:</label>
+            <input
+            type="text"
+            id="prescription"
+            class="form-control"
+            [(ngModel)]="appointment.prescription"
+            name="prescription"
+            maxlength="255"
             autocomplete="off"
             required
             />
@@ -132,6 +151,29 @@
                 <option value="high">High</option>
             </select>
         </div>
+        <div class="form-group">
+            <label for="doctorId">Doctor:</label>
+            <select id="doctorId" class="form-select" [(ngModel)]="appointment.doctorId" name="doctorId" required>
+                <option value="" disabled>{{ isLoadingDoctors ? 'Loading doctors...' : 'Select a doctor' }}</option>
+                @for (doctor of doctors; track doctor.id) {
+                    <option [value]="doctor.id">
+                        Dr. {{ doctor.firstName }} {{ doctor.lastName }} — {{ doctor.specialization }}
+                    </option>
+                }
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="appointmentDate">Appointment date:</label>
+            <input id="appointmentDate" type="date" class="form-control" [(ngModel)]="appointment.appointmentDate"
+                name="appointmentDate" required />
+        </div>
+        @if (isEditMode && appointment.appointmentToken !== null) {
+            <div class="form-group">
+                <label for="appointmentToken">Appointment token:</label>
+                <input id="appointmentToken" type="number" class="form-control"
+                    [value]="appointment.appointmentToken" readonly />
+            </div>
+        }
         <div class="d-flex gap-2 mt-3">
             <button type="submit" class="btn btn-primary"
                 [disabled]="isSaving || saveCompleted || (isEditMode && appointmentForm.pristine)">

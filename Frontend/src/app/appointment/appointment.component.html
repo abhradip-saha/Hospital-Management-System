@@ -68,10 +68,14 @@
             <th>Name</th>
             <th>Age</th>
             <th>Symptoms</th>
+            <th>Prescription</th>
             <th>Phone Number</th>
             <th>Dosage instructions</th>
             <th>Fees</th>
             <th>Urgency</th>
+            <th>Doctor</th>
+            <th>Appointment date</th>
+            <th>Token</th>
             <th>Action</th>
           </tr>
         </thead>
@@ -81,10 +85,14 @@
               <td data-label="Name">{{ appointment.name }}</td>
               <td data-label="Age">{{ appointment.age }}</td>
               <td data-label="Symptoms">{{ appointment.symptoms }}</td>
+              <td data-label="Prescription">{{ appointment.prescription }}</td>
               <td data-label="Phone Number">{{ appointment.phoneNumber }}</td>
               <td data-label="Dosage instructions">{{ appointment.dosageInstructions }}</td>
               <td data-label="Fees">{{ appointment.fees | currency:'INR' }}</td>
               <td data-label="Urgency">{{ appointment.urgency }}</td>
+              <td data-label="Doctor">{{ appointment.doctorName }}</td>
+              <td data-label="Appointment date">{{ appointment.appointmentDate }}</td>
+              <td data-label="Token">{{ appointment.appointmentToken }}</td>
               <td data-label="Action">
                 <div class="action-buttons">
                   <button (click)="updateAppointment(appointment)" class="btn btn-primary">Update</button>
@@ -96,7 +104,7 @@
             </tr>
           } @empty {
             <tr>
-              <td colspan="8" class="text-center text-secondary py-4">
+              <td colspan="12" class="text-center text-secondary py-4">
                 @if (isLoading) {
                   <span role="status">Loading appointments...</span>
                 } @else if (loadErrorMessage) {

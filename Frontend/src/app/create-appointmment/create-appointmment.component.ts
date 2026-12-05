@@ -11,6 +11,7 @@ import {
   parsePhoneNumberFromString,
 } from 'libphonenumber-js';
 import { phoneCountryOptions } from '../service/phone-country-options';
+import { DoctorDirectoryEntry, DoctorDirectoryService } from '../service/doctor-directory.service';
 
 @Component({
   selector: 'app-create-appointmment.component',
@@ -28,18 +29,39 @@ export class CreateAppointmmentComponent {
   appointmentLoaded = false;
   phoneCountry: CountryCode = 'IN';
   phoneNumberError: string | null = null;
+  doctors: DoctorDirectoryEntry[] = [];
+  doctorLoadError: string | null = null;
+  isLoadingDoctors = false;
   private readonly countryNames = new Intl.DisplayNames(['en'], { type: 'region' });
   readonly phoneCountries = phoneCountryOptions;
   private appointmentId: string | null = null;
 
   constructor(
     private appointmentService: AppointmentService,
+    private doctorDirectoryService: DoctorDirectoryService,
     private route: ActivatedRoute,
     private router: Router,
     private authService: AuthService,
   ) {}
 
+  loadDoctors(): void {
+    this.isLoadingDoctors = true;
+    this.doctorLoadError = null;
+    this.doctorDirectoryService.getDoctors().subscribe({
+      next: (doctors) => {
+        this.doctors = doctors;
+        this.isLoadingDoctors = false;
+      },
+      error: (error: unknown) => {
+        console.error('Failed to load doctor directory:', error);
+        this.doctorLoadError = 'Unable to load doctors. Retry to select a doctor.';
+        this.isLoadingDoctors = false;
+      },
+    });
+  }
+
   ngOnInit(): void {
+    this.loadDoctors();
     const idParam = this.route.snapshot.paramMap.get('id');
     if (idParam === null) {
       return;
@@ -103,6 +125,8 @@ export class CreateAppointmmentComponent {
       (typeof value.age === 'number' || value.age === null) &&
       'symptoms' in value &&
       typeof value.symptoms === 'string' &&
+      'prescription' in value &&
+      typeof value.prescription === 'string' &&
       'phoneNumber' in value &&
       typeof value.phoneNumber === 'string' &&
       'dosageInstructions' in value &&
@@ -110,7 +134,15 @@ export class CreateAppointmmentComponent {
       'fees' in value &&
       (typeof value.fees === 'number' || value.fees === null) &&
       'urgency' in value &&
-      typeof value.urgency === 'string'
+      typeof value.urgency === 'string' &&
+      'doctorId' in value &&
+      typeof value.doctorId === 'string' &&
+      'doctorName' in value &&
+      typeof value.doctorName === 'string' &&
+      'appointmentDate' in value &&
+      typeof value.appointmentDate === 'string' &&
+      'appointmentToken' in value &&
+      (typeof value.appointmentToken === 'number' || value.appointmentToken === null)
     );
   }
 

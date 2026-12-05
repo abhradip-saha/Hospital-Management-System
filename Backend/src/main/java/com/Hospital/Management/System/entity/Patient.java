@@ -52,11 +52,6 @@ public class Patient {
     @Column(name = "blood_group")
     private String blood;
 
-    @NotBlank(message = "Prescription is required.")
-    @Size(max = 255, message = "Prescription must be 255 characters or fewer.")
-    @Column(name = "prescription")
-    private String prescription;
-
     public Patient() {
         super();
     }
@@ -115,14 +110,6 @@ public class Patient {
 
     public void setBlood(String blood) {
         this.blood = blood;
-    }
-
-    public String getPrescription() {
-        return prescription;
-    }
-
-    public void setPrescription(String prescription) {
-        this.prescription = prescription;
     }
 
 }

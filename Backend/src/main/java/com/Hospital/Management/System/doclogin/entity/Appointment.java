@@ -1,23 +1,35 @@
 package com.Hospital.Management.System.doclogin.entity;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.ForeignKey;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.Column;
+import jakarta.persistence.Transient;
+import jakarta.persistence.UniqueConstraint;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Digits;
+import com.Hospital.Management.System.entity.Doctor;
 import com.Hospital.Management.System.validation.ValidPhoneNumber;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.UUID;
 
 @Entity 
-@Table(name = "appointments") 
+@Table(
+        name = "appointments",
+        uniqueConstraints = @UniqueConstraint(
+                name = "uk_appointments_date_token",
+                columnNames = { "appointment_date", "appointment_token" }))
 public class Appointment {
     @Id 
     @GeneratedValue(strategy = jakarta.persistence.GenerationType.UUID)
@@ -34,6 +46,11 @@ public class Appointment {
     @NotBlank(message = "Symptoms are required.")
     @Size(max = 255, message = "Symptoms must be 255 characters or fewer.")
     private String symptoms;
+
+    @NotBlank(message = "Prescription is required.")
+    @Size(max = 255, message = "Prescription must be 255 characters or fewer.")
+    @Column(name = "prescription")
+    private String prescription;
 
     @NotBlank(message = "Phone number is required.")
     @Size(max = 16, message = "Phone number must be in E.164 format.")
@@ -56,6 +73,23 @@ public class Appointment {
     @Pattern(regexp = "(?i)^(low|medium|high)$", message = "Urgency must be low, medium, or high.")
     @Column(name = "urgency")
     private String urgency;
+
+    @ManyToOne(optional = false)
+    @JoinColumn(
+            name = "doctor_id",
+            nullable = false,
+            foreignKey = @ForeignKey(name = "fk_appointments_doctor"))
+    private Doctor doctor;
+
+    @Transient
+    private UUID requestedDoctorId;
+
+    @NotNull(message = "Appointment date is required.")
+    @Column(name = "appointment_date", nullable = false)
+    private LocalDate appointmentDate;
+
+    @Column(name = "appointment_token", nullable = false)
+    private Integer appointmentToken;
 
     public Appointment() {
         super();
@@ -93,6 +127,14 @@ public class Appointment {
         this.symptoms = symptoms;
     }
 
+    public String getPrescription() {
+        return prescription;
+    }
+
+    public void setPrescription(String prescription) {
+        this.prescription = prescription;
+    }
+
     public String getPhoneNumber() {
         return phoneNumber;
     }
@@ -123,5 +165,44 @@ public class Appointment {
 
     public void setUrgency(String urgency) {
         this.urgency = urgency;
+    }
+
+    @JsonIgnore
+    public Doctor getDoctor() {
+        return doctor;
+    }
+
+    public void setDoctor(Doctor doctor) {
+        this.doctor = doctor;
+    }
+
+    @NotNull(message = "A doctor is required.")
+    public UUID getDoctorId() {
+        return doctor != null ? doctor.getId() : requestedDoctorId;
+    }
+
+    public void setDoctorId(UUID doctorId) {
+        this.requestedDoctorId = doctorId;
+    }
+
+    public String getDoctorName() {
+        return doctor == null ? null : doctor.getFirstName() + " " + doctor.getLastName();
+    }
+
+    public LocalDate getAppointmentDate() {
+        return appointmentDate;
+    }
+
+    public void setAppointmentDate(LocalDate appointmentDate) {
+        this.appointmentDate = appointmentDate;
+    }
+
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    public Integer getAppointmentToken() {
+        return appointmentToken;
+    }
+
+    public void setAppointmentToken(Integer appointmentToken) {
+        this.appointmentToken = appointmentToken;
     }
 }

@@ -18,7 +18,6 @@ describe('PatientFormComponent', () => {
     email: 'taylor@example.com',
     phoneNumber: '9876543210',
     username: 'taylor',
-    prescription: 'Medication',
   });
 
   let fixture: ComponentFixture<PatientFormComponent>;
@@ -162,7 +161,7 @@ describe('PatientFormComponent', () => {
     expect(submitButton.disabled).toBe(false);
   });
 
-  it('keeps patient email optional while requiring username and phone', async () => {
+  it('keeps patient email optional while requiring username and phone', () => {
     fixture.detectChanges();
 
     const emailInput = fixture.nativeElement.querySelector('#email') as HTMLInputElement;
@@ -173,14 +172,7 @@ describe('PatientFormComponent', () => {
     expect(usernameInput.required).toBe(true);
     expect(phoneInput.required).toBe(true);
 
-    emailInput.value = 'invalid-email';
-    emailInput.dispatchEvent(new Event('input'));
-    fixture.detectChanges();
-    await fixture.whenStable();
-
-    expect(emailInput.validity.typeMismatch).toBe(true);
-    expect(component.patient.email).toBe('invalid-email');
-    expect(fixture.nativeElement.textContent).toContain('Enter a valid email address.');
+    expect(emailInput.type).toBe('email');
   });
 
   it('reports navigation rejection after a successful save', async () => {

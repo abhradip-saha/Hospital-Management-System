@@ -7,6 +7,7 @@ import { vi } from 'vitest';
 import { CreateAppointmmentComponent } from './create-appointmment.component';
 import { AppointmentService } from '../service/appointment.service';
 import { AppointmentClass } from '../class/appointment.class';
+import { DoctorDirectoryService } from '../service/doctor-directory.service';
 import { AuthSessionService } from '../service/auth-session.service';
 import { StaffNavbarComponent } from '../staff-navbar/staff-navbar.component';
 
@@ -30,6 +31,17 @@ describe('CreateAppointmmentComponent', () => {
       imports: [FormsModule, RouterModule.forRoot([])],
       providers: [
         { provide: AppointmentService, useValue: appointmentService },
+        {
+          provide: DoctorDirectoryService,
+          useValue: {
+            getDoctors: vi.fn(() => of([{
+              id: 'doctor-id',
+              firstName: 'Ada',
+              lastName: 'Lovelace',
+              specialization: 'Cardiology',
+            }])),
+          },
+        },
         { provide: AuthSessionService, useValue: { getRole: () => 'ADMIN' } },
         {
           provide: ActivatedRoute,
@@ -53,19 +65,25 @@ describe('CreateAppointmmentComponent', () => {
     component.appointment.name = 'Taylor';
     component.appointment.age = 35;
     component.appointment.symptoms = 'Headache';
+    component.appointment.prescription = 'Medication';
     component.appointment.phoneNumber = '9876543210';
     component.appointment.dosageInstructions = 'Once daily';
     component.appointment.fees = 25.5;
     component.appointment.urgency = 'medium';
+    component.appointment.doctorId = 'doctor-id';
+    component.appointment.appointmentDate = '2026-12-05';
 
     component.saveAppointment();
 
     expect(createAppointment).toHaveBeenCalledWith(
       expect.objectContaining({
         phoneNumber: '+919876543210',
+        prescription: 'Medication',
         dosageInstructions: 'Once daily',
         fees: 25.5,
         urgency: 'medium',
+        doctorId: 'doctor-id',
+        appointmentDate: '2026-12-05',
       }),
     );
     expect(navigate).toHaveBeenCalledWith(['/appointmentlist']);
@@ -93,10 +111,13 @@ describe('CreateAppointmmentComponent', () => {
     component.appointment.name = 'Taylor';
     component.appointment.age = 35;
     component.appointment.symptoms = 'Headache';
+    component.appointment.prescription = 'Medication';
     component.appointment.phoneNumber = '9876543210';
     component.appointment.dosageInstructions = 'Once daily';
     component.appointment.fees = 25.5;
     component.appointment.urgency = 'medium';
+    component.appointment.doctorId = 'doctor-id';
+    component.appointment.appointmentDate = '2026-12-05';
 
     component.saveAppointment();
 
@@ -109,10 +130,13 @@ describe('CreateAppointmmentComponent', () => {
     component.appointment.name = 'Taylor';
     component.appointment.age = 35;
     component.appointment.symptoms = 'Headache';
+    component.appointment.prescription = 'Medication';
     component.appointment.phoneNumber = '+919876543210';
     component.appointment.dosageInstructions = 'Once daily';
     component.appointment.fees = 25.5;
     component.appointment.urgency = 'medium';
+    component.appointment.doctorId = 'doctor-id';
+    component.appointment.appointmentDate = '2026-12-05';
     fixture.detectChanges();
 
     const submitButton = fixture.nativeElement.querySelector('button[type="submit"]') as HTMLButtonElement;
@@ -129,10 +153,16 @@ describe('CreateAppointmmentComponent', () => {
 
   it('requires dosage instructions, fees, and urgency on the appointment form', () => {
     const dosageInput = fixture.nativeElement.querySelector('#dosageInstructions') as HTMLInputElement;
+    const prescriptionInput = fixture.nativeElement.querySelector('#prescription') as HTMLInputElement;
+    const doctorSelect = fixture.nativeElement.querySelector('#doctorId') as HTMLSelectElement;
+    const dateInput = fixture.nativeElement.querySelector('#appointmentDate') as HTMLInputElement;
     const feesInput = fixture.nativeElement.querySelector('#fees') as HTMLInputElement;
     const urgencySelect = fixture.nativeElement.querySelector('#urgency') as HTMLSelectElement;
 
     expect(dosageInput.required).toBe(true);
+    expect(prescriptionInput.required).toBe(true);
+    expect(doctorSelect.required).toBe(true);
+    expect(dateInput.required).toBe(true);
     expect(feesInput.required).toBe(true);
     expect(urgencySelect.required).toBe(true);
   });

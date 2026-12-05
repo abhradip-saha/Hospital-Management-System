@@ -24,10 +24,9 @@ import com.Hospital.Management.System.repository.PatientRepository;
 @RestController 
 @RequestMapping("/api/patients")
 public class PatientController {
-    private PatientRepository patientRepository;
+    private final PatientRepository patientRepository;
 
     public PatientController(PatientRepository patientRepository) {
-        super();
         this.patientRepository = patientRepository;
     }
 
@@ -59,7 +58,6 @@ public class PatientController {
                     patient.setName(updatedPatient.getName());
                     patient.setAge(updatedPatient.getAge());
                     patient.setBlood(updatedPatient.getBlood());
-                    patient.setPrescription(updatedPatient.getPrescription());
                     patient.setEmail(updatedPatient.getEmail());
                     patient.setPhoneNumber(updatedPatient.getPhoneNumber());
                     patient.setUsername(updatedPatient.getUsername());

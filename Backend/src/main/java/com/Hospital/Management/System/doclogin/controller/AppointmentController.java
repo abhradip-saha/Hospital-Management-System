@@ -19,23 +19,26 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.Hospital.Management.System.doclogin.entity.Appointment;
 import com.Hospital.Management.System.doclogin.repository.AppointmentsRepository;
+import com.Hospital.Management.System.doclogin.service.AppointmentSchedulingService;
 
 @CrossOrigin(origins = "${app.cors.allowed-origin}")
 @RestController 
 @RequestMapping("/api/appointments") 
 public class AppointmentController {
 
-    private AppointmentsRepository appointmentRepository;
+    private final AppointmentsRepository appointmentRepository;
+    private final AppointmentSchedulingService appointmentSchedulingService;
 
-    public AppointmentController(AppointmentsRepository appointmentRepository) {
-        super();
+    public AppointmentController(
+            AppointmentsRepository appointmentRepository,
+            AppointmentSchedulingService appointmentSchedulingService) {
         this.appointmentRepository = appointmentRepository;
+        this.appointmentSchedulingService = appointmentSchedulingService;
     }
 
     @PostMapping("/insert")
     public Appointment createAppointment(@Valid @RequestBody Appointment appointment) {
-        appointment.setId(null);
-        return appointmentRepository.save(appointment);
+        return appointmentSchedulingService.create(appointment);
     }
 
     @GetMapping
@@ -55,17 +58,8 @@ public class AppointmentController {
     public ResponseEntity<Appointment> updateAppointment(
             @PathVariable UUID id,
             @Valid @RequestBody Appointment updatedAppointment) {
-        return appointmentRepository.findById(id)
-                .map(appointment -> {
-                    appointment.setName(updatedAppointment.getName());
-                    appointment.setAge(updatedAppointment.getAge());
-                    appointment.setSymptoms(updatedAppointment.getSymptoms());
-                    appointment.setPhoneNumber(updatedAppointment.getPhoneNumber());
-                    appointment.setDosageInstructions(updatedAppointment.getDosageInstructions());
-                    appointment.setFees(updatedAppointment.getFees());
-                    appointment.setUrgency(updatedAppointment.getUrgency());
-                    return ResponseEntity.ok(appointmentRepository.save(appointment));
-                })
+        return appointmentSchedulingService.update(id, updatedAppointment)
+                .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 

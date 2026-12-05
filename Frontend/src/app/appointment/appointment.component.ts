@@ -35,10 +35,14 @@ export class Appointment {
         appointment.name,
         String(appointment.age ?? ''),
         appointment.symptoms,
+        appointment.prescription,
         appointment.phoneNumber,
         appointment.dosageInstructions,
         String(appointment.fees ?? ''),
         appointment.urgency,
+        appointment.doctorName,
+        appointment.appointmentDate,
+        String(appointment.appointmentToken ?? ''),
       ].some((value) => value.toLocaleLowerCase().includes(query));
 
       return matchesSearch &&

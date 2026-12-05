@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Set;
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.UUID;
 
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -154,7 +156,6 @@ class FormValidationTests {
         patient.setUsername("taylor");
         patient.setAge(35);
         patient.setBlood("O+");
-        patient.setPrescription("Medication");
         return patient;
     }
 
@@ -163,10 +164,13 @@ class FormValidationTests {
         appointment.setName("Taylor");
         appointment.setAge(35);
         appointment.setSymptoms("Headache");
+        appointment.setPrescription("Medication");
         appointment.setPhoneNumber("+14155552671");
         appointment.setDosageInstructions("Once daily");
         appointment.setFees(new BigDecimal("25.50"));
         appointment.setUrgency("medium");
+        appointment.setDoctorId(UUID.fromString("550e8400-e29b-41d4-a716-446655440000"));
+        appointment.setAppointmentDate(LocalDate.of(2026, 12, 5));
         return appointment;
     }
 

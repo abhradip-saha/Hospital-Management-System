@@ -32,7 +32,6 @@ export class DoctordashComponent {
         patient.username,
         patient.email ?? '',
         patient.phoneNumber,
-        patient.prescription,
       ].some((value) => value.toLocaleLowerCase().includes(query));
 
       return (

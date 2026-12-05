@@ -59,7 +59,6 @@
             <th>Username</th>
             <th>Email</th>
             <th>Phone</th>
-            <th>Prescription</th>
             <th>Action</th>
           </tr>
         </thead>
@@ -72,7 +71,6 @@
               <td data-label="Username">{{ patient.username }}</td>
               <td data-label="Email">{{ patient.email || '—' }}</td>
               <td data-label="Phone">{{ patient.phoneNumber }}</td>
-              <td data-label="Prescription">{{ patient.prescription }}</td>
               <td data-label="Action">
                 <div class="action-buttons">
                   <button (click)="viewPatient(patient)" class="btn btn-info">View</button>
@@ -85,7 +83,7 @@
             </tr>
           } @empty {
             <tr>
-              <td colspan="8" class="text-center text-secondary py-4">
+              <td colspan="7" class="text-center text-secondary py-4">
                 @if (isLoading) {
                   <span role="status">Loading patients...</span>
                 } @else if (loadErrorMessage) {

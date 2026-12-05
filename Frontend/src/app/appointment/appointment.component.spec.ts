@@ -45,6 +45,7 @@ describe('Appointment', () => {
       name: 'Taylor',
       age: 35,
       symptoms: 'Headache',
+      prescription: 'Medication',
       phoneNumber: '+14155552671',
       dosageInstructions: 'Once daily',
       fees: 25.5,

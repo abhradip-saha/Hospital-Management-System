@@ -4,6 +4,8 @@ import com.Hospital.Management.System.entity.UserAccount;
 import com.Hospital.Management.System.entity.Doctor;
 import com.Hospital.Management.System.security.DoctorAccountService;
 import com.Hospital.Management.System.validation.ValidPhoneNumber;
+import com.Hospital.Management.System.validation.PatchSupport;
+import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Max;
@@ -21,7 +23,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -30,9 +32,11 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/admin/doctors")
 public class AdminDoctorController {
     private final DoctorAccountService doctorAccountService;
+    private final PatchSupport patchSupport;
 
-    public AdminDoctorController(DoctorAccountService doctorAccountService) {
+    public AdminDoctorController(DoctorAccountService doctorAccountService, PatchSupport patchSupport) {
         this.doctorAccountService = doctorAccountService;
+        this.patchSupport = patchSupport;
     }
 
     @PostMapping
@@ -63,10 +67,27 @@ public class AdminDoctorController {
         return toResponse(doctorAccountService.getDoctor(id));
     }
 
-    @PutMapping("/{id}")
+    @PatchMapping("/{id}")
     public DoctorResponse updateDoctor(
             @PathVariable UUID id,
-            @Valid @RequestBody UpdateDoctorRequest request) {
+            @RequestBody JsonNode patch) {
+        Doctor currentDoctor = doctorAccountService.getDoctor(id);
+        UpdateDoctorRequest current = new UpdateDoctorRequest(
+                currentDoctor.getFirstName(),
+                currentDoctor.getLastName(),
+                currentDoctor.getAge(),
+                currentDoctor.getSpecialization(),
+                currentDoctor.getEmail(),
+                currentDoctor.getPhoneNumber(),
+                currentDoctor.getDoctorFee(),
+                currentDoctor.getUserAccount().getUsername());
+        UpdateDoctorRequest request = patchSupport.merge(
+                patch,
+                current,
+                UpdateDoctorRequest.class,
+                java.util.Set.of(
+                        "firstName", "lastName", "age", "specialization",
+                        "email", "phoneNumber", "doctorFee", "username"));
         Doctor doctor = doctorAccountService.updateDoctor(
                 id,
                 request.firstName(),

@@ -24,8 +24,8 @@ export class MedicineService {
     return this.httpClient.get<MedicineClass>(`${this.baseUrl}/${id}`);
   }
 
-  updateMedicine(id: string, medicine: Omit<MedicineClass, 'id'>): Observable<MedicineClass> {
-    return this.httpClient.put<MedicineClass>(`${this.baseUrl}/update/${id}`, medicine);
+  updateMedicine(id: string, medicine: Partial<Omit<MedicineClass, 'id'>>): Observable<MedicineClass> {
+    return this.httpClient.patch<MedicineClass>(`${this.baseUrl}/update/${id}`, medicine);
   }
 
   deleteMedicine(id: string): Observable<object> {

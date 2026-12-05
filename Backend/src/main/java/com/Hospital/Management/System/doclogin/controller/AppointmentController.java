@@ -6,13 +6,14 @@ import java.util.Map;
 import java.util.UUID;
 
 import jakarta.validation.Valid;
+import com.fasterxml.jackson.databind.JsonNode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -70,15 +71,15 @@ public class AppointmentController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    @PutMapping("/update/{id}")
+    @PatchMapping("/update/{id}")
     public ResponseEntity<Appointment> updateAppointment(
             @PathVariable UUID id,
-            @Valid @RequestBody Appointment updatedAppointment,
+            @RequestBody JsonNode patch,
             @AuthenticationPrincipal Jwt jwt) {
         return (isAdmin(jwt)
-                ? appointmentSchedulingService.updateByAdmin(id, updatedAppointment)
+                ? appointmentSchedulingService.updateByAdmin(id, patch)
                 : appointmentSchedulingService.updateByDoctor(
-                        id, updatedAppointment, getDoctor(jwt).getId()))
+                        id, patch, getDoctor(jwt).getId()))
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }

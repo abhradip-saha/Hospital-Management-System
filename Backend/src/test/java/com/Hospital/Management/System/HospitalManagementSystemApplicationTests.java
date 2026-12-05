@@ -2,7 +2,7 @@ package com.Hospital.Management.System;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -121,7 +121,17 @@ class HospitalManagementSystemApplicationTests {
                 .findFirst()
                 .orElseThrow();
 
-        mockMvc.perform(put("/api/medicines/{id}", ibuprofen.getId())
+        mockMvc.perform(patch("/api/medicines/{id}", ibuprofen.getId())
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"stock":7}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.drugName").value("Ibuprofen"))
+                .andExpect(jsonPath("$.stock").value(7));
+
+        mockMvc.perform(patch("/api/medicines/{id}", ibuprofen.getId())
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -189,6 +199,15 @@ class HospitalManagementSystemApplicationTests {
                 .filter(candidate -> candidate.getUsername().equals("patient-one"))
                 .findFirst()
                 .orElseThrow();
+        mockMvc.perform(patch("/api/patients/update/{id}", patient.getId())
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"email":"taylor.updated@example.com"}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.email").value("taylor.updated@example.com"))
+                .andExpect(jsonPath("$.name").value("Taylor"));
 
         String firstDay = "2099-01-01";
         String secondDay = "2099-01-02";
@@ -262,24 +281,16 @@ class HospitalManagementSystemApplicationTests {
                 .andExpect(status().isForbidden());
         Appointment doctorAppointment = appointmentsRepository
                 .findAllByDoctor_Id(doctor.getId()).get(0);
-        mockMvc.perform(put("/api/appointments/update/{id}", doctorAppointment.getId())
+        mockMvc.perform(patch("/api/appointments/update/{id}", doctorAppointment.getId())
                         .header("Authorization", "Bearer " + doctorToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
-                                  "name":"Changed by doctor",
-                                  "age":1,
-                                  "symptoms":"Changed by doctor",
-                                  "phoneNumber":"+14155552671",
                                   "dosageInstructions":"Twice daily",
-                                  "fees":999.00,
-                                  "urgency":"high",
-                                  "doctorId":"%s",
-                                  "patientId":"%s",
                                   "appointmentStatus":"completed",
                                   "appointmentDate":"2099-01-04"
                                 }
-                                """.formatted(doctor.getId(), patient.getId())))
+                                """))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("Taylor"))
                 .andExpect(jsonPath("$.symptoms").value("Headache"))
@@ -291,20 +302,11 @@ class HospitalManagementSystemApplicationTests {
                         .header("Authorization", "Bearer " + doctorToken))
                 .andExpect(status().isForbidden());
 
-        mockMvc.perform(put("/api/admin/doctors/{id}", doctor.getId())
+        mockMvc.perform(patch("/api/admin/doctors/{id}", doctor.getId())
                         .header("Authorization", "Bearer " + adminToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {
-                                  "firstName":"Grace",
-                                  "lastName":"Hopper",
-                                  "age":40,
-                                  "specialization":"General Medicine",
-                                  "email":"grace@example.com",
-                                  "phoneNumber":"+14155552672",
-                                  "doctorFee":200.00,
-                                  "username":"token-doctor"
-                                }
+                                {"doctorFee":200.00}
                                 """))
                 .andExpect(status().isOk());
         mockMvc.perform(get("/api/appointments/{id}", doctorAppointment.getId())

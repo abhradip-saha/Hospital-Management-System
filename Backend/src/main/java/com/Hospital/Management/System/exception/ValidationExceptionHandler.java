@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.server.ResponseStatusException;
+import jakarta.validation.ConstraintViolationException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -38,6 +39,21 @@ public class ValidationExceptionHandler {
                         error.getField(),
                         error.getDefaultMessage() == null ? "Invalid value." : error.getDefaultMessage()));
 
+        return validationResponse(fieldErrors);
+    }
+
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<Map<String, Object>> handleConstraintViolationException(
+            ConstraintViolationException exception) {
+        Map<String, String> fieldErrors = new LinkedHashMap<>();
+        exception.getConstraintViolations().forEach(violation ->
+                fieldErrors.putIfAbsent(
+                        violation.getPropertyPath().toString(),
+                        violation.getMessage()));
+        return validationResponse(fieldErrors);
+    }
+
+    private ResponseEntity<Map<String, Object>> validationResponse(Map<String, String> fieldErrors) {
         Map<String, Object> response = new LinkedHashMap<>();
         response.put("message", "Validation failed.");
         response.put("fieldErrors", fieldErrors);

@@ -48,7 +48,7 @@ public class SecurityConfiguration {
                         .requestMatchers("/api/admin/**").hasRole(UserRole.ADMIN.name())
                         .requestMatchers(HttpMethod.POST, "/api/appointments/insert")
                         .hasRole(UserRole.ADMIN.name())
-                        .requestMatchers(HttpMethod.PUT, "/api/appointments/update/**")
+                        .requestMatchers(HttpMethod.PATCH, "/api/appointments/update/**")
                         .hasAnyRole(UserRole.ADMIN.name(), UserRole.DOCTOR.name())
                         .requestMatchers(HttpMethod.DELETE, "/api/appointments/delete/**")
                         .hasRole(UserRole.ADMIN.name())
@@ -125,7 +125,7 @@ public class SecurityConfiguration {
             @Value("${app.cors.allowed-origin}") String allowedOrigin) {
         CorsConfiguration configuration = new CorsConfiguration();
         configuration.setAllowedOrigins(List.of(allowedOrigin));
-        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept"));
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();

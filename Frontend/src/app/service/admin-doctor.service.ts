@@ -39,8 +39,8 @@ export class AdminDoctorService {
     return this.http.post<DoctorProfile>(this.doctorsUrl, request);
   }
 
-  updateDoctor(id: string, request: UpdateDoctorRequest): Observable<DoctorProfile> {
-    return this.http.put<DoctorProfile>(`${this.doctorsUrl}/${encodeURIComponent(id)}`, request);
+  updateDoctor(id: string, request: Partial<UpdateDoctorRequest>): Observable<DoctorProfile> {
+    return this.http.patch<DoctorProfile>(`${this.doctorsUrl}/${encodeURIComponent(id)}`, request);
   }
 
   deleteDoctor(id: string): Observable<void> {

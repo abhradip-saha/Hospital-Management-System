@@ -3,16 +3,18 @@ package com.Hospital.Management.System.controller;
 import java.util.List;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import jakarta.validation.Valid;
+import com.fasterxml.jackson.databind.JsonNode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -20,6 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.Hospital.Management.System.entity.Patient;
 import com.Hospital.Management.System.doclogin.repository.AppointmentsRepository;
 import com.Hospital.Management.System.repository.PatientRepository;
+import com.Hospital.Management.System.validation.PatchSupport;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -29,12 +32,15 @@ import org.springframework.web.server.ResponseStatusException;
 public class PatientController {
     private final PatientRepository patientRepository;
     private final AppointmentsRepository appointmentRepository;
+    private final PatchSupport patchSupport;
 
     public PatientController(
             PatientRepository patientRepository,
-            AppointmentsRepository appointmentRepository) {
+            AppointmentsRepository appointmentRepository,
+            PatchSupport patchSupport) {
         this.patientRepository = patientRepository;
         this.appointmentRepository = appointmentRepository;
+        this.patchSupport = patchSupport;
     }
 
     @PostMapping("/insert")
@@ -56,18 +62,14 @@ public class PatientController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    @PutMapping("/update/{id}")
+    @PatchMapping("/update/{id}")
     public ResponseEntity<Patient> updatePatient(
             @PathVariable UUID id,
-            @Valid @RequestBody Patient updatedPatient) {
+            @RequestBody JsonNode patch) {
         return patientRepository.findById(id)
                 .map(patient -> {
-                    patient.setName(updatedPatient.getName());
-                    patient.setAge(updatedPatient.getAge());
-                    patient.setBlood(updatedPatient.getBlood());
-                    patient.setEmail(updatedPatient.getEmail());
-                    patient.setPhoneNumber(updatedPatient.getPhoneNumber());
-                    patient.setUsername(updatedPatient.getUsername());
+                    patchSupport.merge(patch, patient, Set.of(
+                            "id", "name", "age", "blood", "email", "phoneNumber", "username"));
                     return ResponseEntity.ok(patientRepository.save(patient));
                 })
                 .orElse(ResponseEntity.notFound().build());

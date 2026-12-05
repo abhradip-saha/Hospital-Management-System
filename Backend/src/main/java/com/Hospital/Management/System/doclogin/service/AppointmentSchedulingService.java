@@ -6,7 +6,10 @@ import com.Hospital.Management.System.entity.Doctor;
 import com.Hospital.Management.System.entity.Patient;
 import com.Hospital.Management.System.repository.DoctorRepository;
 import com.Hospital.Management.System.repository.PatientRepository;
+import com.Hospital.Management.System.validation.PatchSupport;
+import com.fasterxml.jackson.databind.JsonNode;
 import java.time.LocalDate;
+import java.util.Set;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
@@ -20,14 +23,17 @@ public class AppointmentSchedulingService {
     private final AppointmentsRepository appointmentRepository;
     private final DoctorRepository doctorRepository;
     private final PatientRepository patientRepository;
+    private final PatchSupport patchSupport;
 
     public AppointmentSchedulingService(
             AppointmentsRepository appointmentRepository,
             DoctorRepository doctorRepository,
-            PatientRepository patientRepository) {
+            PatientRepository patientRepository,
+            PatchSupport patchSupport) {
         this.appointmentRepository = appointmentRepository;
         this.doctorRepository = doctorRepository;
         this.patientRepository = patientRepository;
+        this.patchSupport = patchSupport;
     }
 
     @Transactional
@@ -46,49 +52,87 @@ public class AppointmentSchedulingService {
     }
 
     @Transactional
-    public Optional<Appointment> updateByAdmin(UUID id, Appointment updatedAppointment) {
+    public Optional<Appointment> updateByAdmin(UUID id, JsonNode patch) {
         doctorRepository.lockAllForAppointmentTokenAllocation();
         return appointmentRepository.findById(id).map(appointment -> {
+            patchSupport.validatePatchFields(patch, Set.of(
+                    "symptoms", "dosageInstructions", "urgency", "appointmentStatus",
+                    "appointmentDate", "doctorId", "patientId"));
             LocalDate previousDate = appointment.getAppointmentDate();
-            appointment.setName(updatedAppointment.getName());
-            appointment.setAge(updatedAppointment.getAge());
-            appointment.setSymptoms(updatedAppointment.getSymptoms());
-            appointment.setPhoneNumber(updatedAppointment.getPhoneNumber());
-            appointment.setDosageInstructions(updatedAppointment.getDosageInstructions());
-            appointment.setUrgency(updatedAppointment.getUrgency());
-            appointment.setDoctor(resolveDoctor(updatedAppointment.getDoctorId()));
-            appointment.setFees(appointment.getDoctor().getDoctorFee());
-            setPatientDetails(appointment, resolvePatient(updatedAppointment.getPatientId()));
-            appointment.setAppointmentStatus(updatedAppointment.getAppointmentStatus());
-            appointment.setAppointmentDate(updatedAppointment.getAppointmentDate());
-            if (!Objects.equals(previousDate, updatedAppointment.getAppointmentDate())) {
-                appointment.setAppointmentToken(nextToken(updatedAppointment.getAppointmentDate()));
+            if (patch.has("symptoms")) {
+                appointment.setSymptoms(patchSupport.readValue(patch.get("symptoms"), String.class));
+            }
+            if (patch.has("dosageInstructions")) {
+                appointment.setDosageInstructions(
+                        patchSupport.readValue(patch.get("dosageInstructions"), String.class));
+            }
+            if (patch.has("urgency")) {
+                appointment.setUrgency(patchSupport.readValue(patch.get("urgency"), String.class));
+            }
+            if (patch.has("appointmentStatus")) {
+                appointment.setAppointmentStatus(
+                        patchSupport.readValue(patch.get("appointmentStatus"), String.class));
+            }
+            if (patch.has("appointmentDate")) {
+                appointment.setAppointmentDate(
+                        patchSupport.readValue(patch.get("appointmentDate"), LocalDate.class));
+            }
+            if (patch.has("doctorId")) {
+                UUID doctorId = patchSupport.readValue(patch.get("doctorId"), UUID.class);
+                appointment.setDoctor(resolveDoctor(doctorId));
+                appointment.setFees(appointment.getDoctor().getDoctorFee());
+            }
+            if (patch.has("patientId")) {
+                UUID patientId = patchSupport.readValue(patch.get("patientId"), UUID.class);
+                setPatientDetails(appointment, resolvePatient(patientId));
+            }
+            patchSupport.validate(appointment);
+            if (!Objects.equals(previousDate, appointment.getAppointmentDate())) {
+                appointment.setAppointmentToken(nextToken(appointment.getAppointmentDate()));
             }
             return appointmentRepository.saveAndFlush(appointment);
         });
     }
 
     @Transactional
-    public Optional<Appointment> updateByDoctor(UUID id, Appointment updates, UUID doctorId) {
+    public Optional<Appointment> updateByDoctor(UUID id, JsonNode patch, UUID doctorId) {
         doctorRepository.lockAllForAppointmentTokenAllocation();
         return appointmentRepository.findByIdAndDoctor_Id(id, doctorId).map(appointment -> {
+            patchSupport.validatePatchFields(patch, Set.of(
+                    "appointmentStatus", "appointmentDate", "dosageInstructions"));
             LocalDate previousDate = appointment.getAppointmentDate();
-            appointment.setAppointmentStatus(updates.getAppointmentStatus());
-            appointment.setAppointmentDate(updates.getAppointmentDate());
-            appointment.setDosageInstructions(updates.getDosageInstructions());
-            if (!Objects.equals(previousDate, updates.getAppointmentDate())) {
-                appointment.setAppointmentToken(nextToken(updates.getAppointmentDate()));
+            if (patch.has("appointmentStatus")) {
+                appointment.setAppointmentStatus(
+                        patchSupport.readValue(patch.get("appointmentStatus"), String.class));
+            }
+            if (patch.has("appointmentDate")) {
+                appointment.setAppointmentDate(
+                        patchSupport.readValue(patch.get("appointmentDate"), LocalDate.class));
+            }
+            if (patch.has("dosageInstructions")) {
+                appointment.setDosageInstructions(
+                        patchSupport.readValue(patch.get("dosageInstructions"), String.class));
+            }
+            patchSupport.validate(appointment);
+            if (!Objects.equals(previousDate, appointment.getAppointmentDate())) {
+                appointment.setAppointmentToken(nextToken(appointment.getAppointmentDate()));
             }
             return appointmentRepository.saveAndFlush(appointment);
         });
     }
 
     private Doctor resolveDoctor(UUID doctorId) {
+        if (doctorId == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Doctor ID is required.");
+        }
         return doctorRepository.findById(doctorId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Doctor not found."));
     }
 
     private Patient resolvePatient(UUID patientId) {
+        if (patientId == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Patient ID is required.");
+        }
         return patientRepository.findById(patientId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Patient not found."));
     }

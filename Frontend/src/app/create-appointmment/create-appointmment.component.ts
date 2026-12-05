@@ -217,7 +217,22 @@ export class CreateAppointmmentComponent {
         return;
       }
 
-      this.appointmentService.updateAppointment(this.appointmentId, this.appointment).subscribe({
+      const updates = this.isAdmin
+        ? {
+            symptoms: this.appointment.symptoms,
+            dosageInstructions: this.appointment.dosageInstructions,
+            urgency: this.appointment.urgency,
+            doctorId: this.appointment.doctorId,
+            patientId: this.appointment.patientId,
+            appointmentStatus: this.appointment.appointmentStatus,
+            appointmentDate: this.appointment.appointmentDate,
+          }
+        : {
+            dosageInstructions: this.appointment.dosageInstructions,
+            appointmentStatus: this.appointment.appointmentStatus,
+            appointmentDate: this.appointment.appointmentDate,
+          };
+      this.appointmentService.updateAppointment(this.appointmentId, updates).subscribe({
         next: (appointment) => this.handleSaveSuccess('update', appointment),
         error: (error: unknown) => this.handleSaveError(error, 'update'),
       });

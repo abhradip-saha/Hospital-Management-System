@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 
@@ -21,9 +21,12 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import jakarta.validation.Valid;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.Hospital.Management.System.validation.PatchSupport;
 
 @CrossOrigin(origins = "${app.cors.allowed-origin}")
 @RestController
@@ -31,10 +34,12 @@ import jakarta.validation.Valid;
 public class MedicineController {
 
     private final MedicineRepository medicineRepository;
+    private final PatchSupport patchSupport;
     
-    public MedicineController(MedicineRepository medicineRepository) {
+    public MedicineController(MedicineRepository medicineRepository, PatchSupport patchSupport) {
         super();
         this.medicineRepository = medicineRepository;
+        this.patchSupport = patchSupport;
     }
 
     @PostMapping("/insert")   
@@ -57,14 +62,14 @@ public class MedicineController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    @PutMapping({"/update/{id}", "/{id}"})
+    @PatchMapping({"/update/{id}", "/{id}"})
     public ResponseEntity<Medicine> updateMedicine(
             @PathVariable UUID id,
-            @Valid @RequestBody Medicine updatedMedicine) {
+            @RequestBody JsonNode patch) {
         return medicineRepository.findById(id)
                 .map(medicine -> {
-                    medicine.setDrugName(normalizeUniqueDrugName(updatedMedicine.getDrugName(), id));
-                    medicine.setStock(updatedMedicine.getStock());
+                    patchSupport.merge(patch, medicine, Set.of("drugName", "stock"));
+                    medicine.setDrugName(normalizeUniqueDrugName(medicine.getDrugName(), id));
                     return ResponseEntity.ok(medicineRepository.save(medicine));
                 })
                 .orElse(ResponseEntity.notFound().build());

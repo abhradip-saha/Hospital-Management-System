@@ -9,27 +9,29 @@ import { DoctordashComponent } from './doctordash/doctordash.component';
 import { MedicinelistComponent } from './medicinelist/medicinelist.component';
 import { CreateMedicineComponent } from './create-medicine/create-medicine.component';
 import { PatientDetailsComponent } from './patient-details/patient-details.component';
-import { DocloginComponent } from './doclogin/doclogin.component';
-import { AdminloginComponent } from './adminlogin/adminlogin.component';
-import { AdminauthguardService } from './service/adminauthguard.service';
-import { DoctorauthguardService } from './service/doctorauthguard.service';
+import { LoginComponent } from './doclogin/doclogin.component';
+import { AdminDoctorsComponent } from './admin-doctors/admin-doctors.component';
+import { RoleGuardService } from './service/role-guard.service';
 
 const routes: Routes = [
-  { path: 'admin', component: Admindash, canActivate: [AdminauthguardService] },
-  { path:'appointmentlist', component: Appointment , canActivate: [AdminauthguardService] },
-  { path: 'create-appointment', component: CreateAppointmmentComponent, canActivate: [AdminauthguardService] },
-  { path: 'edit-appointment/:id', component: CreateAppointmmentComponent, canActivate: [AdminauthguardService] },
-  { path: 'create-patient', component: PatientFormComponent, canActivate: [AdminauthguardService, DoctorauthguardService] },
-  { path: 'edit-patient/:id', component: PatientFormComponent, canActivate: [AdminauthguardService, DoctorauthguardService] },
-  { path: 'view-patient/:id', component: PatientDetailsComponent, canActivate: [AdminauthguardService, DoctorauthguardService] },
+  { path: 'admin/doctors', component: AdminDoctorsComponent, canActivate: [RoleGuardService], data: { roles: ['ADMIN'] } },
+  { path: 'admin', component: Admindash, canActivate: [RoleGuardService], data: { roles: ['ADMIN'] } },
+  { path: 'appointmentlist', component: Appointment, canActivate: [RoleGuardService], data: { roles: ['ADMIN', 'DOCTOR'] } },
+  { path: 'create-appointment', component: CreateAppointmmentComponent, canActivate: [RoleGuardService], data: { roles: ['ADMIN', 'DOCTOR'] } },
+  { path: 'edit-appointment/:id', component: CreateAppointmmentComponent, canActivate: [RoleGuardService], data: { roles: ['ADMIN', 'DOCTOR'] } },
+  { path: 'create-patient', component: PatientFormComponent, canActivate: [RoleGuardService], data: { roles: ['ADMIN', 'DOCTOR'] } },
+  { path: 'edit-patient/:id', component: PatientFormComponent, canActivate: [RoleGuardService], data: { roles: ['ADMIN', 'DOCTOR'] } },
+  { path: 'view-patient/:id', component: PatientDetailsComponent, canActivate: [RoleGuardService], data: { roles: ['ADMIN', 'DOCTOR'] } },
   { path:'home', component: HomeComponent },
   { path: '', redirectTo: '/home', pathMatch: 'full' },
-  { path: 'doctor', component: DoctordashComponent, canActivate: [DoctorauthguardService] },
-  { path: 'medicine', component: MedicinelistComponent, canActivate: [DoctorauthguardService] },
-  { path: 'create-medicine', component: CreateMedicineComponent, canActivate: [DoctorauthguardService] },
-  { path: 'edit-medicine/:id', component: CreateMedicineComponent, canActivate: [DoctorauthguardService] },
-  { path: 'doctor-login', component: DocloginComponent },
-  { path: 'admin-login', component: AdminloginComponent },
+  { path: 'doctor', component: DoctordashComponent, canActivate: [RoleGuardService], data: { roles: ['ADMIN', 'DOCTOR'] } },
+  { path: 'medicine', component: MedicinelistComponent, canActivate: [RoleGuardService], data: { roles: ['ADMIN', 'DOCTOR'] } },
+  { path: 'create-medicine', component: CreateMedicineComponent, canActivate: [RoleGuardService], data: { roles: ['ADMIN', 'DOCTOR'] } },
+  { path: 'edit-medicine/:id', component: CreateMedicineComponent, canActivate: [RoleGuardService], data: { roles: ['ADMIN', 'DOCTOR'] } },
+  { path: 'login', component: LoginComponent },
+  { path: 'doctor-login', redirectTo: '/login' },
+  { path: 'admin-login', redirectTo: '/login' },
+  { path: '**', redirectTo: '/home' },
 ];
 
 @NgModule({

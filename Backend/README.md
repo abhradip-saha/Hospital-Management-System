@@ -35,10 +35,28 @@ Edit `.env` and set values for:
 | `DB_USERNAME` | MySQL account used by the app | `your_mysql_username` |
 | `DB_PASSWORD` | Password for that account | `your_mysql_password` |
 | `FRONTEND_URL` | Origin allowed to call the API from a browser | `http://localhost:4200` |
+| `JWT_SECRET` | Base64-encoded random secret of at least 32 bytes for signing access tokens | Generate as shown below |
+| `BOOTSTRAP_ADMIN_USERNAME` | Initial admin username, used only if no admin account exists | `admin` |
+| `BOOTSTRAP_ADMIN_PASSWORD` | Initial admin password, at least 12 characters | Set a unique secret |
 
 `application.properties` loads `.env` when the backend is started from either
 the repository root or this directory. The root `.gitignore` excludes `.env`;
 keep credentials in `.env`, not in tracked files.
+
+Generate a signing secret in PowerShell, then copy its output into `.env` as
+`JWT_SECRET`:
+
+```powershell
+$bytes = New-Object byte[] 32
+$rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+$rng.GetBytes($bytes)
+[Convert]::ToBase64String($bytes)
+```
+
+The first backend startup creates the initial admin account from the bootstrap
+variables. Change or remove the bootstrap password after the account has been
+created; it is not used to overwrite an existing admin account. Admins create
+doctor accounts from the admin dashboard. There is no public registration.
 
 Hibernate updates the schema on startup.
 
@@ -90,9 +108,26 @@ Run the packaged application:
 java -jar target\Hospital-Management-System-0.0.1-SNAPSHOT.jar
 ```
 
+## Authentication and access control
+
+Use the single staff login at `/login`. The backend determines whether the
+account is an `ADMIN` or `DOCTOR`; the login form does not let the user choose a
+role. Passwords are stored as BCrypt hashes. Successful login returns a signed
+Bearer token that expires after 30 minutes.
+
+Both profiles can use patient, appointment, and medicine APIs. Only admins can
+create doctor accounts through `POST /api/admin/doctors`; all other API routes
+are denied unless explicitly authorized. Keep `JWT_SECRET` private and use
+HTTPS outside local development.
+
 ## REST endpoints
 
 All endpoints return and accept JSON where applicable.
+
+| Authentication | Endpoint | Access |
+| --- | --- | --- |
+| Login | `POST /api/auth/login` | Public |
+| Create doctor account | `POST /api/admin/doctors` | Admin |
 
 | Resource | List | Get one | Create | Update | Delete |
 | --- | --- | --- | --- | --- | --- |

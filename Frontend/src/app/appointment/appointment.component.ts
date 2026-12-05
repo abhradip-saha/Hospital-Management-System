@@ -4,6 +4,7 @@ import { AppointmentService } from '../service/appointment.service';
 import { AppointmentClass } from '../class/appointment.class';
 import { navigateWithHandling } from '../navigation';
 import { Router } from '@angular/router';
+import { AuthService } from '../service/auth.service';
 
 @Component({
   selector: 'app-appointment',
@@ -39,7 +40,11 @@ export class Appointment {
   isLoading = false;
   deletingId: string | null = null;
 
-  constructor(private appointmentService: AppointmentService, private router: Router) {}
+  constructor(
+    private appointmentService: AppointmentService,
+    private router: Router,
+    private authService: AuthService,
+  ) {}
 
   ngOnInit(): void {
     this.getAppointments();
@@ -106,5 +111,10 @@ export class Appointment {
             : 'Unable to delete the appointment. Please try again.';
       },
     });
+  }
+
+  logout(): void {
+    this.authService.logout();
+    void this.router.navigate(['/login']);
   }
 }

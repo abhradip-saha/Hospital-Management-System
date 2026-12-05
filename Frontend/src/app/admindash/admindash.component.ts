@@ -4,7 +4,7 @@ import { Patient } from '../class/patient.class';
 import { navigateWithHandling } from '../navigation';
 import { PatientService } from '../service/patient.service';
 import { Router } from '@angular/router';
-import { AdminAuthService } from '../service/admin-auth.service';
+import { AuthService } from '../service/auth.service';
 
 @Component({
   selector: 'app-admindash',
@@ -44,7 +44,7 @@ export class Admindash {
   constructor(
     private patientService: PatientService,
     private router: Router,
-    private adminAuthService: AdminAuthService,
+    private authService: AuthService,
   ) {}
 
   ngOnInit(): void {
@@ -117,7 +117,7 @@ export class Admindash {
   }
 
   logout() {
-    this.adminAuthService.logout();
-    this.router.navigate(['home']);
+    this.authService.logout();
+    void this.router.navigate(['/login']);
   }
 }

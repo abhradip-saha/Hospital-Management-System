@@ -14,8 +14,10 @@ import { DoctordashComponent } from './doctordash/doctordash.component';
 import { MedicinelistComponent } from './medicinelist/medicinelist.component';
 import { CreateMedicineComponent } from './create-medicine/create-medicine.component';
 import { PatientDetailsComponent } from './patient-details/patient-details.component';
-import { DocloginComponent } from './doclogin/doclogin.component';
-import { AdminloginComponent } from './adminlogin/adminlogin.component';
+import { LoginComponent } from './doclogin/doclogin.component';
+import { AdminDoctorsComponent } from './admin-doctors/admin-doctors.component';
+import { HTTP_INTERCEPTORS } from '@angular/common/http';
+import { AuthInterceptor } from './service/auth.interceptor';
 
 @NgModule({
   declarations: [
@@ -29,11 +31,14 @@ import { AdminloginComponent } from './adminlogin/adminlogin.component';
     MedicinelistComponent,
     CreateMedicineComponent,
     PatientDetailsComponent,
-    DocloginComponent,
-    AdminloginComponent,
+    LoginComponent,
+    AdminDoctorsComponent,
   ],
   imports: [BrowserModule, AppRoutingModule, HttpClientModule, FormsModule],
-  providers: [provideBrowserGlobalErrorListeners()],
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true },
+  ],
   bootstrap: [App],
 })
 export class AppModule {}

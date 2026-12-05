@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { PatientService } from '../service/patient.service';
 import { Patient } from '../class/patient.class';
 import { navigateWithHandling } from '../navigation';
-import { DocauthService } from '../service/docauth.service';
+import { AuthService } from '../service/auth.service';
 
 @Component({
   selector: 'app-doctordash.component',
@@ -55,7 +55,7 @@ export class DoctordashComponent {
 
   constructor(
     private patientService: PatientService,
-    private docAuthService: DocauthService,
+    private authService: AuthService,
     private router: Router,
   ) {}
 
@@ -151,7 +151,7 @@ export class DoctordashComponent {
 
   
   logout() {
-    this.docAuthService.logout();
-    this.router.navigate(['home']);
+    this.authService.logout();
+    void this.router.navigate(['/login']);
   }
 }

@@ -5,6 +5,7 @@ import { MedicineClass } from '../class/medicine.class';
 import { navigateWithHandling } from '../navigation';
 import { MedicineService } from '../service/medicine.service';
 import { getValidationErrorMessage } from '../validation-error';
+import { AuthService } from '../service/auth.service';
 
 @Component({
   selector: 'app-create-medicine',
@@ -25,6 +26,7 @@ export class CreateMedicineComponent {
     private medicineService: MedicineService,
     private router: Router,
     private route: ActivatedRoute,
+    private authService: AuthService,
   ) {}
 
   ngOnInit(): void {
@@ -170,5 +172,10 @@ export class CreateMedicineComponent {
       console.error('Failed to navigate after saving medicine:', error);
       this.errorMessage = 'Medicine saved, but could not navigate to the medicine list.';
     });
+  }
+
+  logout(): void {
+    this.authService.logout();
+    void this.router.navigate(['/login']);
   }
 }

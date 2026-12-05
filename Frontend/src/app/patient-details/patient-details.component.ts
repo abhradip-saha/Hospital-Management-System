@@ -4,6 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { Patient } from '../class/patient.class';
 import { navigateWithHandling } from '../navigation';
 import { PatientService } from '../service/patient.service';
+import { AuthService } from '../service/auth.service';
 
 @Component({
   selector: 'app-patient-details',
@@ -22,6 +23,7 @@ export class PatientDetailsComponent {
     private route: ActivatedRoute,
     private router: Router,
     private patientService: PatientService,
+    private authService: AuthService,
   ) {}
 
   ngOnInit(): void {
@@ -93,5 +95,10 @@ export class PatientDetailsComponent {
         ? 'Returning to the doctor dashboard was cancelled.'
         : 'Unable to return to the doctor dashboard. Please try again.';
     });
+  }
+
+  logout(): void {
+    this.authService.logout();
+    void this.router.navigate(['/login']);
   }
 }

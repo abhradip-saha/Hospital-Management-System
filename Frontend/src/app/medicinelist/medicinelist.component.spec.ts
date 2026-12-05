@@ -1,7 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, RouterModule } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { of } from 'rxjs';
 import { vi } from 'vitest';
+import { AuthService } from '../service/auth.service';
 import { MedicineService } from '../service/medicine.service';
 import { MedicinelistComponent } from './medicinelist.component';
 
@@ -12,8 +14,9 @@ describe('MedicinelistComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [MedicinelistComponent],
-      imports: [RouterModule.forRoot([])],
+      imports: [FormsModule, RouterModule.forRoot([])],
       providers: [
+        { provide: AuthService, useValue: { logout: vi.fn() } },
         {
           provide: MedicineService,
           useValue: {

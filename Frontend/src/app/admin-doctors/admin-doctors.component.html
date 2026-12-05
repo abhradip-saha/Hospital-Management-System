@@ -1,0 +1,60 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+  <div class="container">
+    <a class="navbar-brand" routerLink="/admin">ABHRADIP HOSPITALS</a>
+    <div class="d-flex gap-2">
+      <a class="btn btn-outline-light" routerLink="/admin">Dashboard</a>
+      <button class="btn btn-danger" type="button" (click)="logout()">Logout</button>
+    </div>
+  </div>
+</nav>
+
+<main class="container py-4">
+  <h1 class="h2 mb-3">Create doctor account</h1>
+  <p class="text-secondary">Doctor accounts are created by an administrator. Public registration is disabled.</p>
+
+  @if (errorMessage) {
+    <div class="alert alert-danger" role="alert">{{ errorMessage }}</div>
+  }
+  @if (successMessage) {
+    <div class="alert alert-success" role="status">{{ successMessage }}</div>
+  }
+
+  <form class="form-card" (ngSubmit)="createDoctor()">
+    <div class="mb-3">
+      <label for="doctor-username" class="form-label">Username</label>
+      <input
+        id="doctor-username"
+        class="form-control"
+        type="text"
+        name="username"
+        [(ngModel)]="username"
+        autocomplete="off"
+        minlength="3"
+        maxlength="64"
+        pattern="[A-Za-z0-9._-]+"
+        required
+      />
+      <div class="form-text">Use 3-64 letters, numbers, dots, underscores, or hyphens.</div>
+    </div>
+
+    <div class="mb-3">
+      <label for="doctor-password" class="form-label">Password</label>
+      <input
+        id="doctor-password"
+        class="form-control"
+        type="password"
+        name="password"
+        [(ngModel)]="password"
+        autocomplete="new-password"
+        minlength="12"
+        maxlength="72"
+        required
+      />
+      <div class="form-text">At least 12 characters. Share it securely with the doctor.</div>
+    </div>
+
+    <button class="btn btn-primary" type="submit" [disabled]="isSubmitting">
+      {{ isSubmitting ? 'Creating...' : 'Create doctor account' }}
+    </button>
+  </form>
+</main>

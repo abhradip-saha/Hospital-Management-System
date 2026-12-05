@@ -5,6 +5,7 @@ import { Patient } from '../class/patient.class';
 import { navigateWithHandling } from '../navigation';
 import { PatientService } from '../service/patient.service';
 import { getValidationErrorMessage } from '../validation-error';
+import { AuthService } from '../service/auth.service';
 
 @Component({
   selector: 'app-patient-form',
@@ -27,6 +28,7 @@ export class PatientFormComponent {
     private patientService: PatientService,
     private route: ActivatedRoute,
     private router: Router,
+    private authService: AuthService,
   ) {}
 
   ngOnInit(): void {
@@ -232,5 +234,10 @@ export class PatientFormComponent {
       console.error('Failed to navigate after saving patient:', error);
       this.errorMessage = 'Patient saved, but could not navigate back to the dashboard.';
     });
+  }
+
+  logout(): void {
+    this.authService.logout();
+    void this.router.navigate(['/login']);
   }
 }

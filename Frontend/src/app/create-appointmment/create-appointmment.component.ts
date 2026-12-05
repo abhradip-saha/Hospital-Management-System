@@ -5,6 +5,7 @@ import { navigateWithHandling } from '../navigation';
 import { AppointmentService } from '../service/appointment.service';
 import { getValidationErrorMessage } from '../validation-error';
 import { ActivatedRoute, Router } from '@angular/router';
+import { AuthService } from '../service/auth.service';
 import {
   CountryCode,
   getCountries,
@@ -41,6 +42,7 @@ export class CreateAppointmmentComponent {
     private appointmentService: AppointmentService,
     private route: ActivatedRoute,
     private router: Router,
+    private authService: AuthService,
   ) {}
 
   ngOnInit(): void {
@@ -216,5 +218,10 @@ export class CreateAppointmmentComponent {
       console.error('Failed to navigate after saving appointment:', error);
       this.errorMessage = 'Appointment saved, but could not navigate to the appointment list.';
     });
+  }
+
+  logout(): void {
+    this.authService.logout();
+    void this.router.navigate(['/login']);
   }
 }

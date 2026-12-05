@@ -4,6 +4,7 @@ import { MedicineService } from '../service/medicine.service';
 import { MedicineClass } from '../class/medicine.class';
 import { navigateWithHandling } from '../navigation';
 import { Router } from '@angular/router';
+import { AuthService } from '../service/auth.service';
 
 @Component({
   selector: 'app-medicinelist.component',
@@ -40,6 +41,7 @@ export class MedicinelistComponent {
   constructor(
     private medicineService: MedicineService,
     private router: Router,
+    private authService: AuthService,
   ) {}
 
   ngOnInit(): void {
@@ -110,5 +112,10 @@ export class MedicinelistComponent {
             : 'Unable to delete the medicine. Please try again.';
       },
     });
+  }
+
+  logout(): void {
+    this.authService.logout();
+    void this.router.navigate(['/login']);
   }
 }

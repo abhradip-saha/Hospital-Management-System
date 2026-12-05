@@ -28,7 +28,7 @@ export class StaffNavbarComponent {
 
     return [
       { label: 'Patients', path: '/doctor' },
-      { label: 'Appointments', path: '/appointmentlist' },
+      { label: 'My Appointments', path: '/appointmentlist' },
       { label: 'Medicines', path: '/medicine' },
     ];
   }

@@ -3,7 +3,9 @@ package com.Hospital.Management.System.doclogin.service;
 import com.Hospital.Management.System.doclogin.entity.Appointment;
 import com.Hospital.Management.System.doclogin.repository.AppointmentsRepository;
 import com.Hospital.Management.System.entity.Doctor;
+import com.Hospital.Management.System.entity.Patient;
 import com.Hospital.Management.System.repository.DoctorRepository;
+import com.Hospital.Management.System.repository.PatientRepository;
 import java.time.LocalDate;
 import java.util.Objects;
 import java.util.Optional;
@@ -17,12 +19,15 @@ import org.springframework.web.server.ResponseStatusException;
 public class AppointmentSchedulingService {
     private final AppointmentsRepository appointmentRepository;
     private final DoctorRepository doctorRepository;
+    private final PatientRepository patientRepository;
 
     public AppointmentSchedulingService(
             AppointmentsRepository appointmentRepository,
-            DoctorRepository doctorRepository) {
+            DoctorRepository doctorRepository,
+            PatientRepository patientRepository) {
         this.appointmentRepository = appointmentRepository;
         this.doctorRepository = doctorRepository;
+        this.patientRepository = patientRepository;
     }
 
     @Transactional
@@ -30,6 +35,7 @@ public class AppointmentSchedulingService {
         doctorRepository.lockAllForAppointmentTokenAllocation();
         appointment.setId(null);
         appointment.setDoctor(resolveDoctor(appointment.getDoctorId()));
+        setPatientDetails(appointment, resolvePatient(appointment.getPatientId()));
         appointment.setAppointmentToken(nextToken(appointment.getAppointmentDate()));
         return appointmentRepository.saveAndFlush(appointment);
     }
@@ -43,12 +49,12 @@ public class AppointmentSchedulingService {
             appointment.setName(updatedAppointment.getName());
             appointment.setAge(updatedAppointment.getAge());
             appointment.setSymptoms(updatedAppointment.getSymptoms());
-            appointment.setPrescription(updatedAppointment.getPrescription());
             appointment.setPhoneNumber(updatedAppointment.getPhoneNumber());
             appointment.setDosageInstructions(updatedAppointment.getDosageInstructions());
             appointment.setFees(updatedAppointment.getFees());
             appointment.setUrgency(updatedAppointment.getUrgency());
             appointment.setDoctor(resolveDoctor(doctorId));
+            setPatientDetails(appointment, resolvePatient(updatedAppointment.getPatientId()));
             appointment.setAppointmentDate(updatedAppointment.getAppointmentDate());
             if (!Objects.equals(previousDate, updatedAppointment.getAppointmentDate())) {
                 appointment.setAppointmentToken(nextToken(updatedAppointment.getAppointmentDate()));
@@ -60,6 +66,18 @@ public class AppointmentSchedulingService {
     private Doctor resolveDoctor(UUID doctorId) {
         return doctorRepository.findById(doctorId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Doctor not found."));
+    }
+
+    private Patient resolvePatient(UUID patientId) {
+        return patientRepository.findById(patientId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Patient not found."));
+    }
+
+    private void setPatientDetails(Appointment appointment, Patient patient) {
+        appointment.setPatient(patient);
+        appointment.setName(patient.getName());
+        appointment.setAge(patient.getAge());
+        appointment.setPhoneNumber(patient.getPhoneNumber());
     }
 
     private int nextToken(LocalDate appointmentDate) {

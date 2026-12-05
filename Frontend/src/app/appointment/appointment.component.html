@@ -3,12 +3,16 @@
 <main class="container py-4">
   <header class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
     <div>
-      <h1 class="h2 mb-1">Appointment Dashboard</h1>
-      <p class="text-secondary mb-0">View and manage patient appointments.</p>
+      <h1 class="h2 mb-1">{{ isAdmin ? 'Appointment Dashboard' : 'My Appointments' }}</h1>
+      <p class="text-secondary mb-0">
+        {{ isAdmin ? 'View and manage patient appointments.' : 'View appointments assigned to you.' }}
+      </p>
     </div>
-    <a class="btn btn-primary" routerLink="/create-appointment">
-      <span aria-hidden="true">+</span> Add Appointment
-    </a>
+    @if (isAdmin) {
+      <a class="btn btn-primary" routerLink="/create-appointment">
+        <span aria-hidden="true">+</span> Add Appointment
+      </a>
+    }
   </header>
 
   @if (actionErrorMessage) {
@@ -23,7 +27,7 @@
 
   <section class="card shadow-sm">
     <div class="card-header bg-white">
-      <h2 class="h5 mb-0">Current Appointments</h2>
+      <h2 class="h5 mb-0">{{ isAdmin ? 'Current Appointments' : 'My Appointments' }}</h2>
     </div>
     <div class="table-tools">
       <label class="visually-hidden" for="appointment-search">Search appointments</label>
@@ -62,13 +66,25 @@
       <button type="button" class="btn btn-outline-secondary" (click)="clearFilters()">Clear</button>
     </div>
     <div class="table-responsive">
+      @if (isLoading && appointments().length === 0) {
+        <div class="text-center text-secondary py-4" role="status">Loading appointments...</div>
+      } @else if (loadErrorMessage && appointments().length === 0) {
+        <div class="text-center text-secondary py-4">Appointments could not be loaded.</div>
+      } @else if (filteredAppointments().length === 0) {
+        <div class="text-center text-secondary py-4">
+          @if (appointments().length === 0) {
+            {{ isAdmin ? 'No appointments found.' : 'No appointments are assigned to you.' }}
+          } @else {
+            No appointments match the current search or filters.
+          }
+        </div>
+      } @else {
       <table class="table table-striped table-hover align-middle mb-0 appointment-table">
         <thead>
           <tr>
-            <th>Name</th>
+            <th>Patient</th>
             <th>Age</th>
             <th>Symptoms</th>
-            <th>Prescription</th>
             <th>Phone Number</th>
             <th>Dosage instructions</th>
             <th>Fees</th>
@@ -76,16 +92,17 @@
             <th>Doctor</th>
             <th>Appointment date</th>
             <th>Token</th>
-            <th>Action</th>
+            @if (isAdmin) {
+              <th>Action</th>
+            }
           </tr>
         </thead>
         <tbody>
           @for (appointment of filteredAppointments(); track appointment.id) {
             <tr>
-              <td data-label="Name">{{ appointment.name }}</td>
+              <td data-label="Patient">{{ appointment.patientName }}</td>
               <td data-label="Age">{{ appointment.age }}</td>
               <td data-label="Symptoms">{{ appointment.symptoms }}</td>
-              <td data-label="Prescription">{{ appointment.prescription }}</td>
               <td data-label="Phone Number">{{ appointment.phoneNumber }}</td>
               <td data-label="Dosage instructions">{{ appointment.dosageInstructions }}</td>
               <td data-label="Fees">{{ appointment.fees | currency:'INR' }}</td>
@@ -93,32 +110,21 @@
               <td data-label="Doctor">{{ appointment.doctorName }}</td>
               <td data-label="Appointment date">{{ appointment.appointmentDate }}</td>
               <td data-label="Token">{{ appointment.appointmentToken }}</td>
-              <td data-label="Action">
-                <div class="action-buttons">
-                  <button (click)="updateAppointment(appointment)" class="btn btn-primary">Update</button>
-                  <button (click)="deleteAppointment(appointment.id)" class="btn btn-danger" [disabled]="deletingId !== null">
-                    {{ deletingId === appointment.id ? 'Deleting...' : 'Delete' }}
-                  </button>
-                </div>
-              </td>
-            </tr>
-          } @empty {
-            <tr>
-              <td colspan="12" class="text-center text-secondary py-4">
-                @if (isLoading) {
-                  <span role="status">Loading appointments...</span>
-                } @else if (loadErrorMessage) {
-                  Appointments could not be loaded.
-                } @else if (appointments().length === 0) {
-                  No appointments found.
-                } @else {
-                  No appointments match the current search or filters.
-                }
-              </td>
+              @if (isAdmin) {
+                <td data-label="Action">
+                  <div class="action-buttons">
+                    <button (click)="updateAppointment(appointment)" class="btn btn-primary">Update</button>
+                    <button (click)="deleteAppointment(appointment.id)" class="btn btn-danger" [disabled]="deletingId !== null">
+                      {{ deletingId === appointment.id ? 'Deleting...' : 'Delete' }}
+                    </button>
+                  </div>
+                </td>
+              }
             </tr>
           }
         </tbody>
       </table>
+      }
     </div>
   </section>
 </main>

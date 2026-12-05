@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -11,6 +12,7 @@ import com.Hospital.Management.System.doclogin.entity.Medicine;
 import com.Hospital.Management.System.doclogin.repository.AppointmentsRepository;
 import com.Hospital.Management.System.doclogin.repository.MedicineRepository;
 import com.Hospital.Management.System.entity.Doctor;
+import com.Hospital.Management.System.entity.Patient;
 import com.Hospital.Management.System.repository.DoctorRepository;
 import com.Hospital.Management.System.repository.PatientRepository;
 import java.util.regex.Matcher;
@@ -128,8 +130,8 @@ class HospitalManagementSystemApplicationTests {
 
     @Test
     void appointmentTokensResetDailyAndDoctorDirectoryIsAvailableToDoctors() throws Exception {
-        patientRepository.deleteAll();
         appointmentsRepository.deleteAll();
+        patientRepository.deleteAll();
         String adminToken = adminAccessToken();
         mockMvc.perform(post("/api/admin/doctors")
                         .header("Authorization", "Bearer " + adminToken)
@@ -180,28 +182,89 @@ class HospitalManagementSystemApplicationTests {
                         .header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].username").value("patient-one"));
+        Patient patient = patientRepository.findAll().stream()
+                .filter(candidate -> candidate.getUsername().equals("patient-one"))
+                .findFirst()
+                .orElseThrow();
 
         String firstDay = "2099-01-01";
         String secondDay = "2099-01-02";
-        createAppointment(adminToken, doctor.getId().toString(), firstDay, "one")
+        createAppointment(adminToken, doctor.getId().toString(), patient.getId().toString(), firstDay, "one")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.appointmentToken").value(1));
-        createAppointment(adminToken, doctor.getId().toString(), firstDay, "two")
+        createAppointment(adminToken, doctor.getId().toString(), patient.getId().toString(), firstDay, "two")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.appointmentToken").value(2));
-        createAppointment(adminToken, doctor.getId().toString(), secondDay, "three")
+        createAppointment(adminToken, doctor.getId().toString(), patient.getId().toString(), secondDay, "three")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.appointmentToken").value(1));
+
+        mockMvc.perform(post("/api/admin/doctors")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "firstName":"Katherine",
+                                  "lastName":"Johnson",
+                                  "age":38,
+                                  "specialization":"Pediatrics",
+                                  "email":"katherine@example.com",
+                                  "phoneNumber":"+14155552673",
+                                  "username":"other-token-doctor",
+                                  "password":"Abcd1234"
+                                }
+                                """))
+                .andExpect(status().isCreated());
+        Doctor otherDoctor = doctorRepository.findAllByOrderByLastNameAscFirstNameAsc().stream()
+                .filter(candidate -> candidate.getUserAccount().getUsername().equals("other-token-doctor"))
+                .findFirst()
+                .orElseThrow();
+        createAppointment(adminToken, otherDoctor.getId().toString(), patient.getId().toString(),
+                "2099-01-03", "other doctor")
+                .andExpect(status().isOk());
+        mockMvc.perform(delete("/api/patients/delete/{id}", patient.getId())
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value(
+                        "Patient has appointments and cannot be deleted."));
+
         mockMvc.perform(get("/api/appointments")
                         .header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(4))
                 .andExpect(jsonPath("$[0].doctorId").exists())
-                .andExpect(jsonPath("$[0].doctorName").exists());
+                .andExpect(jsonPath("$[0].doctorName").exists())
+                .andExpect(jsonPath("$[0].patientId").value(patient.getId().toString()))
+                .andExpect(jsonPath("$[0].patientName").value(patient.getName()));
+
+        mockMvc.perform(get("/api/appointments")
+                        .header("Authorization", "Bearer " + doctorToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(3));
+        String otherAppointmentId = appointmentsRepository.findAllByDoctor_Id(otherDoctor.getId())
+                .get(0).getId().toString();
+        mockMvc.perform(get("/api/appointments/{id}", otherAppointmentId)
+                        .header("Authorization", "Bearer " + doctorToken))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(post("/api/appointments/insert")
+                        .header("Authorization", "Bearer " + doctorToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(put("/api/appointments/update/{id}", doctor.getId())
+                        .header("Authorization", "Bearer " + doctorToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(delete("/api/appointments/delete/{id}", doctor.getId())
+                        .header("Authorization", "Bearer " + doctorToken))
+                .andExpect(status().isForbidden());
     }
 
     private org.springframework.test.web.servlet.ResultActions createAppointment(
             String token,
             String doctorId,
+            String patientId,
             String appointmentDate,
             String nameSuffix) throws Exception {
         return mockMvc.perform(post("/api/appointments/insert")
@@ -212,15 +275,15 @@ class HospitalManagementSystemApplicationTests {
                           "name":"Taylor %s",
                           "age":35,
                           "symptoms":"Headache",
-                          "prescription":"Medication",
                           "phoneNumber":"+14155552671",
                           "dosageInstructions":"Once daily",
                           "fees":25.50,
                           "urgency":"medium",
                           "doctorId":"%s",
+                          "patientId":"%s",
                           "appointmentDate":"%s"
                         }
-                        """.formatted(nameSuffix, doctorId, appointmentDate)));
+                        """.formatted(nameSuffix, doctorId, patientId, appointmentDate)));
     }
 
     private String adminAccessToken() throws Exception {

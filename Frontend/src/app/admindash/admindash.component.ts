@@ -5,6 +5,7 @@ import { navigateWithHandling } from '../navigation';
 import { PatientService } from '../service/patient.service';
 import { Router } from '@angular/router';
 import { AuthService } from '../service/auth.service';
+import { getServerErrorMessage } from '../validation-error';
 
 @Component({
   selector: 'app-admindash',
@@ -105,7 +106,9 @@ export class Admindash {
         this.actionErrorMessage =
           error instanceof HttpErrorResponse && error.status === 404
             ? 'Patient not found.'
-            : 'Unable to delete the patient. Please try again.';
+            : error instanceof HttpErrorResponse && error.status === 409
+              ? getServerErrorMessage(error) ?? 'Patient has appointments and cannot be deleted.'
+              : 'Unable to delete the patient. Please try again.';
       },
     });
   }

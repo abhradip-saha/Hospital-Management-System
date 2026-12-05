@@ -38,4 +38,11 @@ describe('Admindash', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('shows a clear empty state instead of an empty table', () => {
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('table')).toBeNull();
+    expect(fixture.nativeElement.textContent).toContain('No patients found.');
+  });
 });

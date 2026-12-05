@@ -17,6 +17,7 @@ import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Digits;
 import com.Hospital.Management.System.entity.Doctor;
+import com.Hospital.Management.System.entity.Patient;
 import com.Hospital.Management.System.validation.ValidPhoneNumber;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -46,11 +47,6 @@ public class Appointment {
     @NotBlank(message = "Symptoms are required.")
     @Size(max = 255, message = "Symptoms must be 255 characters or fewer.")
     private String symptoms;
-
-    @NotBlank(message = "Prescription is required.")
-    @Size(max = 255, message = "Prescription must be 255 characters or fewer.")
-    @Column(name = "prescription")
-    private String prescription;
 
     @NotBlank(message = "Phone number is required.")
     @Size(max = 16, message = "Phone number must be in E.164 format.")
@@ -83,6 +79,16 @@ public class Appointment {
 
     @Transient
     private UUID requestedDoctorId;
+
+    @ManyToOne(optional = false)
+    @JoinColumn(
+            name = "patient_id",
+            nullable = false,
+            foreignKey = @ForeignKey(name = "fk_appointments_patient"))
+    private Patient patient;
+
+    @Transient
+    private UUID requestedPatientId;
 
     @NotNull(message = "Appointment date is required.")
     @Column(name = "appointment_date", nullable = false)
@@ -125,14 +131,6 @@ public class Appointment {
 
     public void setSymptoms(String symptoms) {
         this.symptoms = symptoms;
-    }
-
-    public String getPrescription() {
-        return prescription;
-    }
-
-    public void setPrescription(String prescription) {
-        this.prescription = prescription;
     }
 
     public String getPhoneNumber() {
@@ -187,6 +185,28 @@ public class Appointment {
 
     public String getDoctorName() {
         return doctor == null ? null : doctor.getFirstName() + " " + doctor.getLastName();
+    }
+
+    @JsonIgnore
+    public Patient getPatient() {
+        return patient;
+    }
+
+    public void setPatient(Patient patient) {
+        this.patient = patient;
+    }
+
+    @NotNull(message = "A patient is required.")
+    public UUID getPatientId() {
+        return patient != null ? patient.getId() : requestedPatientId;
+    }
+
+    public void setPatientId(UUID patientId) {
+        this.requestedPatientId = patientId;
+    }
+
+    public String getPatientName() {
+        return patient == null ? null : patient.getName();
     }
 
     public LocalDate getAppointmentDate() {

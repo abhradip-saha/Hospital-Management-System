@@ -8,6 +8,7 @@ import { CreateAppointmmentComponent } from './create-appointmment.component';
 import { AppointmentService } from '../service/appointment.service';
 import { AppointmentClass } from '../class/appointment.class';
 import { DoctorDirectoryService } from '../service/doctor-directory.service';
+import { PatientService } from '../service/patient.service';
 import { AuthSessionService } from '../service/auth-session.service';
 import { StaffNavbarComponent } from '../staff-navbar/staff-navbar.component';
 
@@ -42,6 +43,31 @@ describe('CreateAppointmmentComponent', () => {
             }])),
           },
         },
+        {
+          provide: PatientService,
+          useValue: {
+            getPatientList: vi.fn(() => of([
+              {
+                id: 'patient-id',
+                name: 'Taylor',
+                age: 35,
+                blood: 'O+',
+                email: null,
+                phoneNumber: '+919876543210',
+                username: 'taylor',
+              },
+              {
+                id: 'patient-two',
+                name: 'Jordan',
+                age: 42,
+                blood: 'A+',
+                email: null,
+                phoneNumber: '+14155552672',
+                username: 'jordan',
+              },
+            ])),
+          },
+        },
         { provide: AuthSessionService, useValue: { getRole: () => 'ADMIN' } },
         {
           provide: ActivatedRoute,
@@ -61,12 +87,9 @@ describe('CreateAppointmmentComponent', () => {
     await fixture.whenStable();
   });
 
-  it('creates an appointment with the selected country number normalized to E.164', () => {
-    component.appointment.name = 'Taylor';
-    component.appointment.age = 35;
+  it('creates an appointment with a selected patient and doctor', () => {
+    component.onPatientChange('patient-id');
     component.appointment.symptoms = 'Headache';
-    component.appointment.prescription = 'Medication';
-    component.appointment.phoneNumber = '9876543210';
     component.appointment.dosageInstructions = 'Once daily';
     component.appointment.fees = 25.5;
     component.appointment.urgency = 'medium';
@@ -78,10 +101,10 @@ describe('CreateAppointmmentComponent', () => {
     expect(createAppointment).toHaveBeenCalledWith(
       expect.objectContaining({
         phoneNumber: '+919876543210',
-        prescription: 'Medication',
         dosageInstructions: 'Once daily',
         fees: 25.5,
         urgency: 'medium',
+        patientId: 'patient-id',
         doctorId: 'doctor-id',
         appointmentDate: '2026-12-05',
       }),
@@ -89,14 +112,15 @@ describe('CreateAppointmmentComponent', () => {
     expect(navigate).toHaveBeenCalledWith(['/appointmentlist']);
   });
 
-  it('rejects a phone number that does not match the selected country', () => {
-    component.phoneCountry = 'US';
-    component.appointment.phoneNumber = '+919876543210';
+  it('shows selected patient details as read-only', () => {
+    component.onPatientChange('patient-id');
+    fixture.detectChanges();
 
-    component.saveAppointment();
-
-    expect(createAppointment).not.toHaveBeenCalled();
-    expect(component.phoneNumberError).toContain('United States');
+    expect(component.appointment.patientName).toBe('Taylor');
+    expect(component.appointment.age).toBe(35);
+    expect(component.appointment.phoneNumber).toBe('+919876543210');
+    expect((fixture.nativeElement.querySelector('#patientName') as HTMLInputElement).readOnly).toBe(true);
+    expect((fixture.nativeElement.querySelector('#phoneNumber') as HTMLInputElement).readOnly).toBe(true);
   });
 
   it('creates the component', () => {
@@ -108,11 +132,8 @@ describe('CreateAppointmmentComponent', () => {
       status: 409,
       error: { message: 'Appointment record conflicts with an existing record.' },
     })));
-    component.appointment.name = 'Taylor';
-    component.appointment.age = 35;
+    component.onPatientChange('patient-id');
     component.appointment.symptoms = 'Headache';
-    component.appointment.prescription = 'Medication';
-    component.appointment.phoneNumber = '9876543210';
     component.appointment.dosageInstructions = 'Once daily';
     component.appointment.fees = 25.5;
     component.appointment.urgency = 'medium';
@@ -127,10 +148,12 @@ describe('CreateAppointmmentComponent', () => {
   it('keeps the update button disabled until the appointment form changes', () => {
     component.isEditMode = true;
     component.appointmentLoaded = true;
+    component.onPatientChange('patient-id');
+    component.appointment.patientId = 'patient-id';
+    component.appointment.patientName = 'Taylor';
     component.appointment.name = 'Taylor';
     component.appointment.age = 35;
     component.appointment.symptoms = 'Headache';
-    component.appointment.prescription = 'Medication';
     component.appointment.phoneNumber = '+919876543210';
     component.appointment.dosageInstructions = 'Once daily';
     component.appointment.fees = 25.5;
@@ -143,9 +166,9 @@ describe('CreateAppointmmentComponent', () => {
     expect(submitButton.disabled).toBe(true);
     expect(submitButton.classList.contains('btn-primary')).toBe(true);
 
-    const nameInput = fixture.nativeElement.querySelector('#name') as HTMLInputElement;
-    nameInput.value = 'Taylor Smith';
-    nameInput.dispatchEvent(new Event('input'));
+    const patientSelect = fixture.nativeElement.querySelector('#patientId') as HTMLSelectElement;
+    patientSelect.value = 'patient-two';
+    patientSelect.dispatchEvent(new Event('change'));
     fixture.detectChanges();
 
     expect(submitButton.disabled).toBe(false);
@@ -153,15 +176,15 @@ describe('CreateAppointmmentComponent', () => {
 
   it('requires dosage instructions, fees, and urgency on the appointment form', () => {
     const dosageInput = fixture.nativeElement.querySelector('#dosageInstructions') as HTMLInputElement;
-    const prescriptionInput = fixture.nativeElement.querySelector('#prescription') as HTMLInputElement;
     const doctorSelect = fixture.nativeElement.querySelector('#doctorId') as HTMLSelectElement;
+    const patientSelect = fixture.nativeElement.querySelector('#patientId') as HTMLSelectElement;
     const dateInput = fixture.nativeElement.querySelector('#appointmentDate') as HTMLInputElement;
     const feesInput = fixture.nativeElement.querySelector('#fees') as HTMLInputElement;
     const urgencySelect = fixture.nativeElement.querySelector('#urgency') as HTMLSelectElement;
 
     expect(dosageInput.required).toBe(true);
-    expect(prescriptionInput.required).toBe(true);
     expect(doctorSelect.required).toBe(true);
+    expect(patientSelect.required).toBe(true);
     expect(dateInput.required).toBe(true);
     expect(feesInput.required).toBe(true);
     expect(urgencySelect.required).toBe(true);

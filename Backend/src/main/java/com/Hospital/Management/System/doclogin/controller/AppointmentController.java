@@ -20,6 +20,12 @@ import org.springframework.web.bind.annotation.RestController;
 import com.Hospital.Management.System.doclogin.entity.Appointment;
 import com.Hospital.Management.System.doclogin.repository.AppointmentsRepository;
 import com.Hospital.Management.System.doclogin.service.AppointmentSchedulingService;
+import com.Hospital.Management.System.entity.Doctor;
+import com.Hospital.Management.System.repository.DoctorRepository;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.server.ResponseStatusException;
 
 @CrossOrigin(origins = "${app.cors.allowed-origin}")
 @RestController 
@@ -28,12 +34,15 @@ public class AppointmentController {
 
     private final AppointmentsRepository appointmentRepository;
     private final AppointmentSchedulingService appointmentSchedulingService;
+    private final DoctorRepository doctorRepository;
 
     public AppointmentController(
             AppointmentsRepository appointmentRepository,
-            AppointmentSchedulingService appointmentSchedulingService) {
+            AppointmentSchedulingService appointmentSchedulingService,
+            DoctorRepository doctorRepository) {
         this.appointmentRepository = appointmentRepository;
         this.appointmentSchedulingService = appointmentSchedulingService;
+        this.doctorRepository = doctorRepository;
     }
 
     @PostMapping("/insert")
@@ -42,14 +51,21 @@ public class AppointmentController {
     }
 
     @GetMapping
-    public List<Appointment> getAllAppointments()
-    { 
-        return appointmentRepository.findAll();
+    public List<Appointment> getAllAppointments(@AuthenticationPrincipal Jwt jwt) {
+        if (isAdmin(jwt)) {
+            return appointmentRepository.findAll();
+        }
+
+        return appointmentRepository.findAllByDoctor_Id(getDoctor(jwt).getId());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Appointment> getAppointmentById(@PathVariable UUID id) {
-        return appointmentRepository.findById(id)
+    public ResponseEntity<Appointment> getAppointmentById(
+            @PathVariable UUID id,
+            @AuthenticationPrincipal Jwt jwt) {
+        return (isAdmin(jwt)
+                ? appointmentRepository.findById(id)
+                : appointmentRepository.findByIdAndDoctor_Id(id, getDoctor(jwt).getId()))
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
@@ -73,5 +89,16 @@ public class AppointmentController {
                     return ResponseEntity.ok(response);
                 })
                 .orElse(ResponseEntity.notFound().build());
+    }
+
+    private boolean isAdmin(Jwt jwt) {
+        List<String> roles = jwt.getClaimAsStringList("roles");
+        return roles != null && roles.contains("ADMIN");
+    }
+
+    private Doctor getDoctor(Jwt jwt) {
+        return doctorRepository.findByUserAccountUsername(jwt.getSubject())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.FORBIDDEN, "No doctor profile is linked to this account."));
     }
 }

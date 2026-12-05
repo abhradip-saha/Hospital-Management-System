@@ -18,16 +18,23 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.Hospital.Management.System.entity.Patient;
+import com.Hospital.Management.System.doclogin.repository.AppointmentsRepository;
 import com.Hospital.Management.System.repository.PatientRepository;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 @CrossOrigin(origins = "${app.cors.allowed-origin}")
 @RestController 
 @RequestMapping("/api/patients")
 public class PatientController {
     private final PatientRepository patientRepository;
+    private final AppointmentsRepository appointmentRepository;
 
-    public PatientController(PatientRepository patientRepository) {
+    public PatientController(
+            PatientRepository patientRepository,
+            AppointmentsRepository appointmentRepository) {
         this.patientRepository = patientRepository;
+        this.appointmentRepository = appointmentRepository;
     }
 
     @PostMapping("/insert")
@@ -70,6 +77,10 @@ public class PatientController {
     public ResponseEntity<Map<String, Boolean>> deletePatient(@PathVariable UUID id) {
         return patientRepository.findById(id)
                 .map(patient -> {
+                    if (appointmentRepository.existsByPatient_Id(id)) {
+                        throw new ResponseStatusException(
+                                HttpStatus.CONFLICT, "Patient has appointments and cannot be deleted.");
+                    }
                     patientRepository.delete(patient);
                     Map<String, Boolean> response = new HashMap<>();
                     response.put("deleted", true);

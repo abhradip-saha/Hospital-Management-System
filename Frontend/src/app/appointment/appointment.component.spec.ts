@@ -13,14 +13,16 @@ import { AppointmentClass } from '../class/appointment.class';
 describe('Appointment', () => {
   let component: Appointment;
   let fixture: ComponentFixture<Appointment>;
+  let getRole: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
+    getRole = vi.fn(() => 'ADMIN');
     await TestBed.configureTestingModule({
       declarations: [Appointment, StaffNavbarComponent],
       imports: [FormsModule, RouterModule.forRoot([])],
       providers: [
         { provide: AuthService, useValue: { logout: vi.fn() } },
-        { provide: AuthSessionService, useValue: { getRole: () => 'ADMIN' } },
+        { provide: AuthSessionService, useValue: { getRole } },
         {
           provide: AppointmentService,
           useValue: {
@@ -40,12 +42,29 @@ describe('Appointment', () => {
     expect(component).toBeTruthy();
   });
 
+  it('shows only read-only appointments to doctors', () => {
+    getRole.mockReturnValue('DOCTOR');
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('h1')?.textContent).toContain('My Appointments');
+    expect(fixture.nativeElement.querySelector('a[routerLink="/create-appointment"]')).toBeNull();
+    expect(fixture.nativeElement.textContent).not.toContain('Update');
+    expect(fixture.nativeElement.textContent).not.toContain('Delete');
+    expect(fixture.nativeElement.textContent).toContain('No appointments are assigned to you.');
+  });
+
+  it('shows an empty state instead of an empty table for admins', () => {
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('table')).toBeNull();
+    expect(fixture.nativeElement.textContent).toContain('No appointments found.');
+  });
+
   it('filters appointments by moved urgency and includes moved fields in search', () => {
     const appointment = Object.assign(new AppointmentClass(), {
       name: 'Taylor',
       age: 35,
       symptoms: 'Headache',
-      prescription: 'Medication',
       phoneNumber: '+14155552671',
       dosageInstructions: 'Once daily',
       fees: 25.5,

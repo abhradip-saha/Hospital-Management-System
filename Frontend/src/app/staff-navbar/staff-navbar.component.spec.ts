@@ -39,7 +39,7 @@ describe('StaffNavbarComponent', () => {
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).toContain('Patients');
-    expect(fixture.nativeElement.textContent).toContain('Appointments');
+    expect(fixture.nativeElement.textContent).toContain('My Appointments');
     expect(fixture.nativeElement.textContent).toContain('Medicines');
     expect(fixture.nativeElement.textContent).not.toContain('Doctor directory');
   });

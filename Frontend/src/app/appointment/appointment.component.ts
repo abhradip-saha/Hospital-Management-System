@@ -5,6 +5,7 @@ import { AppointmentClass } from '../class/appointment.class';
 import { navigateWithHandling } from '../navigation';
 import { Router } from '@angular/router';
 import { AuthService } from '../service/auth.service';
+import { AuthSessionService } from '../service/auth-session.service';
 
 @Component({
   selector: 'app-appointment',
@@ -35,12 +36,12 @@ export class Appointment {
         appointment.name,
         String(appointment.age ?? ''),
         appointment.symptoms,
-        appointment.prescription,
         appointment.phoneNumber,
         appointment.dosageInstructions,
         String(appointment.fees ?? ''),
         appointment.urgency,
         appointment.doctorName,
+        appointment.patientName,
         appointment.appointmentDate,
         String(appointment.appointmentToken ?? ''),
       ].some((value) => value.toLocaleLowerCase().includes(query));
@@ -59,7 +60,12 @@ export class Appointment {
     private appointmentService: AppointmentService,
     private router: Router,
     private authService: AuthService,
+    private authSession: AuthSessionService,
   ) {}
+
+  get isAdmin(): boolean {
+    return this.authSession.getRole() === 'ADMIN';
+  }
 
   ngOnInit(): void {
     this.getAppointments();

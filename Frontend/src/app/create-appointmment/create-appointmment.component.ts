@@ -6,12 +6,9 @@ import { AppointmentService } from '../service/appointment.service';
 import { getServerErrorMessage, getValidationErrorMessage } from '../validation-error';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../service/auth.service';
-import {
-  CountryCode,
-  parsePhoneNumberFromString,
-} from 'libphonenumber-js';
-import { phoneCountryOptions } from '../service/phone-country-options';
 import { DoctorDirectoryEntry, DoctorDirectoryService } from '../service/doctor-directory.service';
+import { Patient } from '../class/patient.class';
+import { PatientService } from '../service/patient.service';
 
 @Component({
   selector: 'app-create-appointmment.component',
@@ -27,18 +24,18 @@ export class CreateAppointmmentComponent {
   isSaving = false;
   saveCompleted = false;
   appointmentLoaded = false;
-  phoneCountry: CountryCode = 'IN';
-  phoneNumberError: string | null = null;
   doctors: DoctorDirectoryEntry[] = [];
   doctorLoadError: string | null = null;
   isLoadingDoctors = false;
-  private readonly countryNames = new Intl.DisplayNames(['en'], { type: 'region' });
-  readonly phoneCountries = phoneCountryOptions;
+  patients: Patient[] = [];
+  patientLoadError: string | null = null;
+  isLoadingPatients = false;
   private appointmentId: string | null = null;
 
   constructor(
     private appointmentService: AppointmentService,
     private doctorDirectoryService: DoctorDirectoryService,
+    private patientService: PatientService,
     private route: ActivatedRoute,
     private router: Router,
     private authService: AuthService,
@@ -60,8 +57,38 @@ export class CreateAppointmmentComponent {
     });
   }
 
+  loadPatients(): void {
+    this.isLoadingPatients = true;
+    this.patientLoadError = null;
+    this.patientService.getPatientList().subscribe({
+      next: (patients) => {
+        this.patients = patients;
+        this.isLoadingPatients = false;
+      },
+      error: (error: unknown) => {
+        console.error('Failed to load patient directory:', error);
+        this.patientLoadError = 'Unable to load patients. Retry to select a patient.';
+        this.isLoadingPatients = false;
+      },
+    });
+  }
+
+  onPatientChange(patientId: string): void {
+    const patient = this.patients.find((candidate) => candidate.id === patientId);
+    if (patient === undefined) {
+      return;
+    }
+
+    this.appointment.patientId = patientId;
+    this.appointment.patientName = patient.name;
+    this.appointment.name = patient.name;
+    this.appointment.age = patient.age;
+    this.appointment.phoneNumber = patient.phoneNumber;
+  }
+
   ngOnInit(): void {
     this.loadDoctors();
+    this.loadPatients();
     const idParam = this.route.snapshot.paramMap.get('id');
     if (idParam === null) {
       return;
@@ -73,7 +100,6 @@ export class CreateAppointmmentComponent {
     if (this.isAppointmentForId(navigationAppointment, idParam)) {
       this.appointment = navigationAppointment;
       this.appointmentLoaded = true;
-      this.setPhoneCountryFromNumber(navigationAppointment.phoneNumber);
       return;
     }
 
@@ -96,7 +122,6 @@ export class CreateAppointmmentComponent {
     this.appointmentService.getAppointmentById(id).subscribe({
       next: (appointment) => {
         this.appointment = appointment;
-        this.setPhoneCountryFromNumber(appointment.phoneNumber);
         this.appointmentLoaded = true;
         this.isLoading = false;
       },
@@ -125,8 +150,6 @@ export class CreateAppointmmentComponent {
       (typeof value.age === 'number' || value.age === null) &&
       'symptoms' in value &&
       typeof value.symptoms === 'string' &&
-      'prescription' in value &&
-      typeof value.prescription === 'string' &&
       'phoneNumber' in value &&
       typeof value.phoneNumber === 'string' &&
       'dosageInstructions' in value &&
@@ -139,41 +162,15 @@ export class CreateAppointmmentComponent {
       typeof value.doctorId === 'string' &&
       'doctorName' in value &&
       typeof value.doctorName === 'string' &&
+      'patientId' in value &&
+      typeof value.patientId === 'string' &&
+      'patientName' in value &&
+      typeof value.patientName === 'string' &&
       'appointmentDate' in value &&
       typeof value.appointmentDate === 'string' &&
       'appointmentToken' in value &&
       (typeof value.appointmentToken === 'number' || value.appointmentToken === null)
     );
-  }
-
-  onPhoneNumberChange(value: string): void {
-    this.appointment.phoneNumber = value;
-    this.phoneNumberError = null;
-  }
-
-  onPhoneCountryChange(value: CountryCode): void {
-    this.phoneCountry = value;
-    this.phoneNumberError = null;
-  }
-
-  private setPhoneCountryFromNumber(value: string): void {
-    const parsed = parsePhoneNumberFromString(value);
-    if (parsed?.country !== undefined) {
-      this.phoneCountry = parsed.country;
-    }
-  }
-
-  private normalizePhoneNumber(): boolean {
-    const parsed = parsePhoneNumberFromString(this.appointment.phoneNumber, this.phoneCountry);
-    if (!parsed?.isValid() || parsed.country !== this.phoneCountry) {
-      this.phoneNumberError = `Enter a valid phone number for ${this.countryNames.of(this.phoneCountry) ?? this.phoneCountry}.`;
-      this.errorMessage = this.phoneNumberError;
-      return false;
-    }
-
-    this.appointment.phoneNumber = parsed.number;
-    this.phoneNumberError = null;
-    return true;
   }
 
   saveAppointment(): void {
@@ -182,9 +179,6 @@ export class CreateAppointmmentComponent {
     }
 
     this.errorMessage = null;
-    if (!this.normalizePhoneNumber()) {
-      return;
-    }
     this.isSaving = true;
 
     if (this.isEditMode) {

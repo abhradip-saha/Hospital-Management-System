@@ -5,6 +5,7 @@ import { PatientService } from '../service/patient.service';
 import { Patient } from '../class/patient.class';
 import { navigateWithHandling } from '../navigation';
 import { AuthService } from '../service/auth.service';
+import { getServerErrorMessage } from '../validation-error';
 
 @Component({
   selector: 'app-doctordash.component',
@@ -136,7 +137,9 @@ export class DoctordashComponent {
         this.actionErrorMessage =
           error instanceof HttpErrorResponse && error.status === 404
             ? 'Patient not found.'
-            : 'Unable to delete the patient. Please try again.';
+            : error instanceof HttpErrorResponse && error.status === 409
+              ? getServerErrorMessage(error) ?? 'Patient has appointments and cannot be deleted.'
+              : 'Unable to delete the patient. Please try again.';
       },
     });
   }

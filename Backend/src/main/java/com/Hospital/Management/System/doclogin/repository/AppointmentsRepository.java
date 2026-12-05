@@ -13,12 +13,20 @@ import java.util.UUID;
 @Repository 
 public interface AppointmentsRepository extends JpaRepository<Appointment, UUID>{
     @Override
-    @EntityGraph(attributePaths = "doctor")
+    @EntityGraph(attributePaths = { "doctor", "patient" })
     List<Appointment> findAll();
 
+    @EntityGraph(attributePaths = { "doctor", "patient" })
+    List<Appointment> findAllByDoctor_Id(UUID doctorId);
+
     @Override
-    @EntityGraph(attributePaths = "doctor")
+    @EntityGraph(attributePaths = { "doctor", "patient" })
     Optional<Appointment> findById(UUID id);
+
+    @EntityGraph(attributePaths = { "doctor", "patient" })
+    Optional<Appointment> findByIdAndDoctor_Id(UUID id, UUID doctorId);
+
+    boolean existsByPatient_Id(UUID patientId);
 
     Appointment findFirstByAppointmentDateOrderByAppointmentTokenDesc(LocalDate appointmentDate);
 }

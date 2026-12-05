@@ -164,12 +164,12 @@ class FormValidationTests {
         appointment.setName("Taylor");
         appointment.setAge(35);
         appointment.setSymptoms("Headache");
-        appointment.setPrescription("Medication");
         appointment.setPhoneNumber("+14155552671");
         appointment.setDosageInstructions("Once daily");
         appointment.setFees(new BigDecimal("25.50"));
         appointment.setUrgency("medium");
         appointment.setDoctorId(UUID.fromString("550e8400-e29b-41d4-a716-446655440000"));
+        appointment.setPatientId(UUID.fromString("550e8400-e29b-41d4-a716-446655440001"));
         appointment.setAppointmentDate(LocalDate.of(2026, 12, 5));
         return appointment;
     }

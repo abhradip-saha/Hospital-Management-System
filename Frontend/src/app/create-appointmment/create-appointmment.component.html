@@ -24,34 +24,33 @@
             <button type="button" class="btn btn-outline-danger" [disabled]="isLoadingDoctors" (click)="loadDoctors()">Retry</button>
         </div>
     }
+    @if (patientLoadError) {
+        <div class="alert alert-danger d-flex justify-content-between align-items-center gap-3" role="alert">
+            <span>{{ patientLoadError }}</span>
+            <button type="button" class="btn btn-outline-danger" [disabled]="isLoadingPatients" (click)="loadPatients()">Retry</button>
+        </div>
+    }
     @if (!isEditMode || appointmentLoaded) {
     <form #appointmentForm="ngForm" class="form-card" autocomplete="off" (ngSubmit)="onSubmit()">
         <div class="form-group">
-            <label for="name">Name:</label>
-            <input
-            type="text"
-            id="name"
-            placeholder="Enter Name"
-            class="form-control"
-            [(ngModel)]="appointment.name"
-            name="name"
-            autocomplete="off"
-            required
-            />
+            <label for="patientId">Patient:</label>
+            <select id="patientId" class="form-select" [(ngModel)]="appointment.patientId"
+                (ngModelChange)="onPatientChange($event)" name="patientId" required>
+                <option value="" disabled>{{ isLoadingPatients ? 'Loading patients...' : 'Select a patient' }}</option>
+                @for (patient of patients; track patient.id) {
+                    <option [value]="patient.id">{{ patient.name }}</option>
+                }
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="patientName">Patient name:</label>
+            <input id="patientName" type="text" class="form-control" [ngModel]="appointment.patientName"
+                name="patientName" readonly />
         </div>
         <div class="form-group">
             <label for="age">Age:</label>
-            <input
-            type="number"
-            id="age"
-            class="form-control"
-            min="0"
-            step="1"
-            [(ngModel)]="appointment.age"
-            name="age"
-            autocomplete="off"
-            required
-            />
+            <input id="age" type="number" class="form-control" [ngModel]="appointment.age"
+                name="age" readonly />
         </div>
         <div class="form-group">
             <label for="symptoms">Symptoms:</label>
@@ -66,54 +65,9 @@
             />
         </div>
         <div class="form-group">
-            <label for="prescription">Prescription:</label>
-            <input
-            type="text"
-            id="prescription"
-            class="form-control"
-            [(ngModel)]="appointment.prescription"
-            name="prescription"
-            maxlength="255"
-            autocomplete="off"
-            required
-            />
-        </div>
-        <div class="form-group">
-            <label for="phoneCountry">Country:</label>
-            <select
-            id="phoneCountry"
-            class="form-select"
-            [ngModel]="phoneCountry"
-            (ngModelChange)="onPhoneCountryChange($event)"
-            name="phoneCountry"
-            autocomplete="off"
-            required
-            >
-                @for (country of phoneCountries; track country.code) {
-                <option [value]="country.code">{{ country.flag }} {{ country.name }} ({{ country.callingCode }})</option>
-                }
-            </select>
-        </div>
-        <div class="form-group">
-            <label for="phoneNumber">Phone number:</label>
-            <input
-            type="tel"
-            id="phoneNumber"
-            class="form-control"
-            [ngModel]="appointment.phoneNumber"
-            (ngModelChange)="onPhoneNumberChange($event)"
-            name="phoneNumber"
-            autocomplete="off"
-            inputmode="tel"
-            maxlength="30"
-            placeholder="Enter phone number"
-            [attr.aria-invalid]="phoneNumberError ? 'true' : null"
-            aria-describedby="phone-number-error"
-            required
-            />
-            @if (phoneNumberError) {
-                <div id="phone-number-error" class="text-danger mt-1" role="alert">{{ phoneNumberError }}</div>
-            }
+            <label for="phoneNumber">Patient phone number:</label>
+            <input id="phoneNumber" type="tel" class="form-control" [ngModel]="appointment.phoneNumber"
+                name="phoneNumber" readonly />
         </div>
         <div class="form-group">
             <label for="dosageInstructions">Dosage instructions:</label>

@@ -35,12 +35,12 @@
           <dd class="col-sm-9">{{ patient.age }}</dd>
           <dt class="col-sm-3">Blood Group</dt>
           <dd class="col-sm-9">{{ patient.blood }}</dd>
-          <dt class="col-sm-3">Dose</dt>
+          <dt class="col-sm-3">Dosage instructions</dt>
           <dd class="col-sm-9">{{ patient.dose }}</dd>
           <dt class="col-sm-3">Prescription</dt>
           <dd class="col-sm-9">{{ patient.prescription }}</dd>
           <dt class="col-sm-3">Fees</dt>
-          <dd class="col-sm-9">{{ patient.fees }}</dd>
+          <dd class="col-sm-9">{{ patient.fees | currency:'INR' }}</dd>
           <dt class="col-sm-3">Urgency</dt>
           <dd class="col-sm-9">{{ patient.urgency }}</dd>
         </dl>

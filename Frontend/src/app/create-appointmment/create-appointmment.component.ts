@@ -5,6 +5,12 @@ import { navigateWithHandling } from '../navigation';
 import { AppointmentService } from '../service/appointment.service';
 import { getValidationErrorMessage } from '../validation-error';
 import { ActivatedRoute, Router } from '@angular/router';
+import {
+  CountryCode,
+  getCountries,
+  getCountryCallingCode,
+  parsePhoneNumberFromString,
+} from 'libphonenumber-js';
 
 @Component({
   selector: 'app-create-appointmment.component',
@@ -20,6 +26,15 @@ export class CreateAppointmmentComponent {
   isSaving = false;
   saveCompleted = false;
   appointmentLoaded = false;
+  phoneCountry: CountryCode = 'IN';
+  phoneNumberError: string | null = null;
+  private readonly countryNames = new Intl.DisplayNames(['en'], { type: 'region' });
+  readonly phoneCountries = getCountries()
+    .map((code) => ({
+      code,
+      label: `${this.countryNames.of(code) ?? code} (+${getCountryCallingCode(code)})`,
+    }))
+    .sort((first, second) => first.label.localeCompare(second.label));
   private appointmentId: string | null = null;
 
   constructor(
@@ -40,6 +55,7 @@ export class CreateAppointmmentComponent {
     if (this.isAppointmentForId(navigationAppointment, idParam)) {
       this.appointment = navigationAppointment;
       this.appointmentLoaded = true;
+      this.setPhoneCountryFromNumber(navigationAppointment.phoneNumber);
       return;
     }
 
@@ -62,6 +78,7 @@ export class CreateAppointmmentComponent {
     this.appointmentService.getAppointmentById(id).subscribe({
       next: (appointment) => {
         this.appointment = appointment;
+        this.setPhoneCountryFromNumber(appointment.phoneNumber);
         this.appointmentLoaded = true;
         this.isLoading = false;
       },
@@ -87,12 +104,42 @@ export class CreateAppointmmentComponent {
       'name' in value &&
       typeof value.name === 'string' &&
       'age' in value &&
-      typeof value.age === 'string' &&
+      (typeof value.age === 'number' || value.age === null) &&
       'symptoms' in value &&
       typeof value.symptoms === 'string' &&
-      'number' in value &&
-      typeof value.number === 'string'
+      'phoneNumber' in value &&
+      typeof value.phoneNumber === 'string'
     );
+  }
+
+  onPhoneNumberChange(value: string): void {
+    this.appointment.phoneNumber = value;
+    this.phoneNumberError = null;
+  }
+
+  onPhoneCountryChange(value: CountryCode): void {
+    this.phoneCountry = value;
+    this.phoneNumberError = null;
+  }
+
+  private setPhoneCountryFromNumber(value: string): void {
+    const parsed = parsePhoneNumberFromString(value);
+    if (parsed?.country !== undefined) {
+      this.phoneCountry = parsed.country;
+    }
+  }
+
+  private normalizePhoneNumber(): boolean {
+    const parsed = parsePhoneNumberFromString(this.appointment.phoneNumber, this.phoneCountry);
+    if (!parsed?.isValid() || parsed.country !== this.phoneCountry) {
+      this.phoneNumberError = `Enter a valid phone number for ${this.countryNames.of(this.phoneCountry) ?? this.phoneCountry}.`;
+      this.errorMessage = this.phoneNumberError;
+      return false;
+    }
+
+    this.appointment.phoneNumber = parsed.number;
+    this.phoneNumberError = null;
+    return true;
   }
 
   saveAppointment(): void {
@@ -101,6 +148,9 @@ export class CreateAppointmmentComponent {
     }
 
     this.errorMessage = null;
+    if (!this.normalizePhoneNumber()) {
+      return;
+    }
     this.isSaving = true;
 
     if (this.isEditMode) {

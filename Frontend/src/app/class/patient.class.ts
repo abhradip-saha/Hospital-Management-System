@@ -1,10 +1,10 @@
 export class Patient {
     id?: string;
     name:string="";
-    age:string="";
+    age:number | null=null;
     blood:string="";
     prescription:string="";
     dose:string="";
-    fees:string="";
+    fees:number | null=null;
     urgency:string="";
 }

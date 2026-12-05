@@ -21,7 +21,7 @@ export class MedicinelistComponent {
     const stockFilter = this.stockFilter();
 
     return this.medicines().filter((medicine) => {
-      const matchesSearch = [medicine.drugName, medicine.stock]
+      const matchesSearch = [medicine.drugName, String(medicine.stock ?? '')]
         .some((value) => value.toLocaleLowerCase().includes(query));
       const hasStock = Number(medicine.stock) > 0;
       const matchesStock =

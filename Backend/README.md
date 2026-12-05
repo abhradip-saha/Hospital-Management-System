@@ -42,12 +42,22 @@ keep credentials in `.env`, not in tracked files.
 
 Hibernate updates the schema on startup.
 
-### Resetting tables for UUID IDs
+### Resetting tables after schema changes
 
 Patient, appointment, and medicine IDs are UUIDs in the API and are stored as
-`BINARY(16)` primary keys in MySQL. To discard existing rows and recreate the
-tables with UUID IDs, stop the backend, drop the three tables, then start the
-backend again. Hibernate creates the empty tables from the updated entities.
+`BINARY(16)` primary keys in MySQL. The current schema also uses integer ages
+and stock, decimal fees, and a `phonenumber` appointment column. To discard
+existing rows and recreate the tables with these types, stop the backend and
+run:
+
+```sql
+DROP TABLE IF EXISTS appointments;
+DROP TABLE IF EXISTS medicines;
+DROP TABLE IF EXISTS patients;
+```
+
+Then start the backend again. Hibernate creates the empty tables from the
+updated entities.
 
 ## Run locally
 
@@ -95,9 +105,11 @@ an unknown ID return `404` for the endpoints that use `ResponseEntity`.
 
 Create and update requests are validated on the server. Required text fields
 must not be blank and are limited to 255 characters; ages and medicine stock
-must be non-negative whole numbers; fees must be a non-negative amount with up
-to two decimal places. Invalid requests return `400` with a `fieldErrors` map
-so the frontend can show the field-specific messages.
+must be non-negative whole numbers; fees are non-negative rupee amounts with
+up to two decimal places. Blood groups and urgency are restricted to the form
+options. Appointment phone numbers are validated internationally and stored in
+E.164 format. Invalid requests return `400` with a `fieldErrors` map so the
+frontend can show the field-specific messages.
 
 ## CORS and deployment
 

@@ -6,7 +6,8 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 import java.util.UUID;
 
@@ -23,12 +24,11 @@ public class Medicine {
     @Column(name = "drug_name")
     private String drugName;
 
-    @NotBlank(message = "Stock is required.")
-    @Pattern(regexp = "\\d+", message = "Stock must be a non-negative whole number.")
-    @Size(max = 255, message = "Stock must be 255 characters or fewer.")
-    private String stock;
+    @NotNull(message = "Stock is required.")
+    @PositiveOrZero(message = "Stock must be zero or more.")
+    private Integer stock;
 
-    public Medicine(UUID id, String drugName, String stock) {
+    public Medicine(UUID id, String drugName, Integer stock) {
         super();
         this.id = id;
         this.drugName = drugName;
@@ -55,11 +55,11 @@ public class Medicine {
         this.drugName = drugName;
     }
 
-    public String getStock() {
+    public Integer getStock() {
         return stock;
     }
 
-    public void setStock(String stock) {
+    public void setStock(Integer stock) {
         this.stock = stock;
     }
 }

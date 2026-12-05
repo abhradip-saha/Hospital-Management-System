@@ -86,7 +86,7 @@
             <tr>
               <td data-label="Name">{{ patient.name }}</td>
               <td data-label="Age">{{ patient.age }}</td>
-              <td data-label="Fees">{{ patient.fees }}</td>
+              <td data-label="Fees">{{ patient.fees | currency:'INR' }}</td>
               <td data-label="Urgency">{{ patient.urgency }}</td>
               <td data-label="Action">
                 <div class="action-buttons">

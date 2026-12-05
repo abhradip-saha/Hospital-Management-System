@@ -33,7 +33,7 @@ export class DoctordashComponent {
     return this.patients().filter((patient) => {
       const matchesSearch = [
         patient.name,
-        patient.age,
+        String(patient.age ?? ''),
         patient.blood,
         patient.dose,
         patient.prescription,

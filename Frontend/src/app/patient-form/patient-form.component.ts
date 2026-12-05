@@ -87,7 +87,7 @@ export class PatientFormComponent {
       'name' in value &&
       typeof value.name === 'string' &&
       'age' in value &&
-      typeof value.age === 'string' &&
+      (typeof value.age === 'number' || value.age === null) &&
       'blood' in value &&
       typeof value.blood === 'string' &&
       'prescription' in value &&
@@ -95,7 +95,7 @@ export class PatientFormComponent {
       'dose' in value &&
       typeof value.dose === 'string' &&
       'fees' in value &&
-      typeof value.fees === 'string' &&
+      (typeof value.fees === 'number' || value.fees === null) &&
       'urgency' in value &&
       typeof value.urgency === 'string'
     );

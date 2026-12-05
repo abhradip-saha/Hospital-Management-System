@@ -90,7 +90,7 @@ export class CreateMedicineComponent {
       'drugName' in value &&
       typeof value.drugName === 'string' &&
       'stock' in value &&
-      typeof value.stock === 'string'
+      (typeof value.stock === 'number' || value.stock === null)
     );
   }
 
@@ -102,12 +102,12 @@ export class CreateMedicineComponent {
     this.errorMessage = null;
 
     const drugName = String(this.medicine.drugName).trim();
-    const stock = String(this.medicine.stock).trim();
+    const stock = this.medicine.stock;
     if (!drugName) {
       this.errorMessage = 'Medicine name is required.';
       return;
     }
-    if (!/^\d+$/.test(stock)) {
+    if (stock === null || !Number.isInteger(stock) || stock < 0) {
       this.errorMessage = 'Stock must be a whole number of zero or more.';
       return;
     }

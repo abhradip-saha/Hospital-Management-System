@@ -27,8 +27,8 @@ export class Admindash {
     return this.patients().filter((patient) => {
       const matchesSearch = [
         patient.name,
-        patient.age,
-        patient.fees,
+        String(patient.age ?? ''),
+        String(patient.fees ?? ''),
         patient.urgency,
       ].some((value) => value.toLocaleLowerCase().includes(query));
 

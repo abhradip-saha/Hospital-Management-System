@@ -32,18 +32,28 @@
       </div>
       <div class="form-group">
         <label for="age">Age:</label>
-        <input id="age" type="number" min="0" class="form-control" [(ngModel)]="patient.age" name="age" autocomplete="off" required />
+        <input id="age" type="number" min="0" step="1" class="form-control" [(ngModel)]="patient.age" name="age" autocomplete="off" required />
       </div>
       <div class="form-group">
         <label for="blood">Blood Group:</label>
-        <input id="blood" type="text" class="form-control" [(ngModel)]="patient.blood" name="blood" autocomplete="off" required />
+        <select id="blood" class="form-select" [(ngModel)]="patient.blood" name="blood" autocomplete="off" required>
+          <option value="" disabled>Select a blood group</option>
+          <option value="A+">A+</option>
+          <option value="A-">A-</option>
+          <option value="B+">B+</option>
+          <option value="B-">B-</option>
+          <option value="AB+">AB+</option>
+          <option value="AB-">AB-</option>
+          <option value="O+">O+</option>
+          <option value="O-">O-</option>
+        </select>
       </div>
       <div class="form-group">
         <label for="prescription">Prescription:</label>
         <input id="prescription" type="text" class="form-control" [(ngModel)]="patient.prescription" name="prescription" autocomplete="off" required />
       </div>
       <div class="form-group">
-        <label for="dose">Dose:</label>
+        <label for="dose">Dosage instructions:</label>
         <input id="dose" type="text" class="form-control" [(ngModel)]="patient.dose" name="dose" autocomplete="off" required />
       </div>
       <div class="form-group">
@@ -52,7 +62,12 @@
       </div>
       <div class="form-group">
         <label for="urgency">Urgency:</label>
-        <input id="urgency" type="text" class="form-control" [(ngModel)]="patient.urgency" name="urgency" autocomplete="off" required />
+        <select id="urgency" class="form-select" [(ngModel)]="patient.urgency" name="urgency" autocomplete="off" required>
+          <option value="" disabled>Select urgency</option>
+          <option value="low">Low</option>
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
+        </select>
       </div>
       <div class="d-flex gap-2 mt-3">
         <button type="submit" class="btn btn-success" [disabled]="isSaving || saveCompleted">

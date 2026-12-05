@@ -26,9 +26,9 @@ export class Appointment {
     return this.appointments().filter((appointment) => {
       const matchesSearch = [
         appointment.name,
-        appointment.age,
+        String(appointment.age ?? ''),
         appointment.symptoms,
-        appointment.number,
+        appointment.phoneNumber,
       ].some((value) => value.toLocaleLowerCase().includes(query));
 
       return matchesSearch && (!symptoms || appointment.symptoms === symptoms);

@@ -1,5 +1,5 @@
 export class MedicineClass {
     id?: string;
     drugName = '';
-    stock = '';
+    stock: number | null = null;
 }

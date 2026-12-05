@@ -92,16 +92,41 @@
             />
         </div>
         <div class="form-group">
-            <label for="number">Number:</label>
-            <input
-            type="text"
-            id="number"
-            class="form-control"
-            [(ngModel)]="appointment.number"
-            name="number"
+            <label for="phoneCountry">Country:</label>
+            <select
+            id="phoneCountry"
+            class="form-select"
+            [ngModel]="phoneCountry"
+            (ngModelChange)="onPhoneCountryChange($event)"
+            name="phoneCountry"
             autocomplete="off"
             required
+            >
+                @for (country of phoneCountries; track country.code) {
+                    <option [value]="country.code">{{ country.label }}</option>
+                }
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="phoneNumber">Phone number:</label>
+            <input
+            type="tel"
+            id="phoneNumber"
+            class="form-control"
+            [ngModel]="appointment.phoneNumber"
+            (ngModelChange)="onPhoneNumberChange($event)"
+            name="phoneNumber"
+            autocomplete="off"
+            inputmode="tel"
+            maxlength="30"
+            placeholder="Enter phone number"
+            [attr.aria-invalid]="phoneNumberError ? 'true' : null"
+            aria-describedby="phone-number-error"
+            required
             />
+            @if (phoneNumberError) {
+                <div id="phone-number-error" class="text-danger mt-1" role="alert">{{ phoneNumberError }}</div>
+            }
         </div>
         <div class="d-flex gap-2 mt-3">
             <button type="submit" class="btn btn-success" [disabled]="isSaving || saveCompleted">

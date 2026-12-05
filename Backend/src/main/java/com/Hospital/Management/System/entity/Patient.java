@@ -7,7 +7,11 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.Digits;
+import java.math.BigDecimal;
 import java.util.UUID;
 
 @Entity
@@ -22,14 +26,13 @@ public class Patient {
     @Column(name = "first_name")
     private String name;
 
-    @NotBlank(message = "Age is required.")
-    @Pattern(regexp = "\\d+", message = "Age must be a non-negative whole number.")
-    @Size(max = 255, message = "Age must be 255 characters or fewer.")
+    @NotNull(message = "Age is required.")
+    @PositiveOrZero(message = "Age must be zero or more.")
     @Column(name = "age")
-    private String age;
+    private Integer age;
 
     @NotBlank(message = "Blood group is required.")
-    @Size(max = 255, message = "Blood group must be 255 characters or fewer.")
+    @Pattern(regexp = "^(A|B|AB|O)[+-]$", message = "Select a valid blood group.")
     @Column(name = "blood_group")
     private String blood;
 
@@ -38,23 +41,23 @@ public class Patient {
     @Column(name = "prescription")
     private String prescription;
 
-    @NotBlank(message = "Dose is required.")
-    @Size(max = 255, message = "Dose must be 255 characters or fewer.")
+    @NotBlank(message = "Dosage instructions are required.")
+    @Size(max = 255, message = "Dosage instructions must be 255 characters or fewer.")
     @Column(name = "dose")
     private String dose;
 
-    @NotBlank(message = "Fees are required.")
-    @Pattern(regexp = "\\d+(\\.\\d{1,2})?", message = "Fees must be a non-negative amount with up to two decimal places.")
-    @Size(max = 255, message = "Fees must be 255 characters or fewer.")
-    @Column(name = "fees")
-    private String fees;
+    @NotNull(message = "Fees are required.")
+    @PositiveOrZero(message = "Fees must be zero or more.")
+    @Digits(integer = 10, fraction = 2, message = "Fees must have no more than two decimal places.")
+    @Column(name = "fees", precision = 12, scale = 2)
+    private BigDecimal fees;
 
     @NotBlank(message = "Urgency is required.")
-    @Size(max = 255, message = "Urgency must be 255 characters or fewer.")
+    @Pattern(regexp = "(?i)^(low|medium|high)$", message = "Urgency must be low, medium, or high.")
     @Column(name = "urgency")
     private String urgency;
 
-    public Patient(UUID id, String name, String age, String blood, String prescription, String dose, String fees,
+    public Patient(UUID id, String name, Integer age, String blood, String prescription, String dose, BigDecimal fees,
             String urgency) {
         super();
         this.id = id;
@@ -87,11 +90,11 @@ public class Patient {
         this.name = name;
     }
 
-    public String getAge() {
+    public Integer getAge() {
         return age;
     }
 
-    public void setAge(String age) {
+    public void setAge(Integer age) {
         this.age = age;
     }
 
@@ -119,11 +122,11 @@ public class Patient {
         this.dose = dose;
     }
 
-    public String getFees() {
+    public BigDecimal getFees() {
         return fees;
     }
 
-    public void setFees(String fees) {
+    public void setFees(BigDecimal fees) {
         this.fees = fees;
     }
 

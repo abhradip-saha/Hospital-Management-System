@@ -1,7 +1,7 @@
 export class AppointmentClass {
     id?: string;
     name:string="";
-    age:string="";
+    age:number | null=null;
     symptoms:string="";
-    number:string="";
+    phoneNumber:string="";
 }

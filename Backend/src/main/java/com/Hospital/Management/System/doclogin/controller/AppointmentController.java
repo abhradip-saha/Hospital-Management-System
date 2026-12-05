@@ -60,7 +60,7 @@ public class AppointmentController {
                     appointment.setName(updatedAppointment.getName());
                     appointment.setAge(updatedAppointment.getAge());
                     appointment.setSymptoms(updatedAppointment.getSymptoms());
-                    appointment.setNumber(updatedAppointment.getNumber());
+                    appointment.setPhoneNumber(updatedAppointment.getPhoneNumber());
                     return ResponseEntity.ok(appointmentRepository.save(appointment));
                 })
                 .orElse(ResponseEntity.notFound().build());

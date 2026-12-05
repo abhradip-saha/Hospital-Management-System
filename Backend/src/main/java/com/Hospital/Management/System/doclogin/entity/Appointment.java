@@ -4,9 +4,12 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Column;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
+import com.Hospital.Management.System.validation.ValidPhoneNumber;
 import java.util.UUID;
 
 @Entity 
@@ -20,26 +23,27 @@ public class Appointment {
     @Size(max = 255, message = "Name must be 255 characters or fewer.")
     private String name;
 
-    @NotBlank(message = "Age is required.")
-    @Pattern(regexp = "\\d+", message = "Age must be a non-negative whole number.")
-    @Size(max = 255, message = "Age must be 255 characters or fewer.")
-    private String age;
+    @NotNull(message = "Age is required.")
+    @PositiveOrZero(message = "Age must be zero or more.")
+    private Integer age;
 
     @NotBlank(message = "Symptoms are required.")
     @Size(max = 255, message = "Symptoms must be 255 characters or fewer.")
     private String symptoms;
 
-    @NotBlank(message = "Number is required.")
-    @Size(max = 255, message = "Number must be 255 characters or fewer.")
-    private String number;
+    @NotBlank(message = "Phone number is required.")
+    @Size(max = 16, message = "Phone number must be in E.164 format.")
+    @ValidPhoneNumber
+    @Column(name = "phonenumber")
+    private String phoneNumber;
 
-    public Appointment(UUID id, String name, String age, String symptoms, String number) {
+    public Appointment(UUID id, String name, Integer age, String symptoms, String phoneNumber) {
         super();
         this.id = id;
         this.name = name;
         this.age = age;
         this.symptoms = symptoms;
-        this.number = number;
+        this.phoneNumber = phoneNumber;
     }
 
     public Appointment() {
@@ -62,11 +66,11 @@ public class Appointment {
         this.name = name;
     }
 
-    public String getAge() {
+    public Integer getAge() {
         return age;
     }
 
-    public void setAge(String age) {
+    public void setAge(Integer age) {
         this.age = age;
     }
 
@@ -78,11 +82,11 @@ public class Appointment {
         this.symptoms = symptoms;
     }
 
-    public String getNumber() {
-        return number;
+    public String getPhoneNumber() {
+        return phoneNumber;
     }
 
-    public void setNumber(String number) {
-        this.number = number;
+    public void setPhoneNumber(String phoneNumber) {
+        this.phoneNumber = phoneNumber;
     }
 }

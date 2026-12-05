@@ -8,6 +8,7 @@ export interface DoctorDirectoryEntry {
   firstName: string;
   lastName: string;
   specialization: string;
+  doctorFee: number;
 }
 
 @Injectable({ providedIn: 'root' })

@@ -35,6 +35,7 @@ describe('Appointment', () => {
 
     fixture = TestBed.createComponent(Appointment);
     component = fixture.componentInstance;
+    fixture.detectChanges();
     await fixture.whenStable();
   });
 
@@ -42,15 +43,29 @@ describe('Appointment', () => {
     expect(component).toBeTruthy();
   });
 
-  it('shows only read-only appointments to doctors', () => {
+  it('shows an empty state and hides appointment creation from doctors', () => {
     getRole.mockReturnValue('DOCTOR');
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('h1')?.textContent).toContain('My Appointments');
     expect(fixture.nativeElement.querySelector('a[routerLink="/create-appointment"]')).toBeNull();
-    expect(fixture.nativeElement.textContent).not.toContain('Update');
     expect(fixture.nativeElement.textContent).not.toContain('Delete');
     expect(fixture.nativeElement.textContent).toContain('No appointments are assigned to you.');
+  });
+
+  it('shows doctor update but not delete for assigned appointments', () => {
+    getRole.mockReturnValue('DOCTOR');
+    component.appointments.set([Object.assign(new AppointmentClass(), {
+      id: 'appointment-id',
+      patientName: 'Taylor',
+      appointmentDate: component.today,
+      appointmentStatus: 'scheduled',
+    })]);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Update');
+    expect(fixture.nativeElement.textContent).not.toContain('Delete');
+    expect(fixture.nativeElement.textContent).toContain('scheduled');
   });
 
   it('shows an empty state instead of an empty table for admins', () => {
@@ -69,6 +84,8 @@ describe('Appointment', () => {
       dosageInstructions: 'Once daily',
       fees: 25.5,
       urgency: 'high',
+      appointmentDate: component.today,
+      appointmentStatus: 'scheduled',
     });
     component.appointments.set([appointment]);
 
@@ -78,5 +95,14 @@ describe('Appointment', () => {
     component.urgencyFilter.set('');
     component.searchTerm.set('once daily');
     expect(component.filteredAppointments()).toEqual([appointment]);
+  });
+
+  it('defaults the date filter to today and resets it to today when clearing filters', () => {
+    expect(component.appointmentDateFilter()).toBe(component.today);
+
+    component.appointmentDateFilter.set('2099-01-01');
+    component.clearFilters();
+
+    expect(component.appointmentDateFilter()).toBe(component.today);
   });
 });

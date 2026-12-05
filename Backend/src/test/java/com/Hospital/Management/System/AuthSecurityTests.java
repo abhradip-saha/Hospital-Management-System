@@ -11,6 +11,7 @@ import static org.mockito.Mockito.when;
 
 import com.Hospital.Management.System.entity.Doctor;
 import com.Hospital.Management.System.entity.UserAccount;
+import com.Hospital.Management.System.doclogin.repository.AppointmentsRepository;
 import com.Hospital.Management.System.repository.DoctorRepository;
 import com.Hospital.Management.System.repository.UserAccountRepository;
 import com.Hospital.Management.System.security.DoctorAccountService;
@@ -18,6 +19,7 @@ import com.Hospital.Management.System.security.JwtTokenService;
 import com.Hospital.Management.System.security.UserRole;
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import java.time.Instant;
+import java.math.BigDecimal;
 import java.util.Optional;
 import java.util.UUID;
 import javax.crypto.SecretKey;
@@ -53,12 +55,13 @@ class AuthSecurityTests {
     void storesDoctorPasswordsAsHashesAndAssignsDoctorRole() {
         UserAccountRepository repository = mock(UserAccountRepository.class);
         DoctorRepository doctorRepository = mock(DoctorRepository.class);
+        AppointmentsRepository appointmentsRepository = mock(AppointmentsRepository.class);
         BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
         when(repository.existsByUsername("doctor1")).thenReturn(false);
         when(repository.save(any(UserAccount.class))).thenAnswer(invocation -> invocation.getArgument(0));
         when(doctorRepository.save(any(Doctor.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        Doctor doctor = new DoctorAccountService(repository, doctorRepository, passwordEncoder)
+        Doctor doctor = new DoctorAccountService(repository, doctorRepository, passwordEncoder, appointmentsRepository)
                 .createDoctor(
                         " Ada ",
                         " Lovelace ",
@@ -66,6 +69,7 @@ class AuthSecurityTests {
                         " Cardiology ",
                         " ada@example.com ",
                         "+14155552671",
+                        new BigDecimal("125.00"),
                         "Doctor1",
                         "correct-horse-battery");
         UserAccount account = doctor.getUserAccount();
@@ -78,6 +82,7 @@ class AuthSecurityTests {
         assertEquals("Cardiology", doctor.getSpecialization());
         assertEquals("ada@example.com", doctor.getEmail());
         assertEquals("+14155552671", doctor.getPhoneNumber());
+        assertEquals(new BigDecimal("125.00"), doctor.getDoctorFee());
         assertNotEquals("correct-horse-battery", account.getPasswordHash());
         assertNotEquals(account.getPasswordHash(), secondHash);
         assertTrue(passwordEncoder.matches("correct-horse-battery", account.getPasswordHash()));
@@ -90,12 +95,14 @@ class AuthSecurityTests {
     void reportsDuplicateDoctorUsernameAsConflict() {
         UserAccountRepository userAccountRepository = mock(UserAccountRepository.class);
         DoctorRepository doctorRepository = mock(DoctorRepository.class);
+        AppointmentsRepository appointmentsRepository = mock(AppointmentsRepository.class);
         when(userAccountRepository.existsByUsername("doctor1")).thenReturn(true);
 
         DoctorAccountService service = new DoctorAccountService(
                 userAccountRepository,
                 doctorRepository,
-                new BCryptPasswordEncoder());
+                new BCryptPasswordEncoder(),
+                appointmentsRepository);
         ResponseStatusException exception = org.junit.jupiter.api.Assertions.assertThrows(
                 ResponseStatusException.class,
                 () -> service.createDoctor(
@@ -105,6 +112,7 @@ class AuthSecurityTests {
                         "Cardiology",
                         "ada@example.com",
                         "+14155552671",
+                        BigDecimal.ZERO,
                         "Doctor1",
                         "correct-horse-battery"));
 
@@ -117,6 +125,7 @@ class AuthSecurityTests {
     void updatesDoctorProfileAndLoginUsernameWithoutChangingPassword() {
         UserAccountRepository userAccountRepository = mock(UserAccountRepository.class);
         DoctorRepository doctorRepository = mock(DoctorRepository.class);
+        AppointmentsRepository appointmentsRepository = mock(AppointmentsRepository.class);
         UserAccount account = new UserAccount("doctor1", "encoded-password", UserRole.DOCTOR);
         Doctor doctor = new Doctor(
                 "Ada",
@@ -134,7 +143,8 @@ class AuthSecurityTests {
         Doctor updated = new DoctorAccountService(
                 userAccountRepository,
                 doctorRepository,
-                new BCryptPasswordEncoder())
+                new BCryptPasswordEncoder(),
+                appointmentsRepository)
                 .updateDoctor(
                         doctorId,
                         " Ada ",
@@ -143,21 +153,25 @@ class AuthSecurityTests {
                         " Neurology ",
                         " ada@example.com ",
                         "+14155552671",
+                        new BigDecimal("150.00"),
                         "Doctor2");
 
         assertEquals("Ada", updated.getFirstName());
         assertEquals("Lovelace", updated.getLastName());
         assertEquals(37, updated.getAge());
         assertEquals("Neurology", updated.getSpecialization());
+        assertEquals(new BigDecimal("150.00"), updated.getDoctorFee());
         assertEquals("doctor2", updated.getUserAccount().getUsername());
         assertEquals("encoded-password", updated.getUserAccount().getPasswordHash());
         verify(doctorRepository).save(doctor);
+        verify(appointmentsRepository).updateFeesForDoctor(doctorId, new BigDecimal("150.00"));
     }
 
     @Test
     void deletesDoctorProfileById() {
         UserAccountRepository userAccountRepository = mock(UserAccountRepository.class);
         DoctorRepository doctorRepository = mock(DoctorRepository.class);
+        AppointmentsRepository appointmentsRepository = mock(AppointmentsRepository.class);
         Doctor doctor = new Doctor(
                 "Ada",
                 "Lovelace",
@@ -172,7 +186,8 @@ class AuthSecurityTests {
         new DoctorAccountService(
                 userAccountRepository,
                 doctorRepository,
-                new BCryptPasswordEncoder())
+                new BCryptPasswordEncoder(),
+                appointmentsRepository)
                 .deleteDoctor(doctorId);
 
         verify(doctorRepository).delete(doctor);
@@ -182,6 +197,7 @@ class AuthSecurityTests {
     void reportsDuplicateUsernameWhenUpdatingDoctorAsConflict() {
         UserAccountRepository userAccountRepository = mock(UserAccountRepository.class);
         DoctorRepository doctorRepository = mock(DoctorRepository.class);
+        AppointmentsRepository appointmentsRepository = mock(AppointmentsRepository.class);
         Doctor doctor = new Doctor(
                 "Ada",
                 "Lovelace",
@@ -196,7 +212,8 @@ class AuthSecurityTests {
         DoctorAccountService service = new DoctorAccountService(
                 userAccountRepository,
                 doctorRepository,
-                new BCryptPasswordEncoder());
+                new BCryptPasswordEncoder(),
+                appointmentsRepository);
 
         ResponseStatusException exception = org.junit.jupiter.api.Assertions.assertThrows(
                 ResponseStatusException.class,
@@ -208,6 +225,7 @@ class AuthSecurityTests {
                         "Cardiology",
                         "ada@example.com",
                         "+14155552671",
+                        BigDecimal.ZERO,
                         "Doctor2"));
 
         assertEquals(HttpStatus.CONFLICT, exception.getStatusCode());

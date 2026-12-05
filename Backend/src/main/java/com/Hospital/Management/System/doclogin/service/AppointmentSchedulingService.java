@@ -34,30 +34,50 @@ public class AppointmentSchedulingService {
     public Appointment create(Appointment appointment) {
         doctorRepository.lockAllForAppointmentTokenAllocation();
         appointment.setId(null);
-        appointment.setDoctor(resolveDoctor(appointment.getDoctorId()));
+        Doctor doctor = resolveDoctor(appointment.getDoctorId());
+        appointment.setDoctor(doctor);
+        appointment.setFees(doctor.getDoctorFee());
         setPatientDetails(appointment, resolvePatient(appointment.getPatientId()));
+        if (appointment.getAppointmentStatus() == null) {
+            appointment.setAppointmentStatus("scheduled");
+        }
         appointment.setAppointmentToken(nextToken(appointment.getAppointmentDate()));
         return appointmentRepository.saveAndFlush(appointment);
     }
 
     @Transactional
-    public Optional<Appointment> update(UUID id, Appointment updatedAppointment) {
+    public Optional<Appointment> updateByAdmin(UUID id, Appointment updatedAppointment) {
         doctorRepository.lockAllForAppointmentTokenAllocation();
         return appointmentRepository.findById(id).map(appointment -> {
             LocalDate previousDate = appointment.getAppointmentDate();
-            UUID doctorId = updatedAppointment.getDoctorId();
             appointment.setName(updatedAppointment.getName());
             appointment.setAge(updatedAppointment.getAge());
             appointment.setSymptoms(updatedAppointment.getSymptoms());
             appointment.setPhoneNumber(updatedAppointment.getPhoneNumber());
             appointment.setDosageInstructions(updatedAppointment.getDosageInstructions());
-            appointment.setFees(updatedAppointment.getFees());
             appointment.setUrgency(updatedAppointment.getUrgency());
-            appointment.setDoctor(resolveDoctor(doctorId));
+            appointment.setDoctor(resolveDoctor(updatedAppointment.getDoctorId()));
+            appointment.setFees(appointment.getDoctor().getDoctorFee());
             setPatientDetails(appointment, resolvePatient(updatedAppointment.getPatientId()));
+            appointment.setAppointmentStatus(updatedAppointment.getAppointmentStatus());
             appointment.setAppointmentDate(updatedAppointment.getAppointmentDate());
             if (!Objects.equals(previousDate, updatedAppointment.getAppointmentDate())) {
                 appointment.setAppointmentToken(nextToken(updatedAppointment.getAppointmentDate()));
+            }
+            return appointmentRepository.saveAndFlush(appointment);
+        });
+    }
+
+    @Transactional
+    public Optional<Appointment> updateByDoctor(UUID id, Appointment updates, UUID doctorId) {
+        doctorRepository.lockAllForAppointmentTokenAllocation();
+        return appointmentRepository.findByIdAndDoctor_Id(id, doctorId).map(appointment -> {
+            LocalDate previousDate = appointment.getAppointmentDate();
+            appointment.setAppointmentStatus(updates.getAppointmentStatus());
+            appointment.setAppointmentDate(updates.getAppointmentDate());
+            appointment.setDosageInstructions(updates.getDosageInstructions());
+            if (!Objects.equals(previousDate, updates.getAppointmentDate())) {
+                appointment.setAppointmentToken(nextToken(updates.getAppointmentDate()));
             }
             return appointmentRepository.saveAndFlush(appointment);
         });

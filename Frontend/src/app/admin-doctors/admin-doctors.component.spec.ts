@@ -37,6 +37,7 @@ describe('AdminDoctorsComponent', () => {
 
     fixture = TestBed.createComponent(AdminDoctorsComponent);
     component = fixture.componentInstance;
+    component.doctorFee = 125;
     vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     fixture.detectChanges();
   });
@@ -160,6 +161,16 @@ describe('AdminDoctorsComponent', () => {
     expect(component.errorMessage()).toBe('Username is not unique.');
   });
 
+  it('rejects a doctor fee of zero before sending the request', () => {
+    component.age = 36;
+    component.doctorFee = 0;
+
+    component.saveDoctor();
+
+    expect(createDoctor).not.toHaveBeenCalled();
+    expect(component.errorMessage()).toBe('Enter a doctor fee greater than zero.');
+  });
+
   it('prefers the duplicate reason when the response status differs', async () => {
     createDoctor.mockReturnValue(throwError(() => new HttpErrorResponse({
       status: 403,
@@ -215,6 +226,7 @@ describe('AdminDoctorsComponent', () => {
       specialization: 'Cardiology',
       email: 'ada@example.com',
       phoneNumber: '+14155552671',
+      doctorFee: 125,
       username: 'doctor1',
     }));
     const router = TestBed.inject(Router);
@@ -238,6 +250,7 @@ describe('AdminDoctorsComponent', () => {
       specialization: 'Cardiology',
       email: 'ada@example.com',
       phoneNumber: '+14155552671',
+      doctorFee: 125,
       username: 'doctor1',
       password: 'secure-doctor-password',
     });
@@ -255,6 +268,7 @@ describe('AdminDoctorsComponent', () => {
       specialization: 'Cardiology',
       email: 'ada@example.com',
       phoneNumber: '+14155552671',
+      doctorFee: 125,
       username: 'doctor1',
     }));
     component.isEditMode = true;
@@ -279,6 +293,7 @@ describe('AdminDoctorsComponent', () => {
       specialization: 'Cardiology',
       email: 'ada@example.com',
       phoneNumber: '+14155552671',
+      doctorFee: 125,
       username: 'doctor1',
     });
   });

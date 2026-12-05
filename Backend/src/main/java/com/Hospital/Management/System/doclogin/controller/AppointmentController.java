@@ -73,8 +73,12 @@ public class AppointmentController {
     @PutMapping("/update/{id}")
     public ResponseEntity<Appointment> updateAppointment(
             @PathVariable UUID id,
-            @Valid @RequestBody Appointment updatedAppointment) {
-        return appointmentSchedulingService.update(id, updatedAppointment)
+            @Valid @RequestBody Appointment updatedAppointment,
+            @AuthenticationPrincipal Jwt jwt) {
+        return (isAdmin(jwt)
+                ? appointmentSchedulingService.updateByAdmin(id, updatedAppointment)
+                : appointmentSchedulingService.updateByDoctor(
+                        id, updatedAppointment, getDoctor(jwt).getId()))
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }

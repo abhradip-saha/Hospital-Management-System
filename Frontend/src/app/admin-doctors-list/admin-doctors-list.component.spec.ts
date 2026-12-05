@@ -28,6 +28,7 @@ describe('AdminDoctorsListComponent', () => {
       specialization: 'Cardiology',
       email: 'ada@example.com',
       phoneNumber: '+14155552671',
+      doctorFee: 125,
       username: 'doctor1',
     }]));
 

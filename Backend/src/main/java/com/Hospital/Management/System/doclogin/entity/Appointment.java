@@ -16,6 +16,7 @@ import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Digits;
+import jakarta.validation.constraints.FutureOrPresent;
 import com.Hospital.Management.System.entity.Doctor;
 import com.Hospital.Management.System.entity.Patient;
 import com.Hospital.Management.System.validation.ValidPhoneNumber;
@@ -24,6 +25,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
+import java.util.Locale;
 
 @Entity 
 @Table(
@@ -65,6 +67,13 @@ public class Appointment {
     @Column(name = "fees", precision = 12, scale = 2)
     private BigDecimal fees;
 
+    @NotBlank(message = "Appointment status is required.")
+    @Pattern(
+            regexp = "(?i)^(scheduled|completed|missed|cancelled)$",
+            message = "Appointment status must be scheduled, completed, missed, or cancelled.")
+    @Column(name = "appointment_status", nullable = false, length = 16)
+    private String appointmentStatus = "scheduled";
+
     @NotBlank(message = "Urgency is required.")
     @Pattern(regexp = "(?i)^(low|medium|high)$", message = "Urgency must be low, medium, or high.")
     @Column(name = "urgency")
@@ -91,6 +100,7 @@ public class Appointment {
     private UUID requestedPatientId;
 
     @NotNull(message = "Appointment date is required.")
+    @FutureOrPresent(message = "Appointment date must be today or in the future.")
     @Column(name = "appointment_date", nullable = false)
     private LocalDate appointmentDate;
 
@@ -155,6 +165,16 @@ public class Appointment {
 
     public void setFees(BigDecimal fees) {
         this.fees = fees;
+    }
+
+    public String getAppointmentStatus() {
+        return appointmentStatus;
+    }
+
+    public void setAppointmentStatus(String appointmentStatus) {
+        this.appointmentStatus = appointmentStatus == null
+                ? null
+                : appointmentStatus.trim().toLowerCase(Locale.ROOT);
     }
 
     public String getUrgency() {

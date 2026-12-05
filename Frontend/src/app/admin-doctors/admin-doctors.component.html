@@ -61,6 +61,17 @@
     </div>
 
     <div class="mb-3">
+      <label for="doctor-fee" class="form-label">Doctor fee</label>
+      <input id="doctor-fee" class="form-control" type="number" name="doctorFee"
+        [(ngModel)]="doctorFee" #doctorFeeModel="ngModel" min="0.01" step="0.01"
+        [class.is-invalid]="doctorFeeModel.invalid && (doctorFeeModel.dirty || doctorFeeModel.touched)"
+        required />
+      @if (doctorFeeModel.invalid && (doctorFeeModel.dirty || doctorFeeModel.touched)) {
+        <div class="invalid-feedback">Doctor fee must be greater than zero.</div>
+      }
+    </div>
+
+    <div class="mb-3">
       <label for="doctor-email" class="form-label">Email</label>
       <input id="doctor-email" class="form-control" type="email" email name="email"
         [(ngModel)]="email" #emailModel="ngModel" maxlength="254"

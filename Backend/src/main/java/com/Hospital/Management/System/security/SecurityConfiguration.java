@@ -49,7 +49,7 @@ public class SecurityConfiguration {
                         .requestMatchers(HttpMethod.POST, "/api/appointments/insert")
                         .hasRole(UserRole.ADMIN.name())
                         .requestMatchers(HttpMethod.PUT, "/api/appointments/update/**")
-                        .hasRole(UserRole.ADMIN.name())
+                        .hasAnyRole(UserRole.ADMIN.name(), UserRole.DOCTOR.name())
                         .requestMatchers(HttpMethod.DELETE, "/api/appointments/delete/**")
                         .hasRole(UserRole.ADMIN.name())
                         .requestMatchers("/api/doctors").hasAnyRole(

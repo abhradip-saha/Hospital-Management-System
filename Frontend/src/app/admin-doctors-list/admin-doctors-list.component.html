@@ -40,6 +40,7 @@
               <th>Age</th>
               <th>Email</th>
               <th>Phone</th>
+              <th>Doctor fee</th>
               <th>Username</th>
               <th>Actions</th>
             </tr>
@@ -52,6 +53,7 @@
                 <td data-label="Age">{{ doctor.age }}</td>
                 <td data-label="Email">{{ doctor.email }}</td>
                 <td data-label="Phone">{{ doctor.phoneNumber }}</td>
+                <td data-label="Doctor fee">{{ doctor.doctorFee | currency:'INR' }}</td>
                 <td data-label="Login username">{{ doctor.username }}</td>
                 <td data-label="Actions">
                   <div class="action-buttons">

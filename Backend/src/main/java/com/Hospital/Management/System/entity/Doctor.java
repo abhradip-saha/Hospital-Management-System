@@ -10,6 +10,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
+import java.math.BigDecimal;
 import java.util.UUID;
 
 @Entity
@@ -37,6 +38,9 @@ public class Doctor {
     @Column(name = "phone_number", nullable = false, length = 16)
     private String phoneNumber;
 
+    @Column(name = "doctor_fee", nullable = false, precision = 12, scale = 2)
+    private BigDecimal doctorFee = BigDecimal.ZERO;
+
     @OneToOne(fetch = FetchType.LAZY, optional = false, cascade = CascadeType.REMOVE)
     @JoinColumn(name = "user_account_id", nullable = false, unique = true)
     private UserAccount userAccount;
@@ -52,12 +56,25 @@ public class Doctor {
             String email,
             String phoneNumber,
             UserAccount userAccount) {
+        this(firstName, lastName, age, specialization, email, phoneNumber, BigDecimal.ZERO, userAccount);
+    }
+
+    public Doctor(
+            String firstName,
+            String lastName,
+            Integer age,
+            String specialization,
+            String email,
+            String phoneNumber,
+            BigDecimal doctorFee,
+            UserAccount userAccount) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.age = age;
         this.specialization = specialization;
         this.email = email;
         this.phoneNumber = phoneNumber;
+        this.doctorFee = doctorFee;
         this.userAccount = userAccount;
     }
 
@@ -89,6 +106,10 @@ public class Doctor {
         return phoneNumber;
     }
 
+    public BigDecimal getDoctorFee() {
+        return doctorFee;
+    }
+
     public UserAccount getUserAccount() {
         return userAccount;
     }
@@ -99,12 +120,14 @@ public class Doctor {
             Integer age,
             String specialization,
             String email,
-            String phoneNumber) {
+            String phoneNumber,
+            BigDecimal doctorFee) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.age = age;
         this.specialization = specialization;
         this.email = email;
         this.phoneNumber = phoneNumber;
+        this.doctorFee = doctorFee;
     }
 }

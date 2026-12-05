@@ -9,6 +9,14 @@ import { AuthService } from '../service/auth.service';
 import { DoctorDirectoryEntry, DoctorDirectoryService } from '../service/doctor-directory.service';
 import { Patient } from '../class/patient.class';
 import { PatientService } from '../service/patient.service';
+import { AuthSessionService } from '../service/auth-session.service';
+
+function localDateString(): string {
+  const date = new Date();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${month}-${day}`;
+}
 
 @Component({
   selector: 'app-create-appointmment.component',
@@ -30,6 +38,7 @@ export class CreateAppointmmentComponent {
   patients: Patient[] = [];
   patientLoadError: string | null = null;
   isLoadingPatients = false;
+  readonly minAppointmentDate = localDateString();
   private appointmentId: string | null = null;
 
   constructor(
@@ -39,7 +48,12 @@ export class CreateAppointmmentComponent {
     private route: ActivatedRoute,
     private router: Router,
     private authService: AuthService,
+    private authSession: AuthSessionService,
   ) {}
+
+  get isAdmin(): boolean {
+    return this.authSession.getRole() === 'ADMIN';
+  }
 
   loadDoctors(): void {
     this.isLoadingDoctors = true;
@@ -86,9 +100,22 @@ export class CreateAppointmmentComponent {
     this.appointment.phoneNumber = patient.phoneNumber;
   }
 
+  onDoctorChange(doctorId: string): void {
+    const doctor = this.doctors.find((candidate) => candidate.id === doctorId);
+    if (doctor === undefined) {
+      return;
+    }
+
+    this.appointment.doctorId = doctorId;
+    this.appointment.doctorName = `Dr. ${doctor.firstName} ${doctor.lastName}`;
+    this.appointment.fees = doctor.doctorFee;
+  }
+
   ngOnInit(): void {
-    this.loadDoctors();
-    this.loadPatients();
+    if (this.isAdmin) {
+      this.loadDoctors();
+      this.loadPatients();
+    }
     const idParam = this.route.snapshot.paramMap.get('id');
     if (idParam === null) {
       return;
@@ -169,7 +196,9 @@ export class CreateAppointmmentComponent {
       'appointmentDate' in value &&
       typeof value.appointmentDate === 'string' &&
       'appointmentToken' in value &&
-      (typeof value.appointmentToken === 'number' || value.appointmentToken === null)
+      (typeof value.appointmentToken === 'number' || value.appointmentToken === null) &&
+      'appointmentStatus' in value &&
+      typeof value.appointmentStatus === 'string'
     );
   }
 

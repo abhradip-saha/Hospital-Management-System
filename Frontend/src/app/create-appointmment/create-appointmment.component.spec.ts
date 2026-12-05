@@ -17,8 +17,10 @@ describe('CreateAppointmmentComponent', () => {
   let fixture: ComponentFixture<CreateAppointmmentComponent>;
   let createAppointment: ReturnType<typeof vi.fn>;
   let navigate: ReturnType<typeof vi.fn>;
+  let getRole: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
+    getRole = vi.fn(() => 'ADMIN');
     const appointmentService = {
       createAppointment: vi.fn(() => of(new AppointmentClass())),
       getAppointmentById: vi.fn(() => of(new AppointmentClass())),
@@ -40,6 +42,7 @@ describe('CreateAppointmmentComponent', () => {
               firstName: 'Ada',
               lastName: 'Lovelace',
               specialization: 'Cardiology',
+              doctorFee: 250,
             }])),
           },
         },
@@ -68,7 +71,7 @@ describe('CreateAppointmmentComponent', () => {
             ])),
           },
         },
-        { provide: AuthSessionService, useValue: { getRole: () => 'ADMIN' } },
+        { provide: AuthSessionService, useValue: { getRole } },
         {
           provide: ActivatedRoute,
           useValue: {
@@ -89,12 +92,11 @@ describe('CreateAppointmmentComponent', () => {
 
   it('creates an appointment with a selected patient and doctor', () => {
     component.onPatientChange('patient-id');
+    component.onDoctorChange('doctor-id');
     component.appointment.symptoms = 'Headache';
     component.appointment.dosageInstructions = 'Once daily';
-    component.appointment.fees = 25.5;
     component.appointment.urgency = 'medium';
-    component.appointment.doctorId = 'doctor-id';
-    component.appointment.appointmentDate = '2026-12-05';
+    component.appointment.appointmentDate = component.minAppointmentDate;
 
     component.saveAppointment();
 
@@ -102,17 +104,20 @@ describe('CreateAppointmmentComponent', () => {
       expect.objectContaining({
         phoneNumber: '+919876543210',
         dosageInstructions: 'Once daily',
-        fees: 25.5,
+        fees: 250,
+        appointmentStatus: 'scheduled',
         urgency: 'medium',
         patientId: 'patient-id',
         doctorId: 'doctor-id',
-        appointmentDate: '2026-12-05',
+        appointmentDate: component.minAppointmentDate,
       }),
     );
     expect(navigate).toHaveBeenCalledWith(['/appointmentlist']);
   });
 
   it('shows selected patient details as read-only', () => {
+    getRole.mockReturnValue('DOCTOR');
+    fixture.detectChanges();
     component.onPatientChange('patient-id');
     fixture.detectChanges();
 
@@ -133,12 +138,11 @@ describe('CreateAppointmmentComponent', () => {
       error: { message: 'Appointment record conflicts with an existing record.' },
     })));
     component.onPatientChange('patient-id');
+    component.onDoctorChange('doctor-id');
     component.appointment.symptoms = 'Headache';
     component.appointment.dosageInstructions = 'Once daily';
-    component.appointment.fees = 25.5;
     component.appointment.urgency = 'medium';
-    component.appointment.doctorId = 'doctor-id';
-    component.appointment.appointmentDate = '2026-12-05';
+    component.appointment.appointmentDate = component.minAppointmentDate;
 
     component.saveAppointment();
 
@@ -156,10 +160,11 @@ describe('CreateAppointmmentComponent', () => {
     component.appointment.symptoms = 'Headache';
     component.appointment.phoneNumber = '+919876543210';
     component.appointment.dosageInstructions = 'Once daily';
-    component.appointment.fees = 25.5;
+    component.appointment.fees = 250;
     component.appointment.urgency = 'medium';
     component.appointment.doctorId = 'doctor-id';
-    component.appointment.appointmentDate = '2026-12-05';
+    component.appointment.appointmentStatus = 'scheduled';
+    component.appointment.appointmentDate = component.minAppointmentDate;
     fixture.detectChanges();
 
     const submitButton = fixture.nativeElement.querySelector('button[type="submit"]') as HTMLButtonElement;
@@ -181,12 +186,41 @@ describe('CreateAppointmmentComponent', () => {
     const dateInput = fixture.nativeElement.querySelector('#appointmentDate') as HTMLInputElement;
     const feesInput = fixture.nativeElement.querySelector('#fees') as HTMLInputElement;
     const urgencySelect = fixture.nativeElement.querySelector('#urgency') as HTMLSelectElement;
+    const statusSelect = fixture.nativeElement.querySelector('#appointmentStatus') as HTMLSelectElement;
 
     expect(dosageInput.required).toBe(true);
     expect(doctorSelect.required).toBe(true);
     expect(patientSelect.required).toBe(true);
     expect(dateInput.required).toBe(true);
-    expect(feesInput.required).toBe(true);
+    expect(dateInput.min).toBe(component.minAppointmentDate);
+    expect(feesInput.readOnly).toBe(true);
     expect(urgencySelect.required).toBe(true);
+    expect(statusSelect.required).toBe(true);
+  });
+
+  it('loads the selected doctor fee and keeps it read-only', () => {
+    component.onDoctorChange('doctor-id');
+    fixture.detectChanges();
+
+    expect(component.appointment.fees).toBe(250);
+    expect((fixture.nativeElement.querySelector('#fees') as HTMLInputElement).readOnly).toBe(true);
+  });
+
+  it('limits doctors to editing status, date, and dosage', () => {
+    getRole.mockReturnValue('DOCTOR');
+    component.isEditMode = true;
+    component.appointmentLoaded = true;
+    component.appointment.patientName = 'Taylor';
+    component.appointment.doctorName = 'Dr. Ada Lovelace';
+    component.appointment.appointmentDate = component.minAppointmentDate;
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('#patientId')).toBeNull();
+    expect(fixture.nativeElement.querySelector('#doctorId')).toBeNull();
+    expect((fixture.nativeElement.querySelector('#appointmentStatus') as HTMLSelectElement).disabled).toBe(false);
+    expect((fixture.nativeElement.querySelector('#appointmentDate') as HTMLInputElement).disabled).toBe(false);
+    expect((fixture.nativeElement.querySelector('#dosageInstructions') as HTMLInputElement).readOnly).toBe(false);
+    expect((fixture.nativeElement.querySelector('#fees') as HTMLInputElement).readOnly).toBe(true);
+    expect((fixture.nativeElement.querySelector('#symptoms') as HTMLInputElement).readOnly).toBe(true);
   });
 });

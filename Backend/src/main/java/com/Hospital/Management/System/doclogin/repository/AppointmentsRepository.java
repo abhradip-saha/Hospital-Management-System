@@ -9,6 +9,10 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.math.BigDecimal;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 @Repository 
 public interface AppointmentsRepository extends JpaRepository<Appointment, UUID>{
@@ -27,6 +31,10 @@ public interface AppointmentsRepository extends JpaRepository<Appointment, UUID>
     Optional<Appointment> findByIdAndDoctor_Id(UUID id, UUID doctorId);
 
     boolean existsByPatient_Id(UUID patientId);
+
+    @Modifying
+    @Query("update Appointment appointment set appointment.fees = :fees where appointment.doctor.id = :doctorId")
+    int updateFeesForDoctor(@Param("doctorId") UUID doctorId, @Param("fees") BigDecimal fees);
 
     Appointment findFirstByAppointmentDateOrderByAppointmentTokenDesc(LocalDate appointmentDate);
 }

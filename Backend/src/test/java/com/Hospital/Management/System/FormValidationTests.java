@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 
 import com.Hospital.Management.System.doclogin.entity.Appointment;
 import com.Hospital.Management.System.doclogin.entity.Medicine;
+import com.Hospital.Management.System.controller.AdminDoctorController;
 import com.Hospital.Management.System.entity.Patient;
 
 import jakarta.validation.ConstraintViolation;
@@ -100,6 +101,18 @@ class FormValidationTests {
     }
 
     @Test
+    void rejectsPastAppointmentDatesAndUnknownStatuses() {
+        Appointment appointment = validAppointment();
+        appointment.setAppointmentDate(LocalDate.of(2000, 1, 1));
+        appointment.setAppointmentStatus("pending");
+
+        Set<ConstraintViolation<Appointment>> violations = validator.validate(appointment);
+
+        assertTrue(hasViolation(violations, "appointmentDate"));
+        assertTrue(hasViolation(violations, "appointmentStatus"));
+    }
+
+    @Test
     void rejectsAppointmentFeesBelowZeroOrWithMoreThanTwoDecimalPlaces() {
         Appointment appointment = validAppointment();
         appointment.setFees(new BigDecimal("-0.01"));
@@ -109,6 +122,22 @@ class FormValidationTests {
         appointment.setFees(new BigDecimal("25.501"));
 
         assertTrue(hasViolation(validator.validate(appointment), "fees"));
+    }
+
+    @Test
+    void requiresDoctorFeeToBeGreaterThanZero() {
+        AdminDoctorController.CreateDoctorRequest request = new AdminDoctorController.CreateDoctorRequest(
+                "Ada",
+                "Lovelace",
+                36,
+                "Cardiology",
+                "ada@example.com",
+                "+14155552671",
+                BigDecimal.ZERO,
+                "doctor1",
+                "correct-horse-battery");
+
+        assertTrue(hasViolation(validator.validate(request), "doctorFee"));
     }
 
     @Test
@@ -170,7 +199,8 @@ class FormValidationTests {
         appointment.setUrgency("medium");
         appointment.setDoctorId(UUID.fromString("550e8400-e29b-41d4-a716-446655440000"));
         appointment.setPatientId(UUID.fromString("550e8400-e29b-41d4-a716-446655440001"));
-        appointment.setAppointmentDate(LocalDate.of(2026, 12, 5));
+        appointment.setAppointmentStatus("scheduled");
+        appointment.setAppointmentDate(LocalDate.now());
         return appointment;
     }
 

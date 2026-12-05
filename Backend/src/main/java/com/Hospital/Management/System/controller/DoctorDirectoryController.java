@@ -4,6 +4,7 @@ import com.Hospital.Management.System.entity.Doctor;
 import com.Hospital.Management.System.repository.DoctorRepository;
 import java.util.List;
 import java.util.UUID;
+import java.math.BigDecimal;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -31,13 +32,15 @@ public class DoctorDirectoryController {
                 doctor.getId(),
                 doctor.getFirstName(),
                 doctor.getLastName(),
-                doctor.getSpecialization());
+                doctor.getSpecialization(),
+                doctor.getDoctorFee());
     }
 
     public record DoctorDirectoryEntry(
             UUID id,
             String firstName,
             String lastName,
-            String specialization) {
+            String specialization,
+            BigDecimal doctorFee) {
     }
 }

@@ -30,6 +30,7 @@ export class AdminDoctorsComponent implements OnInit {
   age: number | null = null;
   specialization = '';
   email = '';
+  doctorFee: number | null = 0;
   phoneCountry: CountryCode = 'IN';
   phoneNumber = '';
   phoneNumberError: string | null = null;
@@ -85,6 +86,7 @@ export class AdminDoctorsComponent implements OnInit {
     this.age = doctor.age;
     this.specialization = doctor.specialization;
     this.email = doctor.email;
+    this.doctorFee = doctor.doctorFee;
     this.username = doctor.username;
     const parsedPhone = parsePhoneNumberFromString(doctor.phoneNumber);
     if (parsedPhone?.country !== undefined) {
@@ -115,6 +117,11 @@ export class AdminDoctorsComponent implements OnInit {
       return;
     }
 
+    if (this.doctorFee === null || !Number.isFinite(this.doctorFee) || this.doctorFee <= 0) {
+      this.errorMessage.set('Enter a doctor fee greater than zero.');
+      return;
+    }
+
     this.errorMessage.set(null);
     const normalizedPhoneNumber = this.normalizePhoneNumber();
     if (normalizedPhoneNumber === null) {
@@ -134,6 +141,7 @@ export class AdminDoctorsComponent implements OnInit {
       specialization: this.specialization.trim(),
       email: this.email.trim(),
       phoneNumber: normalizedPhoneNumber,
+      doctorFee: this.doctorFee,
       username: this.username.trim(),
     };
     const saveRequest = this.isEditMode

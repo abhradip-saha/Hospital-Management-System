@@ -21,7 +21,7 @@ const routes: Routes = [
   { path: 'admin', component: Admindash, canActivate: [RoleGuardService], data: { roles: ['ADMIN'] } },
   { path: 'appointmentlist', component: Appointment, canActivate: [RoleGuardService], data: { roles: ['ADMIN', 'DOCTOR'] } },
   { path: 'create-appointment', component: CreateAppointmmentComponent, canActivate: [RoleGuardService], data: { roles: ['ADMIN'] } },
-  { path: 'edit-appointment/:id', component: CreateAppointmmentComponent, canActivate: [RoleGuardService], data: { roles: ['ADMIN'] } },
+  { path: 'edit-appointment/:id', component: CreateAppointmmentComponent, canActivate: [RoleGuardService], data: { roles: ['ADMIN', 'DOCTOR'] } },
   { path: 'create-patient', component: PatientFormComponent, canActivate: [RoleGuardService], data: { roles: ['ADMIN', 'DOCTOR'] } },
   { path: 'edit-patient/:id', component: PatientFormComponent, canActivate: [RoleGuardService], data: { roles: ['ADMIN', 'DOCTOR'] } },
   { path: 'view-patient/:id', component: PatientDetailsComponent, canActivate: [RoleGuardService], data: { roles: ['ADMIN', 'DOCTOR'] } },

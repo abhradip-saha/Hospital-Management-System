@@ -7,6 +7,13 @@ import { Router } from '@angular/router';
 import { AuthService } from '../service/auth.service';
 import { AuthSessionService } from '../service/auth-session.service';
 
+function localDateString(): string {
+  const date = new Date();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
 @Component({
   selector: 'app-appointment',
   standalone: false,
@@ -18,6 +25,8 @@ export class Appointment {
   searchTerm = signal('');
   symptomsFilter = signal('');
   urgencyFilter = signal('');
+  readonly today = localDateString();
+  appointmentDateFilter = signal(this.today);
   symptomsOptions = computed(() =>
     [...new Set(this.appointments().map((appointment) => appointment.symptoms).filter(Boolean))]
       .sort((first, second) => first.localeCompare(second)),
@@ -30,6 +39,7 @@ export class Appointment {
     const query = this.searchTerm().trim().toLocaleLowerCase();
     const symptoms = this.symptomsFilter();
     const urgency = this.urgencyFilter();
+    const appointmentDate = this.appointmentDateFilter();
 
     return this.appointments().filter((appointment) => {
       const matchesSearch = [
@@ -40,13 +50,16 @@ export class Appointment {
         appointment.dosageInstructions,
         String(appointment.fees ?? ''),
         appointment.urgency,
+        appointment.appointmentStatus,
         appointment.doctorName,
         appointment.patientName,
+        String(appointment.fees ?? ''),
         appointment.appointmentDate,
         String(appointment.appointmentToken ?? ''),
       ].some((value) => value.toLocaleLowerCase().includes(query));
 
       return matchesSearch &&
+        (!appointmentDate || appointment.appointmentDate === appointmentDate) &&
         (!symptoms || appointment.symptoms === symptoms) &&
         (!urgency || appointment.urgency === urgency);
     });
@@ -91,6 +104,7 @@ export class Appointment {
     this.searchTerm.set('');
     this.symptomsFilter.set('');
     this.urgencyFilter.set('');
+    this.appointmentDateFilter.set(this.today);
   }
   updateAppointment(appointment: AppointmentClass) {
     if (appointment.id === undefined) {

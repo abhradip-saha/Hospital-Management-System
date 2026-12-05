@@ -7,6 +7,7 @@ export class AppointmentClass {
     dosageInstructions:string="";
     fees:number | null=null;
     urgency:string="";
+    appointmentStatus:string="scheduled";
     doctorId:string="";
     doctorName:string="";
     patientId:string="";

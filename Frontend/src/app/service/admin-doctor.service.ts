@@ -11,6 +11,7 @@ export interface DoctorProfile {
   specialization: string;
   email: string;
   phoneNumber: string;
+  doctorFee: number;
   username: string;
 }
 

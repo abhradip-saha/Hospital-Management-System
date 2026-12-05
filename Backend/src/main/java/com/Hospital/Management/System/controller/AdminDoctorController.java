@@ -14,6 +14,7 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.util.List;
 import java.util.UUID;
+import java.math.BigDecimal;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -43,6 +44,7 @@ public class AdminDoctorController {
                 request.specialization(),
                 request.email(),
                 request.phoneNumber(),
+                request.doctorFee(),
                 request.username(),
                 request.password());
         return ResponseEntity.status(HttpStatus.CREATED)
@@ -73,6 +75,7 @@ public class AdminDoctorController {
                 request.specialization(),
                 request.email(),
                 request.phoneNumber(),
+                request.doctorFee(),
                 request.username());
         return toResponse(doctor);
     }
@@ -93,6 +96,7 @@ public class AdminDoctorController {
                 doctor.getSpecialization(),
                 doctor.getEmail(),
                 doctor.getPhoneNumber(),
+                doctor.getDoctorFee(),
                 account.getUsername());
     }
 
@@ -118,6 +122,12 @@ public class AdminDoctorController {
             @Size(max = 16, message = "Phone number must be in E.164 format.")
             @ValidPhoneNumber
             String phoneNumber,
+            @NotNull(message = "Doctor fee is required.")
+            @jakarta.validation.constraints.Positive(message = "Doctor fee must be greater than zero.")
+            @jakarta.validation.constraints.Digits(
+                    integer = 10, fraction = 2,
+                    message = "Doctor fee must have no more than two decimal places.")
+            BigDecimal doctorFee,
             @NotBlank(message = "Username is required.")
             @Size(min = 3, max = 64, message = "Username must contain 3-64 characters.")
             @Pattern(regexp = "[a-zA-Z0-9._-]{3,64}", message = "Username may contain letters, digits, dots, underscores, and hyphens.")
@@ -149,6 +159,12 @@ public class AdminDoctorController {
             @Size(max = 16, message = "Phone number must be in E.164 format.")
             @ValidPhoneNumber
             String phoneNumber,
+            @NotNull(message = "Doctor fee is required.")
+            @jakarta.validation.constraints.Positive(message = "Doctor fee must be greater than zero.")
+            @jakarta.validation.constraints.Digits(
+                    integer = 10, fraction = 2,
+                    message = "Doctor fee must have no more than two decimal places.")
+            BigDecimal doctorFee,
             @NotBlank(message = "Username is required.")
             @Size(min = 3, max = 64, message = "Username must contain 3-64 characters.")
             @Pattern(regexp = "[a-zA-Z0-9._-]{3,64}", message = "Username may contain letters, digits, dots, underscores, and hyphens.")
@@ -163,6 +179,7 @@ public class AdminDoctorController {
             String specialization,
             String email,
             String phoneNumber,
+            BigDecimal doctorFee,
             String username) {
     }
 }

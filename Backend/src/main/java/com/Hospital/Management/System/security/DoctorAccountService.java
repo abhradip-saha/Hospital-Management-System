@@ -1,5 +1,6 @@
 package com.Hospital.Management.System.security;
 
+import com.Hospital.Management.System.doclogin.repository.AppointmentsRepository;
 import com.Hospital.Management.System.entity.UserAccount;
 import com.Hospital.Management.System.entity.Doctor;
 import com.Hospital.Management.System.repository.DoctorRepository;
@@ -8,6 +9,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
+import java.math.BigDecimal;
 import java.util.regex.Pattern;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -22,14 +24,17 @@ public class DoctorAccountService {
     private final UserAccountRepository userAccountRepository;
     private final DoctorRepository doctorRepository;
     private final PasswordEncoder passwordEncoder;
+    private final AppointmentsRepository appointmentsRepository;
 
     public DoctorAccountService(
             UserAccountRepository userAccountRepository,
             DoctorRepository doctorRepository,
-            PasswordEncoder passwordEncoder) {
+            PasswordEncoder passwordEncoder,
+            AppointmentsRepository appointmentsRepository) {
         this.userAccountRepository = userAccountRepository;
         this.doctorRepository = doctorRepository;
         this.passwordEncoder = passwordEncoder;
+        this.appointmentsRepository = appointmentsRepository;
     }
 
     @Transactional
@@ -40,6 +45,7 @@ public class DoctorAccountService {
             String specialization,
             String email,
             String phoneNumber,
+            BigDecimal doctorFee,
             String username,
             String password) {
         String normalizedUsername = normalizeUsername(username);
@@ -62,6 +68,7 @@ public class DoctorAccountService {
                 specialization.trim(),
                 email.trim(),
                 phoneNumber.trim(),
+                doctorFee,
                 savedAccount);
         return doctorRepository.save(doctor);
     }
@@ -80,6 +87,7 @@ public class DoctorAccountService {
             String specialization,
             String email,
             String phoneNumber,
+            BigDecimal doctorFee,
             String username) {
         Doctor doctor = findDoctor(id);
         String normalizedUsername = normalizeUsername(username);
@@ -96,8 +104,11 @@ public class DoctorAccountService {
                 age,
                 specialization.trim(),
                 email.trim(),
-                phoneNumber.trim());
-        return doctorRepository.save(doctor);
+                phoneNumber.trim(),
+                doctorFee);
+        Doctor savedDoctor = doctorRepository.save(doctor);
+        appointmentsRepository.updateFeesForDoctor(id, doctorFee);
+        return savedDoctor;
     }
 
     @Transactional

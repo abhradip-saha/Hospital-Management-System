@@ -39,6 +39,9 @@
         [ngModel]="searchTerm()"
         (ngModelChange)="searchTerm.set($event)"
       />
+      <label class="visually-hidden" for="appointment-date-filter">Filter by appointment date</label>
+      <input id="appointment-date-filter" class="form-control" type="date"
+        [ngModel]="appointmentDateFilter()" (ngModelChange)="appointmentDateFilter.set($event)" />
       <label class="visually-hidden" for="appointment-symptoms-filter">Filter by symptoms</label>
       <select
         id="appointment-symptoms-filter"
@@ -87,14 +90,13 @@
             <th>Symptoms</th>
             <th>Phone Number</th>
             <th>Dosage instructions</th>
-            <th>Fees</th>
+            <th>Doctor fee</th>
             <th>Urgency</th>
             <th>Doctor</th>
             <th>Appointment date</th>
+            <th>Status</th>
             <th>Token</th>
-            @if (isAdmin) {
-              <th>Action</th>
-            }
+            <th>Action</th>
           </tr>
         </thead>
         <tbody>
@@ -105,21 +107,22 @@
               <td data-label="Symptoms">{{ appointment.symptoms }}</td>
               <td data-label="Phone Number">{{ appointment.phoneNumber }}</td>
               <td data-label="Dosage instructions">{{ appointment.dosageInstructions }}</td>
-              <td data-label="Fees">{{ appointment.fees | currency:'INR' }}</td>
+              <td data-label="Doctor fee">{{ appointment.fees | currency:'INR' }}</td>
               <td data-label="Urgency">{{ appointment.urgency }}</td>
               <td data-label="Doctor">{{ appointment.doctorName }}</td>
               <td data-label="Appointment date">{{ appointment.appointmentDate }}</td>
+              <td data-label="Status">{{ appointment.appointmentStatus }}</td>
               <td data-label="Token">{{ appointment.appointmentToken }}</td>
-              @if (isAdmin) {
-                <td data-label="Action">
-                  <div class="action-buttons">
-                    <button (click)="updateAppointment(appointment)" class="btn btn-primary">Update</button>
+              <td data-label="Action">
+                <div class="action-buttons">
+                  <button (click)="updateAppointment(appointment)" class="btn btn-primary">Update</button>
+                  @if (isAdmin) {
                     <button (click)="deleteAppointment(appointment.id)" class="btn btn-danger" [disabled]="deletingId !== null">
                       {{ deletingId === appointment.id ? 'Deleting...' : 'Delete' }}
                     </button>
-                  </div>
-                </td>
-              }
+                  }
+                </div>
+              </td>
             </tr>
           }
         </tbody>

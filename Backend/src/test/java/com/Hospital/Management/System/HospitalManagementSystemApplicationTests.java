@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.Hospital.Management.System.doclogin.entity.Medicine;
+import com.Hospital.Management.System.doclogin.entity.Appointment;
 import com.Hospital.Management.System.doclogin.repository.AppointmentsRepository;
 import com.Hospital.Management.System.doclogin.repository.MedicineRepository;
 import com.Hospital.Management.System.entity.Doctor;
@@ -56,6 +57,7 @@ class HospitalManagementSystemApplicationTests {
                   "specialization":"Cardiology",
                   "email":"ada@example.com",
                   "phoneNumber":"+14155552671",
+                  "doctorFee":125.00,
                   "username":"abhradip-saha",
                   "password":"Abcd1234"
                 }
@@ -144,6 +146,7 @@ class HospitalManagementSystemApplicationTests {
                                   "specialization":"General Medicine",
                                   "email":"grace@example.com",
                                   "phoneNumber":"+14155552672",
+                                  "doctorFee":100.00,
                                   "username":"token-doctor",
                                   "password":"Abcd1234"
                                 }
@@ -191,13 +194,18 @@ class HospitalManagementSystemApplicationTests {
         String secondDay = "2099-01-02";
         createAppointment(adminToken, doctor.getId().toString(), patient.getId().toString(), firstDay, "one")
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.appointmentToken").value(1));
+                .andExpect(jsonPath("$.appointmentToken").value(1))
+                .andExpect(jsonPath("$.appointmentStatus").value("scheduled"))
+                .andExpect(jsonPath("$.fees").value(100.0));
         createAppointment(adminToken, doctor.getId().toString(), patient.getId().toString(), firstDay, "two")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.appointmentToken").value(2));
         createAppointment(adminToken, doctor.getId().toString(), patient.getId().toString(), secondDay, "three")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.appointmentToken").value(1));
+        createAppointment(adminToken, doctor.getId().toString(), patient.getId().toString(),
+                "2000-01-01", "past")
+                .andExpect(status().isBadRequest());
 
         mockMvc.perform(post("/api/admin/doctors")
                         .header("Authorization", "Bearer " + adminToken)
@@ -210,6 +218,7 @@ class HospitalManagementSystemApplicationTests {
                                   "specialization":"Pediatrics",
                                   "email":"katherine@example.com",
                                   "phoneNumber":"+14155552673",
+                                  "doctorFee":175.00,
                                   "username":"other-token-doctor",
                                   "password":"Abcd1234"
                                 }
@@ -251,14 +260,57 @@ class HospitalManagementSystemApplicationTests {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}"))
                 .andExpect(status().isForbidden());
-        mockMvc.perform(put("/api/appointments/update/{id}", doctor.getId())
+        Appointment doctorAppointment = appointmentsRepository
+                .findAllByDoctor_Id(doctor.getId()).get(0);
+        mockMvc.perform(put("/api/appointments/update/{id}", doctorAppointment.getId())
                         .header("Authorization", "Bearer " + doctorToken)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{}"))
-                .andExpect(status().isForbidden());
+                        .content("""
+                                {
+                                  "name":"Changed by doctor",
+                                  "age":1,
+                                  "symptoms":"Changed by doctor",
+                                  "phoneNumber":"+14155552671",
+                                  "dosageInstructions":"Twice daily",
+                                  "fees":999.00,
+                                  "urgency":"high",
+                                  "doctorId":"%s",
+                                  "patientId":"%s",
+                                  "appointmentStatus":"completed",
+                                  "appointmentDate":"2099-01-04"
+                                }
+                                """.formatted(doctor.getId(), patient.getId())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Taylor"))
+                .andExpect(jsonPath("$.symptoms").value("Headache"))
+                .andExpect(jsonPath("$.appointmentStatus").value("completed"))
+                .andExpect(jsonPath("$.dosageInstructions").value("Twice daily"))
+                .andExpect(jsonPath("$.appointmentDate").value("2099-01-04"))
+                .andExpect(jsonPath("$.fees").value(100.0));
         mockMvc.perform(delete("/api/appointments/delete/{id}", doctor.getId())
                         .header("Authorization", "Bearer " + doctorToken))
                 .andExpect(status().isForbidden());
+
+        mockMvc.perform(put("/api/admin/doctors/{id}", doctor.getId())
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "firstName":"Grace",
+                                  "lastName":"Hopper",
+                                  "age":40,
+                                  "specialization":"General Medicine",
+                                  "email":"grace@example.com",
+                                  "phoneNumber":"+14155552672",
+                                  "doctorFee":200.00,
+                                  "username":"token-doctor"
+                                }
+                                """))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/appointments/{id}", doctorAppointment.getId())
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.fees").value(200.0));
     }
 
     private org.springframework.test.web.servlet.ResultActions createAppointment(
@@ -281,6 +333,7 @@ class HospitalManagementSystemApplicationTests {
                           "urgency":"medium",
                           "doctorId":"%s",
                           "patientId":"%s",
+                          "appointmentStatus":"scheduled",
                           "appointmentDate":"%s"
                         }
                         """.formatted(nameSuffix, doctorId, patientId, appointmentDate)));

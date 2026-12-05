@@ -43,8 +43,8 @@ public class Patient {
 
     @NotBlank(message = "Dosage instructions are required.")
     @Size(max = 255, message = "Dosage instructions must be 255 characters or fewer.")
-    @Column(name = "dose")
-    private String dose;
+    @Column(name = "dosage_instructions")
+    private String dosageInstructions;
 
     @NotNull(message = "Fees are required.")
     @PositiveOrZero(message = "Fees must be zero or more.")
@@ -65,7 +65,7 @@ public class Patient {
         this.age = age;
         this.blood = blood;
         this.prescription = prescription;
-        this.dose = dose;
+        this.dosageInstructions = dose;
         this.fees = fees;
         this.urgency = urgency;
     }
@@ -115,11 +115,11 @@ public class Patient {
     }
 
     public String getDose() {
-        return dose;
+        return dosageInstructions;
     }
 
     public void setDose(String dose) {
-        this.dose = dose;
+        this.dosageInstructions = dose;
     }
 
     public BigDecimal getFees() {

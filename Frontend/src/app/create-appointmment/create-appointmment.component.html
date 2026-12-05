@@ -1,23 +1,4 @@
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-  <a style="color: white" class="navbar-brand" routerLink="/home">ABHRADIP HOSPITALS</a>
-  <button
-    class="navbar-toggler"
-    type="button"
-    data-bs-toggle="collapse"
-    data-bs-target="#navbarSupportedContent"
-    aria-controls="navbarSupportedContent"
-    aria-expanded="false"
-    aria-label="Toggle navigation"
-  >
-    <span class="navbar-toggler-icon"></span>
-  </button>
-  <div class="collapse navbar-collapse" id="navbarSupportedContent">
-
-    <div class="mx-2">
-      <button class="btn btn-danger" type="button" (click)="logout()">Logout</button>
-    </div>
-  </div>
-</nav>
+<app-staff-navbar (logoutRequested)="logout()"></app-staff-navbar>
 <div class="container">
     <h2 class="text-center">{{ isEditMode ? 'Update Appointment' : 'Add New Appointment' }}</h2>
     @if (errorMessage) {

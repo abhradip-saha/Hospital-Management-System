@@ -1,4 +1,8 @@
-import { NgModule, provideBrowserGlobalErrorListeners } from '@angular/core';
+import {
+  NgModule,
+  provideBrowserGlobalErrorListeners,
+  provideZoneChangeDetection,
+} from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 
 import { AppRoutingModule } from './app-routing-module';
@@ -16,6 +20,8 @@ import { CreateMedicineComponent } from './create-medicine/create-medicine.compo
 import { PatientDetailsComponent } from './patient-details/patient-details.component';
 import { LoginComponent } from './doclogin/doclogin.component';
 import { AdminDoctorsComponent } from './admin-doctors/admin-doctors.component';
+import { AdminDoctorsListComponent } from './admin-doctors-list/admin-doctors-list.component';
+import { StaffNavbarComponent } from './staff-navbar/staff-navbar.component';
 import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { AuthInterceptor } from './service/auth.interceptor';
 
@@ -33,10 +39,13 @@ import { AuthInterceptor } from './service/auth.interceptor';
     PatientDetailsComponent,
     LoginComponent,
     AdminDoctorsComponent,
+    AdminDoctorsListComponent,
+    StaffNavbarComponent,
   ],
   imports: [BrowserModule, AppRoutingModule, HttpClientModule, FormsModule],
   providers: [
     provideBrowserGlobalErrorListeners(),
+    provideZoneChangeDetection(),
     { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true },
   ],
   bootstrap: [App],

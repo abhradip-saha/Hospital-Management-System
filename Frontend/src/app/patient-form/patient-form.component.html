@@ -1,9 +1,4 @@
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-  <a class="navbar-brand text-white" routerLink="/home">ABHRADIP HOSPITALS</a>
-  <div class="ms-auto">
-    <button class="btn btn-danger" type="button" (click)="logout()">Logout</button>
-  </div>
-</nav>
+<app-staff-navbar (logoutRequested)="logout()"></app-staff-navbar>
 
 <div class="container">
   <h2 class="text-center mt-3">{{ isEditMode ? 'Update Patient' : 'Add New Patient' }}</h2>

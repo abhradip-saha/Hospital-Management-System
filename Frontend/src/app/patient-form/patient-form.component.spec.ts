@@ -6,6 +6,8 @@ import { of, throwError } from 'rxjs';
 import { vi } from 'vitest';
 import { Patient } from '../class/patient.class';
 import { PatientService } from '../service/patient.service';
+import { AuthSessionService } from '../service/auth-session.service';
+import { StaffNavbarComponent } from '../staff-navbar/staff-navbar.component';
 import { PatientFormComponent } from './patient-form.component';
 
 describe('PatientFormComponent', () => {
@@ -30,13 +32,14 @@ describe('PatientFormComponent', () => {
     updatePatient = patientService.updatePatient;
 
     await TestBed.configureTestingModule({
-      declarations: [PatientFormComponent],
+      declarations: [PatientFormComponent, StaffNavbarComponent],
       imports: [FormsModule, RouterModule.forRoot([])],
       providers: [
         {
           provide: PatientService,
           useValue: patientService,
         },
+        { provide: AuthSessionService, useValue: { getRole: () => 'ADMIN' } },
         {
           provide: ActivatedRoute,
           useValue: {

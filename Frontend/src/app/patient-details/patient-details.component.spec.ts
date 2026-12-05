@@ -4,6 +4,8 @@ import { of } from 'rxjs';
 import { vi } from 'vitest';
 import { Patient } from '../class/patient.class';
 import { PatientService } from '../service/patient.service';
+import { AuthSessionService } from '../service/auth-session.service';
+import { StaffNavbarComponent } from '../staff-navbar/staff-navbar.component';
 import { PatientDetailsComponent } from './patient-details.component';
 
 describe('PatientDetailsComponent', () => {
@@ -15,7 +17,7 @@ describe('PatientDetailsComponent', () => {
     navigate = vi.fn().mockResolvedValue(true);
 
     await TestBed.configureTestingModule({
-      declarations: [PatientDetailsComponent],
+      declarations: [PatientDetailsComponent, StaffNavbarComponent],
       imports: [RouterModule.forRoot([])],
       providers: [
         {
@@ -24,6 +26,7 @@ describe('PatientDetailsComponent', () => {
             getPatientById: vi.fn(() => of(new Patient())),
           },
         },
+        { provide: AuthSessionService, useValue: { getRole: () => 'ADMIN' } },
         {
           provide: ActivatedRoute,
           useValue: {

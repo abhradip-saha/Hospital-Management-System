@@ -4,6 +4,8 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { of } from 'rxjs';
 import { vi } from 'vitest';
 import { MedicineService } from '../service/medicine.service';
+import { AuthSessionService } from '../service/auth-session.service';
+import { StaffNavbarComponent } from '../staff-navbar/staff-navbar.component';
 import { CreateMedicineComponent } from './create-medicine.component';
 
 describe('CreateMedicineComponent', () => {
@@ -21,10 +23,11 @@ describe('CreateMedicineComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      declarations: [CreateMedicineComponent],
+      declarations: [CreateMedicineComponent, StaffNavbarComponent],
       imports: [FormsModule, RouterModule.forRoot([])],
       providers: [
         { provide: MedicineService, useValue: medicineService },
+        { provide: AuthSessionService, useValue: { getRole: () => 'DOCTOR' } },
         {
           provide: ActivatedRoute,
           useValue: {

@@ -1,0 +1,46 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { RouterModule } from '@angular/router';
+import { vi } from 'vitest';
+import { AuthSessionService } from '../service/auth-session.service';
+import { StaffNavbarComponent } from './staff-navbar.component';
+
+describe('StaffNavbarComponent', () => {
+  let fixture: ComponentFixture<StaffNavbarComponent>;
+  let role: 'ADMIN' | 'DOCTOR';
+
+  beforeEach(async () => {
+    role = 'ADMIN';
+
+    await TestBed.configureTestingModule({
+      declarations: [StaffNavbarComponent],
+      imports: [RouterModule.forRoot([])],
+      providers: [{
+        provide: AuthSessionService,
+        useValue: { getRole: vi.fn(() => role) },
+      }],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(StaffNavbarComponent);
+  });
+
+  it('shows all admin destinations and a responsive menu', () => {
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Patients');
+    expect(fixture.nativeElement.textContent).toContain('Appointments');
+    expect(fixture.nativeElement.textContent).toContain('Medicines');
+    expect(fixture.nativeElement.textContent).toContain('Doctor directory');
+    expect(fixture.nativeElement.querySelector('.navbar-toggler')?.getAttribute('aria-controls'))
+      .toBe('staffNavigation');
+  });
+
+  it('does not expose the admin-only doctor directory to doctors', () => {
+    role = 'DOCTOR';
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Patients');
+    expect(fixture.nativeElement.textContent).toContain('Appointments');
+    expect(fixture.nativeElement.textContent).toContain('Medicines');
+    expect(fixture.nativeElement.textContent).not.toContain('Doctor directory');
+  });
+});

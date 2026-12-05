@@ -1,0 +1,35 @@
+import { Component, EventEmitter, Output } from '@angular/core';
+import { AuthSessionService } from '../service/auth-session.service';
+
+interface NavigationItem {
+  label: string;
+  path: string;
+}
+
+@Component({
+  selector: 'app-staff-navbar',
+  standalone: false,
+  templateUrl: './staff-navbar.component.html',
+})
+export class StaffNavbarComponent {
+  @Output() readonly logoutRequested = new EventEmitter<void>();
+
+  constructor(private readonly authSession: AuthSessionService) {}
+
+  get navigationItems(): NavigationItem[] {
+    if (this.authSession.getRole() === 'ADMIN') {
+      return [
+        { label: 'Patients', path: '/admin' },
+        { label: 'Appointments', path: '/appointmentlist' },
+        { label: 'Medicines', path: '/medicine' },
+        { label: 'Doctor directory', path: '/admin/doctors' },
+      ];
+    }
+
+    return [
+      { label: 'Patients', path: '/doctor' },
+      { label: 'Appointments', path: '/appointmentlist' },
+      { label: 'Medicines', path: '/medicine' },
+    ];
+  }
+}

@@ -6,6 +6,8 @@ import { vi } from 'vitest';
 import { CreateAppointmmentComponent } from './create-appointmment.component';
 import { AppointmentService } from '../service/appointment.service';
 import { AppointmentClass } from '../class/appointment.class';
+import { AuthSessionService } from '../service/auth-session.service';
+import { StaffNavbarComponent } from '../staff-navbar/staff-navbar.component';
 
 describe('CreateAppointmmentComponent', () => {
   let component: CreateAppointmmentComponent;
@@ -23,10 +25,11 @@ describe('CreateAppointmmentComponent', () => {
     navigate = vi.fn().mockResolvedValue(true);
 
     await TestBed.configureTestingModule({
-      declarations: [CreateAppointmmentComponent],
+      declarations: [CreateAppointmmentComponent, StaffNavbarComponent],
       imports: [FormsModule, RouterModule.forRoot([])],
       providers: [
         { provide: AppointmentService, useValue: appointmentService },
+        { provide: AuthSessionService, useValue: { getRole: () => 'ADMIN' } },
         {
           provide: ActivatedRoute,
           useValue: {

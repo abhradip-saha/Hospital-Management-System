@@ -20,8 +20,8 @@
         <p>Your profile determines which resources you can access.</p>
       </div>
 
-      @if (errorMessage) {
-        <div class="alert alert-danger" role="alert">{{ errorMessage }}</div>
+      @if (errorMessage(); as message) {
+        <div class="alert alert-danger" role="alert">{{ message }}</div>
       }
 
       <form class="doctor-login-form" (ngSubmit)="login()">
@@ -41,20 +41,44 @@
 
         <div class="mb-4">
           <label for="password" class="form-label">Password</label>
-          <input
-            id="password"
-            class="form-control"
-            type="password"
-            name="password"
-            [(ngModel)]="password"
-            autocomplete="current-password"
-            placeholder="Enter your password"
-            required
-          />
+          <div class="input-group">
+            <input
+              id="password"
+              class="form-control"
+              [type]="passwordVisible() ? 'text' : 'password'"
+              name="password"
+              [(ngModel)]="password"
+              autocomplete="current-password"
+              placeholder="Enter your password"
+              required
+            />
+            <button
+              class="btn btn-outline-secondary"
+              type="button"
+              [attr.aria-label]="passwordVisible() ? 'Hide password' : 'Show password'"
+              [attr.aria-pressed]="passwordVisible()"
+              (click)="togglePasswordVisibility()"
+            >
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            </button>
+          </div>
         </div>
 
-        <button class="btn btn-primary w-100 doctor-login-submit" type="submit" [disabled]="isSubmitting">
-          {{ isSubmitting ? 'Signing in...' : 'Sign in' }}
+        <button class="btn btn-primary w-100 doctor-login-submit" type="submit" [disabled]="isSubmitting()">
+          {{ isSubmitting() ? 'Signing in...' : 'Sign in' }}
         </button>
         <a class="doctor-login-back-link" routerLink="/home">Return to home</a>
       </form>

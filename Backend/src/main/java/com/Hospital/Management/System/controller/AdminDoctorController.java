@@ -1,14 +1,22 @@
 package com.Hospital.Management.System.controller;
 
 import com.Hospital.Management.System.entity.UserAccount;
+import com.Hospital.Management.System.entity.Doctor;
 import com.Hospital.Management.System.security.DoctorAccountService;
-import com.Hospital.Management.System.security.UserRole;
+import com.Hospital.Management.System.validation.ValidPhoneNumber;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import java.util.List;
+import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -24,13 +32,62 @@ public class AdminDoctorController {
     }
 
     @PostMapping
-    public ResponseEntity<DoctorAccountResponse> createDoctor(@Valid @RequestBody CreateDoctorRequest request) {
-        UserAccount doctor = doctorAccountService.createDoctor(request.username(), request.password());
+    public ResponseEntity<DoctorResponse> createDoctor(@Valid @RequestBody CreateDoctorRequest request) {
+        Doctor doctor = doctorAccountService.createDoctor(
+                request.firstName(),
+                request.lastName(),
+                request.age(),
+                request.specialization(),
+                request.email(),
+                request.phoneNumber(),
+                request.username(),
+                request.password());
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(new DoctorAccountResponse(doctor.getUsername(), doctor.getRole()));
+                .body(toResponse(doctor));
+    }
+
+    @GetMapping
+    public List<DoctorResponse> getDoctors() {
+        return doctorAccountService.getDoctors().stream()
+                .map(AdminDoctorController::toResponse)
+                .toList();
+    }
+
+    private static DoctorResponse toResponse(Doctor doctor) {
+        UserAccount account = doctor.getUserAccount();
+        return new DoctorResponse(
+                doctor.getId(),
+                doctor.getFirstName(),
+                doctor.getLastName(),
+                doctor.getAge(),
+                doctor.getSpecialization(),
+                doctor.getEmail(),
+                doctor.getPhoneNumber(),
+                account.getUsername());
     }
 
     public record CreateDoctorRequest(
+            @NotBlank(message = "First name is required.")
+            @Size(max = 80, message = "First name must be 80 characters or fewer.")
+            String firstName,
+            @NotBlank(message = "Last name is required.")
+            @Size(max = 80, message = "Last name must be 80 characters or fewer.")
+            String lastName,
+            @NotNull(message = "Age is required.")
+            @Min(value = 1, message = "Age must be at least 1.")
+            @Max(value = 120, message = "Age must be 120 or less.")
+            Integer age,
+            @NotBlank(message = "Specialization is required.")
+            @Size(max = 120, message = "Specialization must be 120 characters or fewer.")
+            String specialization,
+            @NotBlank(message = "Email is required.")
+            @Email(message = "Enter a valid email address.")
+            @Size(max = 254, message = "Email must be 254 characters or fewer.")
+            String email,
+            @NotBlank(message = "Phone number is required.")
+            @Size(max = 16, message = "Phone number must be in E.164 format.")
+            @ValidPhoneNumber
+            String phoneNumber,
             @NotBlank(message = "Username is required.")
             @Size(min = 3, max = 64, message = "Username must contain 3-64 characters.")
             @Pattern(regexp = "[a-zA-Z0-9._-]{3,64}", message = "Username may contain letters, digits, dots, underscores, and hyphens.")
@@ -40,6 +97,14 @@ public class AdminDoctorController {
             String password) {
     }
 
-    public record DoctorAccountResponse(String username, UserRole role) {
+    public record DoctorResponse(
+            UUID id,
+            String firstName,
+            String lastName,
+            Integer age,
+            String specialization,
+            String email,
+            String phoneNumber,
+            String username) {
     }
 }

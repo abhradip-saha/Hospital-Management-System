@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { TimeoutError, finalize, timeout } from 'rxjs';
 import { AuthService } from '../service/auth.service';
 import { AuthSession } from '../service/auth-session.service';
 import { navigateWithHandling } from '../navigation';
@@ -14,8 +15,9 @@ import { navigateWithHandling } from '../navigation';
 export class LoginComponent {
   username = '';
   password = '';
-  errorMessage: string | null = null;
-  isSubmitting = false;
+  readonly errorMessage = signal<string | null>(null);
+  readonly isSubmitting = signal(false);
+  readonly passwordVisible = signal(false);
 
   constructor(
     private readonly router: Router,
@@ -23,34 +25,43 @@ export class LoginComponent {
   ) {}
 
   login(): void {
-    if (this.isSubmitting) {
+    if (this.isSubmitting()) {
       return;
     }
 
-    this.errorMessage = null;
-    this.isSubmitting = true;
-    this.authService.login(this.username.trim(), this.password).subscribe({
+    this.errorMessage.set(null);
+    this.isSubmitting.set(true);
+    this.authService.login(this.username.trim(), this.password).pipe(
+      timeout({ first: 15_000 }),
+      finalize(() => {
+        this.isSubmitting.set(false);
+      }),
+    ).subscribe({
       next: (session: AuthSession) => {
-        this.isSubmitting = false;
         const destination = session.role === 'ADMIN' ? '/admin' : '/doctor';
         navigateWithHandling(this.router, [destination], (reason, error) => {
           if (reason === 'cancelled') {
-            this.errorMessage = 'Signed in, but navigation to your workspace was cancelled.';
+            this.errorMessage.set('Signed in, but navigation to your workspace was cancelled.');
             return;
           }
           console.error('Failed to navigate after login:', error);
-          this.errorMessage = 'Signed in, but your workspace could not be opened.';
+          this.errorMessage.set('Signed in, but your workspace could not be opened.');
         });
       },
       error: (error: unknown) => {
-        this.isSubmitting = false;
         const status = error instanceof HttpErrorResponse ? error.status : null;
-        this.errorMessage = status === 401
+        this.errorMessage.set(status === 401
           ? 'Invalid username or password.'
           : status === 0
             ? 'Could not reach the server. Check your connection and try again.'
-            : 'Unable to sign in. Please try again.';
+            : error instanceof TimeoutError
+              ? 'The sign-in request timed out. Check the server and try again.'
+            : 'Unable to sign in. Please try again.');
       },
     });
+  }
+
+  togglePasswordVisibility(): void {
+    this.passwordVisible.update((visible) => !visible);
   }
 }

@@ -4,6 +4,8 @@ import { RouterModule } from '@angular/router';
 import { of } from 'rxjs';
 import { AuthService } from '../service/auth.service';
 import { PatientService } from '../service/patient.service';
+import { AuthSessionService } from '../service/auth-session.service';
+import { StaffNavbarComponent } from '../staff-navbar/staff-navbar.component';
 import { vi } from 'vitest';
 import { Admindash } from './admindash.component';
 
@@ -13,10 +15,11 @@ describe('Admindash', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [Admindash],
+      declarations: [Admindash, StaffNavbarComponent],
       imports: [FormsModule, RouterModule.forRoot([])],
       providers: [
         { provide: AuthService, useValue: { logout: vi.fn() } },
+        { provide: AuthSessionService, useValue: { getRole: () => 'ADMIN' } },
         {
           provide: PatientService,
           useValue: {

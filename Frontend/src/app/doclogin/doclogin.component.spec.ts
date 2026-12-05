@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
-import { of, throwError } from 'rxjs';
+import { NEVER, of, throwError } from 'rxjs';
 import { vi } from 'vitest';
 import { AuthService } from '../service/auth.service';
 import { LoginComponent } from './doclogin.component';
@@ -63,11 +63,43 @@ describe('LoginComponent', () => {
     expect(navigate).toHaveBeenCalledWith(['/doctor']);
   });
 
-  it('shows a clear message for invalid credentials', () => {
+  it('toggles password visibility', () => {
+    const passwordInput = fixture.nativeElement.querySelector('#password') as HTMLInputElement;
+    const showButton = fixture.nativeElement.querySelector('[aria-label="Show password"]') as HTMLButtonElement;
+
+    expect(passwordInput.type).toBe('password');
+    showButton.click();
+    fixture.detectChanges();
+
+    expect(passwordInput.type).toBe('text');
+    expect(fixture.nativeElement.querySelector('[aria-label="Hide password"]')).not.toBeNull();
+  });
+
+  it('shows a clear message for invalid credentials', async () => {
     login.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 401 })));
+    fixture.autoDetectChanges();
 
     component.login();
+    await fixture.whenStable();
 
-    expect(component.errorMessage).toBe('Invalid username or password.');
+    expect(component.errorMessage()).toBe('Invalid username or password.');
+    expect(component.isSubmitting()).toBe(false);
+    expect(fixture.nativeElement.querySelector('.alert-danger')?.textContent)
+      .toContain('Invalid username or password.');
+  });
+
+  it('stops waiting and shows an error when login does not respond', () => {
+    login.mockReturnValue(NEVER);
+    vi.useFakeTimers();
+
+    try {
+      component.login();
+      vi.advanceTimersByTime(15_000);
+
+      expect(component.errorMessage()).toBe('The sign-in request timed out. Check the server and try again.');
+      expect(component.isSubmitting()).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

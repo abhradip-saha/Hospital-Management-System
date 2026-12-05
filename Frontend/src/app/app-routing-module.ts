@@ -11,10 +11,12 @@ import { CreateMedicineComponent } from './create-medicine/create-medicine.compo
 import { PatientDetailsComponent } from './patient-details/patient-details.component';
 import { LoginComponent } from './doclogin/doclogin.component';
 import { AdminDoctorsComponent } from './admin-doctors/admin-doctors.component';
+import { AdminDoctorsListComponent } from './admin-doctors-list/admin-doctors-list.component';
 import { RoleGuardService } from './service/role-guard.service';
 
 const routes: Routes = [
-  { path: 'admin/doctors', component: AdminDoctorsComponent, canActivate: [RoleGuardService], data: { roles: ['ADMIN'] } },
+  { path: 'admin/doctors/new', component: AdminDoctorsComponent, canActivate: [RoleGuardService], data: { roles: ['ADMIN'] } },
+  { path: 'admin/doctors', component: AdminDoctorsListComponent, canActivate: [RoleGuardService], data: { roles: ['ADMIN'] } },
   { path: 'admin', component: Admindash, canActivate: [RoleGuardService], data: { roles: ['ADMIN'] } },
   { path: 'appointmentlist', component: Appointment, canActivate: [RoleGuardService], data: { roles: ['ADMIN', 'DOCTOR'] } },
   { path: 'create-appointment', component: CreateAppointmmentComponent, canActivate: [RoleGuardService], data: { roles: ['ADMIN', 'DOCTOR'] } },

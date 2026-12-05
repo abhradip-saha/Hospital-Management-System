@@ -5,10 +5,13 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.Hospital.Management.System.entity.Doctor;
 import com.Hospital.Management.System.entity.UserAccount;
+import com.Hospital.Management.System.repository.DoctorRepository;
 import com.Hospital.Management.System.repository.UserAccountRepository;
 import com.Hospital.Management.System.security.DoctorAccountService;
 import com.Hospital.Management.System.security.JwtTokenService;
@@ -17,12 +20,14 @@ import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import java.time.Instant;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
+import org.springframework.http.HttpStatus;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
+import org.springframework.web.server.ResponseStatusException;
 
 class AuthSecurityTests {
     @Test
@@ -45,20 +50,64 @@ class AuthSecurityTests {
     @Test
     void storesDoctorPasswordsAsHashesAndAssignsDoctorRole() {
         UserAccountRepository repository = mock(UserAccountRepository.class);
+        DoctorRepository doctorRepository = mock(DoctorRepository.class);
         BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
         when(repository.existsByUsername("doctor1")).thenReturn(false);
         when(repository.save(any(UserAccount.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(doctorRepository.save(any(Doctor.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        UserAccount account = new DoctorAccountService(repository, passwordEncoder)
-                .createDoctor("Doctor1", "correct-horse-battery");
+        Doctor doctor = new DoctorAccountService(repository, doctorRepository, passwordEncoder)
+                .createDoctor(
+                        " Ada ",
+                        " Lovelace ",
+                        36,
+                        " Cardiology ",
+                        " ada@example.com ",
+                        "+14155552671",
+                        "Doctor1",
+                        "correct-horse-battery");
+        UserAccount account = doctor.getUserAccount();
         String secondHash = passwordEncoder.encode("correct-horse-battery");
 
         assertEquals("doctor1", account.getUsername());
         assertEquals(UserRole.DOCTOR, account.getRole());
+        assertEquals("Ada", doctor.getFirstName());
+        assertEquals("Lovelace", doctor.getLastName());
+        assertEquals("Cardiology", doctor.getSpecialization());
+        assertEquals("ada@example.com", doctor.getEmail());
+        assertEquals("+14155552671", doctor.getPhoneNumber());
         assertNotEquals("correct-horse-battery", account.getPasswordHash());
         assertNotEquals(account.getPasswordHash(), secondHash);
         assertTrue(passwordEncoder.matches("correct-horse-battery", account.getPasswordHash()));
         assertTrue(passwordEncoder.matches("correct-horse-battery", secondHash));
-        verify(repository).save(account);
+        verify(repository).save(any(UserAccount.class));
+        verify(doctorRepository).save(doctor);
+    }
+
+    @Test
+    void reportsDuplicateDoctorUsernameAsConflict() {
+        UserAccountRepository userAccountRepository = mock(UserAccountRepository.class);
+        DoctorRepository doctorRepository = mock(DoctorRepository.class);
+        when(userAccountRepository.existsByUsername("doctor1")).thenReturn(true);
+
+        DoctorAccountService service = new DoctorAccountService(
+                userAccountRepository,
+                doctorRepository,
+                new BCryptPasswordEncoder());
+        ResponseStatusException exception = org.junit.jupiter.api.Assertions.assertThrows(
+                ResponseStatusException.class,
+                () -> service.createDoctor(
+                        "Ada",
+                        "Lovelace",
+                        36,
+                        "Cardiology",
+                        "ada@example.com",
+                        "+14155552671",
+                        "Doctor1",
+                        "correct-horse-battery"));
+
+        assertEquals(HttpStatus.CONFLICT, exception.getStatusCode());
+        verify(userAccountRepository, never()).save(any(UserAccount.class));
+        verify(doctorRepository, never()).save(any(Doctor.class));
     }
 }

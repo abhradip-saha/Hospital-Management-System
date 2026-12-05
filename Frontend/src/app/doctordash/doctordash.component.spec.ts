@@ -5,6 +5,8 @@ import { of } from 'rxjs';
 import { vi } from 'vitest';
 import { AuthService } from '../service/auth.service';
 import { PatientService } from '../service/patient.service';
+import { AuthSessionService } from '../service/auth-session.service';
+import { StaffNavbarComponent } from '../staff-navbar/staff-navbar.component';
 import { DoctordashComponent } from './doctordash.component';
 
 describe('DoctordashComponent', () => {
@@ -13,10 +15,11 @@ describe('DoctordashComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [DoctordashComponent],
+      declarations: [DoctordashComponent, StaffNavbarComponent],
       imports: [FormsModule, RouterModule.forRoot([])],
       providers: [
         { provide: AuthService, useValue: { logout: vi.fn() } },
+        { provide: AuthSessionService, useValue: { getRole: () => 'DOCTOR' } },
         {
           provide: PatientService,
           useValue: {

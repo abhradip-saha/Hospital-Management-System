@@ -1,13 +1,17 @@
 package com.Hospital.Management.System.security;
 
 import com.Hospital.Management.System.entity.UserAccount;
+import com.Hospital.Management.System.entity.Doctor;
+import com.Hospital.Management.System.repository.DoctorRepository;
 import com.Hospital.Management.System.repository.UserAccountRepository;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
+import java.util.List;
 import java.util.regex.Pattern;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
@@ -15,16 +19,28 @@ public class DoctorAccountService {
     private static final Pattern USERNAME_PATTERN = Pattern.compile("[a-zA-Z0-9._-]{3,64}");
 
     private final UserAccountRepository userAccountRepository;
+    private final DoctorRepository doctorRepository;
     private final PasswordEncoder passwordEncoder;
 
     public DoctorAccountService(
             UserAccountRepository userAccountRepository,
+            DoctorRepository doctorRepository,
             PasswordEncoder passwordEncoder) {
         this.userAccountRepository = userAccountRepository;
+        this.doctorRepository = doctorRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
-    public UserAccount createDoctor(String username, String password) {
+    @Transactional
+    public Doctor createDoctor(
+            String firstName,
+            String lastName,
+            Integer age,
+            String specialization,
+            String email,
+            String phoneNumber,
+            String username,
+            String password) {
         String normalizedUsername = username.trim().toLowerCase(Locale.ROOT);
         if (!USERNAME_PATTERN.matcher(normalizedUsername).matches()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Username format is invalid.");
@@ -33,13 +49,27 @@ public class DoctorAccountService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Password exceeds the supported length.");
         }
         if (userAccountRepository.existsByUsername(normalizedUsername)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "That username is already in use.");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Username is not unique.");
         }
 
-        UserAccount doctor = new UserAccount(
+        UserAccount account = new UserAccount(
                 normalizedUsername,
                 passwordEncoder.encode(password),
                 UserRole.DOCTOR);
-        return userAccountRepository.save(doctor);
+        UserAccount savedAccount = userAccountRepository.save(account);
+        Doctor doctor = new Doctor(
+                firstName.trim(),
+                lastName.trim(),
+                age,
+                specialization.trim(),
+                email.trim(),
+                phoneNumber.trim(),
+                savedAccount);
+        return doctorRepository.save(doctor);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Doctor> getDoctors() {
+        return doctorRepository.findAllByOrderByLastNameAscFirstNameAsc();
     }
 }

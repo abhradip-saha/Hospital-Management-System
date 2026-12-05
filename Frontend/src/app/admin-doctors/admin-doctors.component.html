@@ -1,60 +1,170 @@
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-  <div class="container">
-    <a class="navbar-brand" routerLink="/admin">ABHRADIP HOSPITALS</a>
-    <div class="d-flex gap-2">
-      <a class="btn btn-outline-light" routerLink="/admin">Dashboard</a>
-      <button class="btn btn-danger" type="button" (click)="logout()">Logout</button>
-    </div>
-  </div>
-</nav>
+<app-staff-navbar (logoutRequested)="logout()"></app-staff-navbar>
 
 <main class="container py-4">
-  <h1 class="h2 mb-3">Create doctor account</h1>
-  <p class="text-secondary">Doctor accounts are created by an administrator. Public registration is disabled.</p>
+  <h1 class="h2 mb-3">Create doctor</h1>
+  <p class="text-secondary">Create a doctor profile and its secure login account.</p>
 
-  @if (errorMessage) {
-    <div class="alert alert-danger" role="alert">{{ errorMessage }}</div>
-  }
-  @if (successMessage) {
-    <div class="alert alert-success" role="status">{{ successMessage }}</div>
+  @if (errorMessage(); as message) {
+    <div class="alert alert-danger" role="alert">{{ message }}</div>
   }
 
-  <form class="form-card" (ngSubmit)="createDoctor()">
+  <form #doctorForm="ngForm" class="form-card" (ngSubmit)="createDoctor(doctorForm)">
     <div class="mb-3">
-      <label for="doctor-username" class="form-label">Username</label>
+      <label for="doctor-first-name" class="form-label">First name</label>
+      <input id="doctor-first-name" class="form-control" type="text" name="firstName"
+        [(ngModel)]="firstName" #firstNameModel="ngModel" maxlength="80"
+        [class.is-invalid]="firstNameModel.invalid && (firstNameModel.dirty || firstNameModel.touched)"
+        required />
+      @if (firstNameModel.invalid && (firstNameModel.dirty || firstNameModel.touched)) {
+        <div class="invalid-feedback">First name is required and must be 80 characters or fewer.</div>
+      }
+    </div>
+
+    <div class="mb-3">
+      <label for="doctor-last-name" class="form-label">Last name</label>
+      <input id="doctor-last-name" class="form-control" type="text" name="lastName"
+        [(ngModel)]="lastName" #lastNameModel="ngModel" maxlength="80"
+        [class.is-invalid]="lastNameModel.invalid && (lastNameModel.dirty || lastNameModel.touched)"
+        required />
+      @if (lastNameModel.invalid && (lastNameModel.dirty || lastNameModel.touched)) {
+        <div class="invalid-feedback">Last name is required and must be 80 characters or fewer.</div>
+      }
+    </div>
+
+    <div class="mb-3">
+      <label for="doctor-age" class="form-label">Age</label>
+      <input id="doctor-age" class="form-control" type="number" name="age"
+        [(ngModel)]="age" #ageModel="ngModel" min="1" max="120" step="1"
+        [class.is-invalid]="ageModel.invalid && (ageModel.dirty || ageModel.touched)"
+        required />
+      @if (ageModel.invalid && (ageModel.dirty || ageModel.touched)) {
+        <div class="invalid-feedback">Enter an age from 1 to 120.</div>
+      }
+    </div>
+
+    <div class="mb-3">
+      <label for="doctor-specialization" class="form-label">Specialization</label>
+      <input id="doctor-specialization" class="form-control" type="text" name="specialization"
+        [(ngModel)]="specialization" #specializationModel="ngModel" maxlength="120"
+        [class.is-invalid]="specializationModel.invalid && (specializationModel.dirty || specializationModel.touched)"
+        required />
+      @if (specializationModel.invalid && (specializationModel.dirty || specializationModel.touched)) {
+        <div class="invalid-feedback">Specialization is required and must be 120 characters or fewer.</div>
+      }
+    </div>
+
+    <div class="mb-3">
+      <label for="doctor-email" class="form-label">Email</label>
+      <input id="doctor-email" class="form-control" type="email" name="email"
+        [(ngModel)]="email" #emailModel="ngModel" maxlength="254"
+        [class.is-invalid]="emailModel.invalid && (emailModel.dirty || emailModel.touched)"
+        required />
+      @if (emailModel.invalid && (emailModel.dirty || emailModel.touched)) {
+        <div class="invalid-feedback">Enter a valid email address.</div>
+      }
+    </div>
+
+    <div class="mb-3">
+      <label for="doctor-phone" class="form-label">Phone number</label>
+      <input id="doctor-phone" class="form-control" type="tel" name="phoneNumber"
+        [(ngModel)]="phoneNumber" #phoneNumberModel="ngModel"
+        pattern="\+[1-9][0-9]{1,14}" maxlength="16" placeholder="+14155552671"
+        [class.is-invalid]="phoneNumberModel.invalid && (phoneNumberModel.dirty || phoneNumberModel.touched)"
+        required />
+      <div class="form-text">Use international E.164 format, for example +14155552671.</div>
+      @if (phoneNumberModel.invalid && (phoneNumberModel.dirty || phoneNumberModel.touched)) {
+        <div class="invalid-feedback">Enter a valid international phone number.</div>
+      }
+    </div>
+
+    <div class="mb-3">
+      <label for="doctor-username" class="form-label">Login username</label>
       <input
         id="doctor-username"
         class="form-control"
         type="text"
         name="username"
         [(ngModel)]="username"
+        #usernameModel="ngModel"
         autocomplete="off"
         minlength="3"
         maxlength="64"
-        pattern="[A-Za-z0-9._-]+"
+        pattern="[A-Za-z0-9._\-]{3,64}"
+        [class.is-invalid]="usernameModel.invalid && (usernameModel.dirty || usernameModel.touched)"
+        aria-describedby="doctor-username-help doctor-username-error"
         required
       />
-      <div class="form-text">Use 3-64 letters, numbers, dots, underscores, or hyphens.</div>
+      <div id="doctor-username-help" class="form-text">Use 3-64 letters, numbers, dots, underscores, or hyphens.</div>
+      @if (usernameModel.invalid && (usernameModel.dirty || usernameModel.touched)) {
+        <div id="doctor-username-error" class="invalid-feedback d-block">
+          @if (usernameModel.errors?.['required']) {
+            Username is required.
+          } @else if (usernameModel.errors?.['minlength'] || usernameModel.errors?.['maxlength']) {
+            Username must contain 3-64 characters.
+          } @else {
+            Use only letters, numbers, dots, underscores, or hyphens.
+          }
+        </div>
+      }
     </div>
 
     <div class="mb-3">
-      <label for="doctor-password" class="form-label">Password</label>
-      <input
-        id="doctor-password"
-        class="form-control"
-        type="password"
-        name="password"
-        [(ngModel)]="password"
-        autocomplete="new-password"
-        minlength="12"
-        maxlength="72"
-        required
-      />
-      <div class="form-text">At least 12 characters. Share it securely with the doctor.</div>
+      <label for="doctor-password" class="form-label">Temporary password</label>
+      <div class="input-group">
+        <input
+          id="doctor-password"
+          class="form-control"
+          [type]="passwordVisible() ? 'text' : 'password'"
+          name="password"
+          [(ngModel)]="password"
+          #passwordModel="ngModel"
+          autocomplete="new-password"
+          minlength="12"
+          maxlength="72"
+          [class.is-invalid]="passwordModel.invalid && (passwordModel.dirty || passwordModel.touched)"
+          aria-describedby="doctor-password-help doctor-password-error"
+          required
+        />
+        <button
+          class="btn btn-outline-secondary"
+          type="button"
+          [attr.aria-label]="passwordVisible() ? 'Hide password' : 'Show password'"
+          [attr.aria-pressed]="passwordVisible()"
+          (click)="togglePasswordVisibility()"
+        >
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+        </button>
+      </div>
+      <div id="doctor-password-help" class="form-text">At least 12 characters. Share it securely with the doctor.</div>
+      @if (passwordModel.invalid && (passwordModel.dirty || passwordModel.touched)) {
+        <div id="doctor-password-error" class="invalid-feedback d-block">
+          @if (passwordModel.errors?.['required']) {
+            Password is required.
+          } @else if (passwordModel.errors?.['minlength']) {
+            Password must contain at least 12 characters.
+          } @else {
+            Password must contain no more than 72 characters.
+          }
+        </div>
+      }
     </div>
 
-    <button class="btn btn-primary" type="submit" [disabled]="isSubmitting">
-      {{ isSubmitting ? 'Creating...' : 'Create doctor account' }}
+    <button class="btn btn-primary" type="submit" [disabled]="isSubmitting()">
+      {{ isSubmitting() ? 'Creating...' : 'Create doctor' }}
     </button>
+    <a class="btn btn-secondary ms-2" routerLink="/admin/doctors">Cancel</a>
   </form>
 </main>

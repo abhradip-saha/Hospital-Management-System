@@ -1,12 +1,14 @@
 package com.Hospital.Management.System.validation;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Validator;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.Set;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
@@ -28,7 +30,7 @@ public class PatchSupport {
         changes.remove("id");
         try {
             objectMapper.readerForUpdating(target).readValue(changes);
-        } catch (JsonProcessingException exception) {
+        } catch (JacksonException exception) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Patch contains an invalid value.", exception);
         }
         validate(target);
@@ -43,7 +45,7 @@ public class PatchSupport {
             T result = objectMapper.treeToValue(merged, targetType);
             validate(result);
             return result;
-        } catch (JsonProcessingException exception) {
+        } catch (JacksonException exception) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Patch contains an invalid value.", exception);
         }
     }
@@ -53,17 +55,25 @@ public class PatchSupport {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Patch body must be a JSON object.");
         }
 
-        patch.fieldNames().forEachRemaining(field -> {
-            if (!allowedFields.contains(field)) {
+        ((ObjectNode) patch).properties().forEach(entry -> {
+            if (!allowedFields.contains(entry.getKey())) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Patch contains an unsupported field.");
             }
         });
     }
 
     public <T> T readValue(JsonNode value, Class<T> targetType) {
+        if (targetType == LocalDate.class) {
+            try {
+                return targetType.cast(LocalDate.parse(value.asText()));
+            } catch (DateTimeParseException exception) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST, "Patch contains an invalid date.", exception);
+            }
+        }
         try {
             return objectMapper.treeToValue(value, targetType);
-        } catch (JsonProcessingException exception) {
+        } catch (JacksonException exception) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Patch contains an invalid value.", exception);
         }
     }

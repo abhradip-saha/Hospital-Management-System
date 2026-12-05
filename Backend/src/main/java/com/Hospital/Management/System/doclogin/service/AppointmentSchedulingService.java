@@ -7,7 +7,7 @@ import com.Hospital.Management.System.entity.Patient;
 import com.Hospital.Management.System.repository.DoctorRepository;
 import com.Hospital.Management.System.repository.PatientRepository;
 import com.Hospital.Management.System.validation.PatchSupport;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import java.time.LocalDate;
 import java.util.Set;
 import java.util.Objects;

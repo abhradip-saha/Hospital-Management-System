@@ -25,7 +25,7 @@ import java.util.Set;
 import java.util.UUID;
 
 import jakarta.validation.Valid;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.Hospital.Management.System.validation.PatchSupport;
 
 @CrossOrigin(origins = "${app.cors.allowed-origin}")

@@ -16,17 +16,21 @@ describe('CreateAppointmmentComponent', () => {
   let component: CreateAppointmmentComponent;
   let fixture: ComponentFixture<CreateAppointmmentComponent>;
   let createAppointment: ReturnType<typeof vi.fn>;
+  let updateAppointment: ReturnType<typeof vi.fn>;
   let navigate: ReturnType<typeof vi.fn>;
   let getRole: ReturnType<typeof vi.fn>;
+  let getRouteId: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
     getRole = vi.fn(() => 'ADMIN');
+    getRouteId = vi.fn(() => null);
     const appointmentService = {
       createAppointment: vi.fn(() => of(new AppointmentClass())),
       getAppointmentById: vi.fn(() => of(new AppointmentClass())),
       updateAppointment: vi.fn(() => of(new AppointmentClass())),
     };
     createAppointment = appointmentService.createAppointment;
+    updateAppointment = appointmentService.updateAppointment;
     navigate = vi.fn().mockResolvedValue(true);
 
     await TestBed.configureTestingModule({
@@ -76,7 +80,7 @@ describe('CreateAppointmmentComponent', () => {
           provide: ActivatedRoute,
           useValue: {
             snapshot: {
-              paramMap: { get: () => null },
+              paramMap: { get: getRouteId },
             },
           },
         },
@@ -222,5 +226,23 @@ describe('CreateAppointmmentComponent', () => {
     expect((fixture.nativeElement.querySelector('#dosageInstructions') as HTMLInputElement).readOnly).toBe(false);
     expect((fixture.nativeElement.querySelector('#fees') as HTMLInputElement).readOnly).toBe(true);
     expect((fixture.nativeElement.querySelector('#symptoms') as HTMLInputElement).readOnly).toBe(true);
+  });
+
+  it('sends only doctor-editable fields in a doctor appointment patch', async () => {
+    getRole.mockReturnValue('DOCTOR');
+    getRouteId.mockReturnValue('appointment-id');
+    component.ngOnInit();
+    await fixture.whenStable();
+
+    component.appointment.dosageInstructions = 'Twice daily';
+    component.appointment.appointmentStatus = 'completed';
+    component.appointment.appointmentDate = component.minAppointmentDate;
+    component.saveAppointment();
+
+    expect(updateAppointment).toHaveBeenCalledWith('appointment-id', {
+      dosageInstructions: 'Twice daily',
+      appointmentStatus: 'completed',
+      appointmentDate: component.minAppointmentDate,
+    });
   });
 });

@@ -5,7 +5,7 @@ import com.Hospital.Management.System.entity.Doctor;
 import com.Hospital.Management.System.security.DoctorAccountService;
 import com.Hospital.Management.System.validation.ValidPhoneNumber;
 import com.Hospital.Management.System.validation.PatchSupport;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Max;

@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { AppointmentClass } from '../class/appointment.class';
 import { AppointmentService } from '../service/appointment.service';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -16,7 +17,7 @@ export class CreateAppointmmentComponent {
   isLoading = false;
   isSaving = false;
   appointmentLoaded = false;
-  private appointmentId: number | null = null;
+  private appointmentId: string | null = null;
 
   constructor(
     private appointmentService: AppointmentService,
@@ -30,24 +31,17 @@ export class CreateAppointmmentComponent {
       return;
     }
 
-    const id = Number(idParam);
-    if (!Number.isInteger(id) || id <= 0) {
-      this.isEditMode = true;
-      this.errorMessage = 'Invalid appointment ID.';
-      return;
-    }
-
     this.isEditMode = true;
-    this.appointmentId = id;
+    this.appointmentId = idParam;
     const navigationAppointment: unknown = window.history.state?.appointment;
-    if (this.isAppointmentForId(navigationAppointment, id)) {
+    if (this.isAppointmentForId(navigationAppointment, idParam)) {
       this.appointment = navigationAppointment;
       this.appointmentLoaded = true;
       return;
     }
 
     this.isLoading = true;
-    this.appointmentService.getAppointmentById(id).subscribe({
+    this.appointmentService.getAppointmentById(idParam).subscribe({
       next: (appointment) => {
         this.appointment = appointment;
         this.appointmentLoaded = true;
@@ -55,13 +49,18 @@ export class CreateAppointmmentComponent {
       },
       error: (error: unknown) => {
         console.error('Failed to load appointment:', error);
-        this.errorMessage = 'Unable to load the appointment. Please try again.';
+        const status = error instanceof HttpErrorResponse ? error.status : null;
+        this.errorMessage = status === 404
+          ? 'Appointment not found.'
+          : status === 400
+            ? 'Invalid appointment ID.'
+            : 'Unable to load the appointment. Please try again.';
         this.isLoading = false;
       },
     });
   }
 
-  private isAppointmentForId(value: unknown, id: number): value is AppointmentClass {
+  private isAppointmentForId(value: unknown, id: string): value is AppointmentClass {
     return (
       typeof value === 'object' &&
       value !== null &&
@@ -88,13 +87,18 @@ export class CreateAppointmmentComponent {
     };
     const handleError = (error: unknown) => {
       console.error(`Failed to ${this.isEditMode ? 'update' : 'create'} appointment:`, error);
-      this.errorMessage = `Unable to ${this.isEditMode ? 'update' : 'create'} the appointment. Please try again.`;
+      const status = error instanceof HttpErrorResponse ? error.status : null;
+      this.errorMessage = status === 404
+        ? 'Appointment not found.'
+        : status === 400
+          ? 'Invalid appointment ID.'
+          : `Unable to ${this.isEditMode ? 'update' : 'create'} the appointment. Please try again.`;
       this.isSaving = false;
     };
 
     if (this.isEditMode) {
       if (this.appointmentId === null) {
-        this.errorMessage = 'A valid appointment ID is required to update this appointment.';
+        this.errorMessage = 'An appointment ID is required to update this appointment.';
         this.isSaving = false;
         return;
       }

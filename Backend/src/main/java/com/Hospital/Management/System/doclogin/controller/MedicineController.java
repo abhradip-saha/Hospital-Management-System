@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.http.ResponseEntity;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 
 @CrossOrigin(origins = "${app.cors.allowed-origin}")
 @RestController
@@ -34,6 +35,7 @@ public class MedicineController {
 
     @PostMapping("/insert")   
     public Medicine createMedicine(@RequestBody Medicine medicine) {
+        medicine.setId(null);
         return medicineRepository.save(medicine);
     }
 
@@ -44,7 +46,7 @@ public class MedicineController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Medicine> getMedicineById(@PathVariable Long id) {
+    public ResponseEntity<Medicine> getMedicineById(@PathVariable UUID id) {
         return medicineRepository.findById(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
@@ -52,7 +54,7 @@ public class MedicineController {
 
     @PutMapping({"/update/{id}", "/{id}"})
     public ResponseEntity<Medicine> updateMedicine(
-            @PathVariable Long id,
+            @PathVariable UUID id,
             @RequestBody Medicine updatedMedicine) {
         return medicineRepository.findById(id)
                 .map(medicine -> {
@@ -64,7 +66,7 @@ public class MedicineController {
     }
 
     @DeleteMapping("/delete/{id}")
-    public ResponseEntity<Map<String, Boolean>> deleteMedicine(@PathVariable Long id) {
+    public ResponseEntity<Map<String, Boolean>> deleteMedicine(@PathVariable UUID id) {
         return medicineRepository.findById(id)
                 .map(medicine -> {
                     medicineRepository.delete(medicine);

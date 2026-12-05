@@ -3,16 +3,16 @@ package com.Hospital.Management.System.entity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import java.util.UUID;
 
 @Entity
 @Table(name = "patients")
 public class Patient {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @GeneratedValue(strategy = jakarta.persistence.GenerationType.UUID)
+    private UUID id;
 
     @Column(name = "first_name")
     private String name;
@@ -35,7 +35,7 @@ public class Patient {
     @Column(name = "urgency")
     private String urgency;
 
-    public Patient(Long id, String name, String age, String blood, String prescription, String dose, String fees,
+    public Patient(UUID id, String name, String age, String blood, String prescription, String dose, String fees,
             String urgency) {
         super();
         this.id = id;
@@ -52,11 +52,11 @@ public class Patient {
         super();
     }
 
-    public Long getId() {
+    public UUID getId() {
         return id;
     }
 
-    public void setId(Long id) {
+    public void setId(UUID id) {
         this.id = id;
     }
 

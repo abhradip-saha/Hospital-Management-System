@@ -40,10 +40,14 @@ Edit `.env` and set values for:
 the repository root or this directory. The root `.gitignore` excludes `.env`;
 keep credentials in `.env`, not in tracked files.
 
-The current Hibernate setting is `spring.jpa.hibernate.ddl-auto=update`, which
-updates the schema on startup. For production, use a managed database and a
-reviewed schema migration strategy rather than relying on automatic schema
-updates.
+Hibernate updates the schema on startup.
+
+### Resetting tables for UUID IDs
+
+Patient, appointment, and medicine IDs are UUIDs in the API and are stored as
+`BINARY(16)` primary keys in MySQL. To discard existing rows and recreate the
+tables with UUID IDs, stop the backend, drop the three tables, then start the
+backend again. Hibernate creates the empty tables from the updated entities.
 
 ## Run locally
 
@@ -133,8 +137,7 @@ configuration does not erase it from Git history.
    endpoint such as `GET /api/patients`.
 
 For production, configure HTTPS, restrict network access to the database, and
-use a reviewed database migration strategy. The current schema setting is
-`ddl-auto=update`; review it before production use.
+back up the database before applying schema migrations.
 
 ## Troubleshooting
 

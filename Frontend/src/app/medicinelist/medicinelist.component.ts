@@ -65,7 +65,7 @@ export class MedicinelistComponent {
     });
   }
 
-  deleteMedicine(id: number | undefined): void {
+  deleteMedicine(id: string | undefined): void {
     if (id === undefined) {
       this.actionErrorMessage = 'Cannot delete this medicine because its ID is missing.';
       return;

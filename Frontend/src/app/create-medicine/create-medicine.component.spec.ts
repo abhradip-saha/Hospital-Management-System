@@ -15,9 +15,9 @@ describe('CreateMedicineComponent', () => {
 
   beforeEach(async () => {
     const medicineService = {
-      createMedicine: vi.fn(() => of({ id: 1, drugName: 'Paracetamol', stock: '20' })),
-      getMedicineById: vi.fn(() => of({ id: 1, drugName: 'Paracetamol', stock: '20' })),
-      updateMedicine: vi.fn(() => of({ id: 1, drugName: 'Paracetamol', stock: '20' })),
+      createMedicine: vi.fn(() => of({ id: '550e8400-e29b-41d4-a716-446655440000', drugName: 'Paracetamol', stock: '20' })),
+      getMedicineById: vi.fn(() => of({ id: '550e8400-e29b-41d4-a716-446655440000', drugName: 'Paracetamol', stock: '20' })),
+      updateMedicine: vi.fn(() => of({ id: '550e8400-e29b-41d4-a716-446655440000', drugName: 'Paracetamol', stock: '20' })),
     };
 
     await TestBed.configureTestingModule({
@@ -57,13 +57,13 @@ describe('CreateMedicineComponent', () => {
     expect(router.navigate).toHaveBeenCalledWith(['/medicine']);
   });
 
-  it('requires a valid medicine ID when in edit mode', () => {
+  it('requires a medicine ID when in edit mode', () => {
     component.isEditMode = true;
-    component.medicine = { id: 1, drugName: 'Paracetamol', stock: '20' };
+    component.medicine = { id: '550e8400-e29b-41d4-a716-446655440000', drugName: 'Paracetamol', stock: '20' };
 
     component.saveMedicine();
 
     expect(updateMedicine).not.toHaveBeenCalled();
-    expect(component.errorMessage).toContain('valid medicine ID');
+    expect(component.errorMessage).toContain('medicine ID is required');
   });
 });

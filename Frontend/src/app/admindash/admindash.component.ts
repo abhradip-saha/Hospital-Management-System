@@ -69,7 +69,7 @@ export class Admindash {
     });
   }
 
-  deletePatient(id: number | undefined): void {
+  deletePatient(id: string | undefined): void {
     if (id === undefined) {
       this.actionErrorMessage = 'Cannot delete this patient because its ID is missing.';
       return;

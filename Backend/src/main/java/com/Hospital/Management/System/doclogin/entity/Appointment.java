@@ -4,13 +4,14 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import java.util.UUID;
 
 @Entity 
 @Table(name = "appointments") 
 public class Appointment {
     @Id 
-    @GeneratedValue (strategy = jakarta.persistence.GenerationType.IDENTITY)
-    private Long id;
+    @GeneratedValue(strategy = jakarta.persistence.GenerationType.UUID)
+    private UUID id;
 
     private String name;
 
@@ -20,7 +21,7 @@ public class Appointment {
 
     private String number;
 
-    public Appointment(Long id, String name, String age, String symptoms, String number) {
+    public Appointment(UUID id, String name, String age, String symptoms, String number) {
         super();
         this.id = id;
         this.name = name;
@@ -33,11 +34,11 @@ public class Appointment {
         super();
     }
 
-    public Long getId() {
+    public UUID getId() {
         return id;
     }
 
-    public void setId(Long id) {
+    public void setId(UUID id) {
         this.id = id;
     }
 

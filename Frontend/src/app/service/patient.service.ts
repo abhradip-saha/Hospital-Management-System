@@ -16,7 +16,7 @@ export class PatientService {
      return this.httpClient.get<Patient[]>(`${this.baseUrl}`);
   }
 
-  getPatientById(id: number): Observable<Patient> {
+  getPatientById(id: string): Observable<Patient> {
     return this.httpClient.get<Patient>(`${this.baseUrl}/${id}`);
   }
 
@@ -24,11 +24,11 @@ export class PatientService {
     return this.httpClient.post<Patient>(`${this.baseUrl}/insert`, patient);
   }
 
-  updatePatient(id: number, patient: Patient): Observable<Patient> {
+  updatePatient(id: string, patient: Patient): Observable<Patient> {
     return this.httpClient.put<Patient>(`${this.baseUrl}/update/${id}`, patient);
   }
 
-  deletePatient(id: number): Observable<object> {
+  deletePatient(id: string): Observable<object> {
     return this.httpClient.delete(`${this.baseUrl}/delete/${id}`);
   }
 }

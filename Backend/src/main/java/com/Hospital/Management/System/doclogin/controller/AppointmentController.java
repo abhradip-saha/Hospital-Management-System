@@ -3,8 +3,7 @@ package com.Hospital.Management.System.doclogin.controller;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
-import javax.management.AttributeNotFoundException;
+import java.util.UUID;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -45,7 +44,7 @@ public class AppointmentController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Appointment> getAppointmentById(@PathVariable Long id) {
+    public ResponseEntity<Appointment> getAppointmentById(@PathVariable UUID id) {
         return appointmentRepository.findById(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
@@ -53,7 +52,7 @@ public class AppointmentController {
 
     @PutMapping("/update/{id}")
     public ResponseEntity<Appointment> updateAppointment(
-            @PathVariable Long id,
+            @PathVariable UUID id,
             @RequestBody Appointment updatedAppointment) {
         return appointmentRepository.findById(id)
                 .map(appointment -> {
@@ -67,11 +66,14 @@ public class AppointmentController {
     }
 
     @DeleteMapping("/delete/{id}")
-    public ResponseEntity<Map<String,Boolean>> deleteAppointment(@PathVariable Long id) throws AttributeNotFoundException{
-        Appointment appointment = appointmentRepository.findById(id).orElseThrow(() -> new AttributeNotFoundException("Appointment not found with id: " + id));
-        appointmentRepository.delete(appointment);
-        Map<String, Boolean> response = new HashMap<String,Boolean>();
-        response.put("Deleted", Boolean.TRUE);
-        return ResponseEntity.ok(response);
+    public ResponseEntity<Map<String,Boolean>> deleteAppointment(@PathVariable UUID id) {
+        return appointmentRepository.findById(id)
+                .map(appointment -> {
+                    appointmentRepository.delete(appointment);
+                    Map<String, Boolean> response = new HashMap<>();
+                    response.put("Deleted", Boolean.TRUE);
+                    return ResponseEntity.ok(response);
+                })
+                .orElse(ResponseEntity.notFound().build());
     }
 }

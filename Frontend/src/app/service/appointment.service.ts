@@ -16,7 +16,7 @@ export class AppointmentService {
     return this.httpClient.get<AppointmentClass[]>(`${this.baseUrl}`);
   }
 
-  getAppointmentById(id: number): Observable<AppointmentClass> {
+  getAppointmentById(id: string): Observable<AppointmentClass> {
     return this.httpClient.get<AppointmentClass>(`${this.baseUrl}/${id}`);
   }
 
@@ -24,11 +24,11 @@ export class AppointmentService {
     return this.httpClient.post<AppointmentClass>(`${this.baseUrl}/insert`, appointment);
   }
 
-  updateAppointment(id: number, appointment: AppointmentClass): Observable<AppointmentClass> {
+  updateAppointment(id: string, appointment: AppointmentClass): Observable<AppointmentClass> {
     return this.httpClient.put<AppointmentClass>(`${this.baseUrl}/update/${id}`, appointment);
   }
 
-  deleteAppointment(id: number): Observable<object> {
+  deleteAppointment(id: string): Observable<object> {
     return this.httpClient.delete(`${this.baseUrl}/delete/${id}`);
   }
 }

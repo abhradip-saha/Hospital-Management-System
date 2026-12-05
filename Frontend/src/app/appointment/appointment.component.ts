@@ -1,4 +1,5 @@
 import { Component, computed, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { AppointmentService } from '../service/appointment.service';
 import { AppointmentClass } from '../class/appointment.class';
 import { Router } from '@angular/router';
@@ -61,16 +62,22 @@ export class Appointment {
     });
   }
 
-  deleteAppointment(id: number | undefined) {
+  deleteAppointment(id: string | undefined) {
     if (id === undefined) {
       this.actionErrorMessage = 'Cannot delete this appointment because its ID is missing.';
       return;
     }
 
     this.actionErrorMessage = '';
-    this.appointmentService.deleteAppointment(id).subscribe(data => {
-      console.log(data);
-      this.getAppointments();
+    this.appointmentService.deleteAppointment(id).subscribe({
+      next: () => this.getAppointments(),
+      error: (error: unknown) => {
+        console.error('Failed to delete appointment:', error);
+        this.actionErrorMessage =
+          error instanceof HttpErrorResponse && error.status === 404
+            ? 'Appointment not found.'
+            : 'Unable to delete the appointment. Please try again.';
+      },
     });
   }
 }

@@ -5,21 +5,22 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import java.util.UUID;
 
 @Entity 
 @Table(name = "medicines")
 public class Medicine {
 
     @Id 
-    @GeneratedValue (strategy = jakarta.persistence.GenerationType.IDENTITY)
-    private Long id;
+    @GeneratedValue(strategy = jakarta.persistence.GenerationType.UUID)
+    private UUID id;
 
     @Column(name = "drug_name")
     private String drugName;
 
     private String stock;
 
-    public Medicine(Long id, String drugName, String stock) {
+    public Medicine(UUID id, String drugName, String stock) {
         super();
         this.id = id;
         this.drugName = drugName;
@@ -30,11 +31,11 @@ public class Medicine {
         super();
     }
 
-    public Long getId() {
+    public UUID getId() {
         return id;
     }
 
-    public void setId(Long id) {
+    public void setId(UUID id) {
         this.id = id;
     }
 

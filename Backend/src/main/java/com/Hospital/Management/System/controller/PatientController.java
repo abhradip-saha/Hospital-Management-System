@@ -3,6 +3,7 @@ package com.Hospital.Management.System.controller;
 import java.util.List;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -42,7 +43,7 @@ public class PatientController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Patient> getPatientById(@PathVariable Long id) {
+    public ResponseEntity<Patient> getPatientById(@PathVariable UUID id) {
         return patientRepository.findById(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
@@ -50,7 +51,7 @@ public class PatientController {
 
     @PutMapping("/update/{id}")
     public ResponseEntity<Patient> updatePatient(
-            @PathVariable Long id,
+            @PathVariable UUID id,
             @RequestBody Patient updatedPatient) {
         return patientRepository.findById(id)
                 .map(patient -> {
@@ -67,7 +68,7 @@ public class PatientController {
     }
 
     @DeleteMapping("/delete/{id}")
-    public ResponseEntity<Map<String, Boolean>> deletePatient(@PathVariable Long id) {
+    public ResponseEntity<Map<String, Boolean>> deletePatient(@PathVariable UUID id) {
         return patientRepository.findById(id)
                 .map(patient -> {
                     patientRepository.delete(patient);

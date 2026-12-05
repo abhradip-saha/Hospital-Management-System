@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Patient } from '../class/patient.class';
 import { PatientService } from '../service/patient.service';
@@ -17,7 +18,7 @@ export class PatientFormComponent {
   isSaving = false;
   patientLoaded = false;
   returnRoute: '/admin' | '/doctor' = '/admin';
-  private patientId: number | null = null;
+  private patientId: string | null = null;
 
   constructor(
     private patientService: PatientService,
@@ -35,24 +36,17 @@ export class PatientFormComponent {
       return;
     }
 
-    const id = Number(idParam);
-    if (!Number.isInteger(id) || id <= 0) {
-      this.isEditMode = true;
-      this.errorMessage = 'Invalid patient ID.';
-      return;
-    }
-
     this.isEditMode = true;
-    this.patientId = id;
+    this.patientId = idParam;
     const navigationPatient: unknown = window.history.state?.patient;
-    if (this.isPatientForId(navigationPatient, id)) {
+    if (this.isPatientForId(navigationPatient, idParam)) {
       this.patient = navigationPatient;
       this.patientLoaded = true;
       return;
     }
 
     this.isLoading = true;
-    this.patientService.getPatientById(id).subscribe({
+    this.patientService.getPatientById(idParam).subscribe({
       next: (patient) => {
         this.patient = patient;
         this.patientLoaded = true;
@@ -60,13 +54,18 @@ export class PatientFormComponent {
       },
       error: (error: unknown) => {
         console.error('Failed to load patient:', error);
-        this.errorMessage = 'Unable to load the patient. Please try again.';
+        const status = error instanceof HttpErrorResponse ? error.status : null;
+        this.errorMessage = status === 404
+          ? 'Patient not found.'
+          : status === 400
+            ? 'Invalid patient ID.'
+            : 'Unable to load the patient. Please try again.';
         this.isLoading = false;
       },
     });
   }
 
-  private isPatientForId(value: unknown, id: number): value is Patient {
+  private isPatientForId(value: unknown, id: string): value is Patient {
     return (
       typeof value === 'object' &&
       value !== null &&
@@ -99,13 +98,18 @@ export class PatientFormComponent {
     };
     const handleError = (error: unknown) => {
       console.error(`Failed to ${this.isEditMode ? 'update' : 'create'} patient:`, error);
-      this.errorMessage = `Unable to ${this.isEditMode ? 'update' : 'create'} the patient. Please try again.`;
+      const status = error instanceof HttpErrorResponse ? error.status : null;
+      this.errorMessage = status === 404
+        ? 'Patient not found.'
+        : status === 400
+          ? 'Invalid patient ID.'
+          : `Unable to ${this.isEditMode ? 'update' : 'create'} the patient. Please try again.`;
       this.isSaving = false;
     };
 
     if (this.isEditMode) {
       if (this.patientId === null) {
-        this.errorMessage = 'A valid patient ID is required to update this patient.';
+        this.errorMessage = 'A patient ID is required to update this patient.';
         this.isSaving = false;
         return;
       }

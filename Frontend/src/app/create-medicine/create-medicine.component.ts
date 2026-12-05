@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MedicineClass } from '../class/medicine.class';
 import { MedicineService } from '../service/medicine.service';
@@ -15,7 +16,7 @@ export class CreateMedicineComponent {
   isSaving = false;
   isEditMode = false;
   medicineLoaded = false;
-  private medicineId: number | null = null;
+  private medicineId: string | null = null;
 
   constructor(
     private medicineService: MedicineService,
@@ -29,24 +30,17 @@ export class CreateMedicineComponent {
       return;
     }
 
-    const id = Number(idParam);
-    if (!Number.isInteger(id) || id <= 0) {
-      this.isEditMode = true;
-      this.errorMessage = 'Invalid medicine ID.';
-      return;
-    }
-
     this.isEditMode = true;
-    this.medicineId = id;
+    this.medicineId = idParam;
     const navigationMedicine: unknown = window.history.state?.medicine;
-    if (this.isMedicineForId(navigationMedicine, id)) {
+    if (this.isMedicineForId(navigationMedicine, idParam)) {
       this.medicine = navigationMedicine;
       this.medicineLoaded = true;
       return;
     }
 
     this.isLoading = true;
-    this.medicineService.getMedicineById(id).subscribe({
+    this.medicineService.getMedicineById(idParam).subscribe({
       next: (medicine) => {
         this.medicine = {
           id: medicine.id,
@@ -58,13 +52,18 @@ export class CreateMedicineComponent {
       },
       error: (error: unknown) => {
         console.error('Failed to load medicine:', error);
-        this.errorMessage = 'Unable to load the medicine. Please try again.';
+        const status = error instanceof HttpErrorResponse ? error.status : null;
+        this.errorMessage = status === 404
+          ? 'Medicine not found.'
+          : status === 400
+            ? 'Invalid medicine ID.'
+            : 'Unable to load the medicine. Please try again.';
         this.isLoading = false;
       },
     });
   }
 
-  private isMedicineForId(value: unknown, id: number): value is MedicineClass {
+  private isMedicineForId(value: unknown, id: string): value is MedicineClass {
     return (
       typeof value === 'object' &&
       value !== null &&
@@ -102,7 +101,7 @@ export class CreateMedicineComponent {
 
     if (saveRequest === null) {
       this.isSaving = false;
-      this.errorMessage = 'A valid medicine ID is required to update this medicine.';
+      this.errorMessage = 'A medicine ID is required to update this medicine.';
       return;
     }
 
@@ -113,7 +112,12 @@ export class CreateMedicineComponent {
       },
       error: (error: unknown) => {
         console.error(`Failed to ${this.isEditMode ? 'update' : 'create'} medicine:`, error);
-        this.errorMessage = `Unable to ${this.isEditMode ? 'update' : 'add'} the medicine. Please try again.`;
+        const status = error instanceof HttpErrorResponse ? error.status : null;
+        this.errorMessage = status === 404
+          ? 'Medicine not found.'
+          : status === 400
+            ? 'Invalid medicine ID.'
+            : `Unable to ${this.isEditMode ? 'update' : 'add'} the medicine. Please try again.`;
         this.isSaving = false;
       },
     });

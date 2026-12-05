@@ -4,6 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { MedicineClass } from '../class/medicine.class';
 import { navigateWithHandling } from '../navigation';
 import { MedicineService } from '../service/medicine.service';
+import { getValidationErrorMessage } from '../validation-error';
 
 @Component({
   selector: 'app-create-medicine',
@@ -142,7 +143,8 @@ export class CreateMedicineComponent {
   private handleSaveError(error: unknown, action: 'create' | 'update'): void {
     console.error(`Failed to ${action} medicine:`, error);
     const status = error instanceof HttpErrorResponse ? error.status : null;
-    this.errorMessage = status === 404
+    this.errorMessage = (status === 400 ? getValidationErrorMessage(error) : null)
+      ?? (status === 404
       ? action === 'update'
         ? 'Medicine not found.'
         : 'The medicine creation endpoint was not found.'
@@ -154,7 +156,7 @@ export class CreateMedicineComponent {
           ? `Could not reach the server while trying to ${action} the medicine. Check your connection and try again.`
           : status !== null && status >= 500
             ? `The server could not ${action} the medicine. Please try again later.`
-            : `Unable to ${action} the medicine. Please try again.`;
+            : `Unable to ${action} the medicine. Please try again.`);
   }
 
   navigateAfterSave(): void {

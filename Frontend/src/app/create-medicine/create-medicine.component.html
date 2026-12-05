@@ -28,7 +28,7 @@
   }
 
   @if (!isEditMode || medicineLoaded) {
-  <form class="form-card" (ngSubmit)="saveMedicine()">
+  <form class="form-card" autocomplete="off" (ngSubmit)="saveMedicine()">
     <div class="mb-3">
       <label for="drugName" class="form-label">Medicine name</label>
       <input
@@ -37,6 +37,7 @@
         class="form-control"
         [(ngModel)]="medicine.drugName"
         name="drugName"
+        autocomplete="off"
         required
       />
     </div>
@@ -49,6 +50,7 @@
         class="form-control"
         [(ngModel)]="medicine.stock"
         name="stock"
+        autocomplete="off"
         min="0"
         step="1"
         required

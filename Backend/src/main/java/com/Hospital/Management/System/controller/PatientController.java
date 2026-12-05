@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -31,7 +32,7 @@ public class PatientController {
     }
 
     @PostMapping("/insert")
-    public Patient createPatient(@RequestBody Patient patient) {
+    public Patient createPatient(@Valid @RequestBody Patient patient) {
         patient.setId(null);
         return patientRepository.save(patient);
     }
@@ -52,7 +53,7 @@ public class PatientController {
     @PutMapping("/update/{id}")
     public ResponseEntity<Patient> updatePatient(
             @PathVariable UUID id,
-            @RequestBody Patient updatedPatient) {
+            @Valid @RequestBody Patient updatedPatient) {
         return patientRepository.findById(id)
                 .map(patient -> {
                     patient.setName(updatedPatient.getName());

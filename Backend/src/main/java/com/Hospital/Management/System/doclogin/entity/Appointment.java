@@ -4,6 +4,9 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import java.util.UUID;
 
 @Entity 
@@ -13,12 +16,21 @@ public class Appointment {
     @GeneratedValue(strategy = jakarta.persistence.GenerationType.UUID)
     private UUID id;
 
+    @NotBlank(message = "Name is required.")
+    @Size(max = 255, message = "Name must be 255 characters or fewer.")
     private String name;
 
+    @NotBlank(message = "Age is required.")
+    @Pattern(regexp = "\\d+", message = "Age must be a non-negative whole number.")
+    @Size(max = 255, message = "Age must be 255 characters or fewer.")
     private String age;
 
+    @NotBlank(message = "Symptoms are required.")
+    @Size(max = 255, message = "Symptoms must be 255 characters or fewer.")
     private String symptoms;
 
+    @NotBlank(message = "Number is required.")
+    @Size(max = 255, message = "Number must be 255 characters or fewer.")
     private String number;
 
     public Appointment(UUID id, String name, String age, String symptoms, String number) {

@@ -51,7 +51,7 @@
         <div class="alert alert-info" role="status">Loading appointment...</div>
     }
     @if (!isEditMode || appointmentLoaded) {
-    <form class="form-card" (ngSubmit)="onSubmit()">
+    <form class="form-card" autocomplete="off" (ngSubmit)="onSubmit()">
         <div class="form-group">
             <label for="name">Name:</label>
             <input
@@ -61,6 +61,7 @@
             class="form-control"
             [(ngModel)]="appointment.name"
             name="name"
+            autocomplete="off"
             required
             />
         </div>
@@ -70,8 +71,11 @@
             type="number"
             id="age"
             class="form-control"
+            min="0"
+            step="1"
             [(ngModel)]="appointment.age"
             name="age"
+            autocomplete="off"
             required
             />
         </div>
@@ -83,6 +87,7 @@
             class="form-control"
             [(ngModel)]="appointment.symptoms"
             name="symptoms"
+            autocomplete="off"
             required
             />
         </div>
@@ -94,6 +99,7 @@
             class="form-control"
             [(ngModel)]="appointment.number"
             name="number"
+            autocomplete="off"
             required
             />
         </div>

@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -32,7 +33,7 @@ public class AppointmentController {
     }
 
     @PostMapping("/insert")
-    public Appointment createAppointment(@RequestBody Appointment appointment) {
+    public Appointment createAppointment(@Valid @RequestBody Appointment appointment) {
         appointment.setId(null);
         return appointmentRepository.save(appointment);
     }
@@ -53,7 +54,7 @@ public class AppointmentController {
     @PutMapping("/update/{id}")
     public ResponseEntity<Appointment> updateAppointment(
             @PathVariable UUID id,
-            @RequestBody Appointment updatedAppointment) {
+            @Valid @RequestBody Appointment updatedAppointment) {
         return appointmentRepository.findById(id)
                 .map(appointment -> {
                     appointment.setName(updatedAppointment.getName());

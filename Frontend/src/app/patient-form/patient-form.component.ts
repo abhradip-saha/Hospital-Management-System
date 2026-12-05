@@ -4,6 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { Patient } from '../class/patient.class';
 import { navigateWithHandling } from '../navigation';
 import { PatientService } from '../service/patient.service';
+import { getValidationErrorMessage } from '../validation-error';
 
 @Component({
   selector: 'app-patient-form',
@@ -143,7 +144,8 @@ export class PatientFormComponent {
         this.errorMessage = 'Could not reach the server while creating the patient. Check your connection and try again.';
         break;
       case 400:
-        this.errorMessage = 'Patient details were rejected. Check the entered values and try again.';
+        this.errorMessage = getValidationErrorMessage(error)
+          ?? 'Patient details were rejected. Check the entered values and try again.';
         break;
       case 401:
         this.errorMessage = 'Sign in before creating a patient.';
@@ -173,7 +175,8 @@ export class PatientFormComponent {
         this.errorMessage = 'Could not reach the server while updating the patient. Check your connection and try again.';
         break;
       case 400:
-        this.errorMessage = 'The patient update request was rejected. Check the ID and entered values.';
+        this.errorMessage = getValidationErrorMessage(error)
+          ?? 'The patient update request was rejected. Check the ID and entered values.';
         break;
       case 401:
         this.errorMessage = 'Sign in before updating a patient.';

@@ -21,6 +21,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
+import jakarta.validation.Valid;
+
 @CrossOrigin(origins = "${app.cors.allowed-origin}")
 @RestController
 @RequestMapping ("/api/medicines")
@@ -34,7 +36,7 @@ public class MedicineController {
     }
 
     @PostMapping("/insert")   
-    public Medicine createMedicine(@RequestBody Medicine medicine) {
+    public Medicine createMedicine(@Valid @RequestBody Medicine medicine) {
         medicine.setId(null);
         return medicineRepository.save(medicine);
     }
@@ -55,7 +57,7 @@ public class MedicineController {
     @PutMapping({"/update/{id}", "/{id}"})
     public ResponseEntity<Medicine> updateMedicine(
             @PathVariable UUID id,
-            @RequestBody Medicine updatedMedicine) {
+            @Valid @RequestBody Medicine updatedMedicine) {
         return medicineRepository.findById(id)
                 .map(medicine -> {
                     medicine.setDrugName(updatedMedicine.getDrugName());

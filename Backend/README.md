@@ -93,6 +93,12 @@ All endpoints return and accept JSON where applicable.
 Medicine updates also accept `PUT /api/medicines/{id}`. Requests that reference
 an unknown ID return `404` for the endpoints that use `ResponseEntity`.
 
+Create and update requests are validated on the server. Required text fields
+must not be blank and are limited to 255 characters; ages and medicine stock
+must be non-negative whole numbers; fees must be a non-negative amount with up
+to two decimal places. Invalid requests return `400` with a `fieldErrors` map
+so the frontend can show the field-specific messages.
+
 ## CORS and deployment
 
 The allowed browser origin is read from `FRONTEND_URL` in `Backend/.env`.

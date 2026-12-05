@@ -3,6 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { AppointmentClass } from '../class/appointment.class';
 import { navigateWithHandling } from '../navigation';
 import { AppointmentService } from '../service/appointment.service';
+import { getValidationErrorMessage } from '../validation-error';
 import { ActivatedRoute, Router } from '@angular/router';
 
 @Component({
@@ -133,7 +134,8 @@ export class CreateAppointmmentComponent {
   private handleSaveError(error: unknown, action: 'create' | 'update'): void {
     console.error(`Failed to ${action} appointment:`, error);
     const status = error instanceof HttpErrorResponse ? error.status : null;
-    this.errorMessage = status === 404
+    this.errorMessage = (status === 400 ? getValidationErrorMessage(error) : null)
+      ?? (status === 404
       ? action === 'update'
         ? 'Appointment not found.'
         : 'The appointment creation endpoint was not found.'
@@ -145,7 +147,7 @@ export class CreateAppointmmentComponent {
           ? `Could not reach the server while trying to ${action} the appointment. Check your connection and try again.`
           : status !== null && status >= 500
             ? `The server could not ${action} the appointment. Please try again later.`
-            : `Unable to ${action} the appointment. Please try again.`;
+            : `Unable to ${action} the appointment. Please try again.`);
     this.isSaving = false;
   }
 

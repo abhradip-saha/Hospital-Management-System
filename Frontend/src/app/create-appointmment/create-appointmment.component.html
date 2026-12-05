@@ -71,7 +71,7 @@
             required
             >
                 @for (country of phoneCountries; track country.code) {
-                    <option [value]="country.code">{{ country.label }}</option>
+                <option [value]="country.code">{{ country.flag }} {{ country.name }} ({{ country.callingCode }})</option>
                 }
             </select>
         </div>

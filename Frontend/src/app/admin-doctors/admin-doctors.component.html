@@ -65,15 +65,29 @@
     </div>
 
     <div class="mb-3">
-      <label for="doctor-phone" class="form-label">Phone number</label>
-      <input id="doctor-phone" class="form-control" type="tel" name="phoneNumber"
-        [(ngModel)]="phoneNumber" #phoneNumberModel="ngModel"
-        pattern="\+[1-9][0-9]{1,14}" maxlength="16" placeholder="+14155552671"
-        [class.is-invalid]="phoneNumberModel.invalid && (phoneNumberModel.dirty || phoneNumberModel.touched)"
-        required />
-      <div class="form-text">Use international E.164 format, for example +14155552671.</div>
-      @if (phoneNumberModel.invalid && (phoneNumberModel.dirty || phoneNumberModel.touched)) {
-        <div class="invalid-feedback">Enter a valid international phone number.</div>
+      <label for="doctor-phone-country" class="form-label">Country</label>
+      <select id="doctor-phone-country" class="form-select" name="phoneCountry"
+        [ngModel]="phoneCountry" (ngModelChange)="onPhoneCountryChange($event)" required>
+        @for (country of phoneCountries; track country.code) {
+          <option [value]="country.code">{{ country.flag }} {{ country.name }} ({{ country.callingCode }})</option>
+        }
+      </select>
+      <label for="doctor-phone" class="form-label mt-2">Phone number</label>
+      <div class="input-group">
+        <span class="input-group-text">{{ phoneCountryCallingCode }}</span>
+        <input id="doctor-phone" class="form-control" type="tel" name="phoneNumber"
+          [ngModel]="phoneNumber" (ngModelChange)="onPhoneNumberChange($event)"
+          #phoneNumberModel="ngModel" inputmode="tel"
+          maxlength="24" placeholder="Enter phone number"
+          aria-describedby="doctor-phone-help"
+          [class.is-invalid]="phoneNumberError || (phoneNumberModel.invalid && (phoneNumberModel.dirty || phoneNumberModel.touched))"
+          required />
+      </div>
+      <div id="doctor-phone-help" class="form-text">Choose the country code, then enter the local phone number.</div>
+      @if (phoneNumberError || (phoneNumberModel.invalid && (phoneNumberModel.dirty || phoneNumberModel.touched))) {
+        <div class="invalid-feedback d-block" role="alert">
+          {{ phoneNumberError ?? 'Phone number is required.' }}
+        </div>
       }
     </div>
 

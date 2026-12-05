@@ -60,7 +60,8 @@ describe('AdminDoctorsComponent', () => {
     component.age = 36;
     component.specialization = 'Cardiology';
     component.email = 'ada@example.com';
-    component.phoneNumber = '+14155552671';
+    component.phoneCountry = 'US';
+    component.phoneNumber = '4155552671';
     component.username = 'Abhradip Saha';
     component.password = 'secure-doctor-password';
 
@@ -80,7 +81,8 @@ describe('AdminDoctorsComponent', () => {
     component.age = 36;
     component.specialization = 'Cardiology';
     component.email = 'ada@example.com';
-    component.phoneNumber = '+14155552671';
+    component.phoneCountry = 'US';
+    component.phoneNumber = '4155552671';
     component.username = 'doctor1';
     component.password = 'secure-doctor-password';
 
@@ -100,7 +102,8 @@ describe('AdminDoctorsComponent', () => {
     component.age = 36;
     component.specialization = 'Cardiology';
     component.email = 'ada@example.com';
-    component.phoneNumber = '+14155552671';
+    component.phoneCountry = 'US';
+    component.phoneNumber = '4155552671';
     component.username = 'doctor1';
     component.password = 'secure-doctor-password';
 
@@ -120,7 +123,8 @@ describe('AdminDoctorsComponent', () => {
       component.age = 36;
       component.specialization = 'Cardiology';
       component.email = 'ada@example.com';
-      component.phoneNumber = '+14155552671';
+      component.phoneCountry = 'US';
+      component.phoneNumber = '4155552671';
       component.username = 'doctor1';
       component.password = 'secure-doctor-password';
       component.createDoctor();
@@ -152,7 +156,8 @@ describe('AdminDoctorsComponent', () => {
     component.age = 36;
     component.specialization = ' Cardiology ';
     component.email = ' ada@example.com ';
-    component.phoneNumber = ' +14155552671 ';
+    component.phoneCountry = 'US';
+    component.phoneNumber = ' 4155552671 ';
     component.username = ' doctor1 ';
     component.password = 'secure-doctor-password';
     component.createDoctor();
@@ -170,6 +175,13 @@ describe('AdminDoctorsComponent', () => {
     });
     expect(router.navigate).toHaveBeenCalledWith(['/admin/doctors'], {
       state: { successMessage: 'Doctor Ada Lovelace was created.' },
+    });
+
+    it('offers country flags and calling codes for doctor phone numbers', () => {
+      const unitedStates = component.phoneCountries.find((country) => country.code === 'US');
+
+      expect(unitedStates?.flag).toBe('🇺🇸');
+      expect(unitedStates?.callingCode).toBe('+1');
     });
   });
 });

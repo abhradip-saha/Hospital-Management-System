@@ -7,19 +7,24 @@
 </head>
 
 <body>
-    <nav class="navbar navbar-expand-md navbar-dark bg-dark home-navbar">
-        <a class="navbar-brand" href="#"><b>ABHRADIP HOSPITALS</b></a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent"
-            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-
-        <div class="collapse navbar-collapse" id="navbarSupportedContent">
-            <div class="navbar-nav ms-auto align-items-start align-items-md-center gap-2 py-2 py-md-0">
-                <a class="btn btn-danger text-decoration-none" routerLink="/login">Staff Login</a>
+    @if (isAuthenticated()) {
+        <app-staff-navbar (logoutRequested)="logout()"></app-staff-navbar>
+    } @else {
+        <nav class="navbar navbar-expand-md navbar-dark bg-dark home-navbar">
+            <div class="container">
+                <a class="navbar-brand" routerLink="/home"><b>ABHRADIP HOSPITALS</b></a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent"
+                    aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                    <div class="navbar-nav ms-auto align-items-start align-items-md-center gap-2 py-2 py-md-0">
+                        <a class="btn btn-danger text-decoration-none" routerLink="/login">Login</a>
+                    </div>
+                </div>
             </div>
-        </div>
-    </nav>
+        </nav>
+    }
 
  
   

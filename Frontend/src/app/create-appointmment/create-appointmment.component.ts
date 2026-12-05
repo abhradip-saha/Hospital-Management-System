@@ -8,10 +8,9 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../service/auth.service';
 import {
   CountryCode,
-  getCountries,
-  getCountryCallingCode,
   parsePhoneNumberFromString,
 } from 'libphonenumber-js';
+import { phoneCountryOptions } from '../service/phone-country-options';
 
 @Component({
   selector: 'app-create-appointmment.component',
@@ -30,12 +29,7 @@ export class CreateAppointmmentComponent {
   phoneCountry: CountryCode = 'IN';
   phoneNumberError: string | null = null;
   private readonly countryNames = new Intl.DisplayNames(['en'], { type: 'region' });
-  readonly phoneCountries = getCountries()
-    .map((code) => ({
-      code,
-      label: `${this.countryNames.of(code) ?? code} (+${getCountryCallingCode(code)})`,
-    }))
-    .sort((first, second) => first.label.localeCompare(second.label));
+  readonly phoneCountries = phoneCountryOptions;
   private appointmentId: string | null = null;
 
   constructor(

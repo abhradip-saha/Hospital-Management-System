@@ -3,8 +3,10 @@ import { Component, signal } from '@angular/core';
 import { NgForm } from '@angular/forms';
 import { Router } from '@angular/router';
 import { TimeoutError, finalize, timeout } from 'rxjs';
+import { CountryCode, parsePhoneNumberFromString } from 'libphonenumber-js';
 import { AuthService } from '../service/auth.service';
 import { AdminDoctorService } from '../service/admin-doctor.service';
+import { phoneCountryOptions } from '../service/phone-country-options';
 import { navigateWithHandling } from '../navigation';
 import { getValidationErrorMessage } from '../validation-error';
 
@@ -19,12 +21,16 @@ export class AdminDoctorsComponent {
   age: number | null = null;
   specialization = '';
   email = '';
+  phoneCountry: CountryCode = 'IN';
   phoneNumber = '';
+  phoneNumberError: string | null = null;
   username = '';
   password = '';
   readonly errorMessage = signal<string | null>(null);
   readonly isSubmitting = signal(false);
   readonly passwordVisible = signal(false);
+  readonly phoneCountries = phoneCountryOptions;
+  private readonly countryNames = new Intl.DisplayNames(['en'], { type: 'region' });
 
   constructor(
     private readonly doctorService: AdminDoctorService,
@@ -42,12 +48,17 @@ export class AdminDoctorsComponent {
       return;
     }
 
+    this.errorMessage.set(null);
+    const normalizedPhoneNumber = this.normalizePhoneNumber();
+    if (normalizedPhoneNumber === null) {
+      return;
+    }
+
     if (this.age === null || !Number.isInteger(this.age) || this.age < 1 || this.age > 120) {
       this.errorMessage.set('Enter a valid age between 1 and 120.');
       return;
     }
 
-    this.errorMessage.set(null);
     this.isSubmitting.set(true);
     const request = {
       firstName: this.firstName.trim(),
@@ -55,7 +66,7 @@ export class AdminDoctorsComponent {
       age: this.age,
       specialization: this.specialization.trim(),
       email: this.email.trim(),
-      phoneNumber: this.phoneNumber.trim(),
+      phoneNumber: normalizedPhoneNumber,
       username: this.username.trim(),
       password: this.password,
     };
@@ -98,5 +109,30 @@ export class AdminDoctorsComponent {
 
   togglePasswordVisibility(): void {
     this.passwordVisible.update((visible) => !visible);
+  }
+
+  onPhoneCountryChange(value: CountryCode): void {
+    this.phoneCountry = value;
+    this.phoneNumberError = null;
+  }
+
+  onPhoneNumberChange(value: string): void {
+    this.phoneNumber = value;
+    this.phoneNumberError = null;
+  }
+
+  get phoneCountryCallingCode(): string {
+    return this.phoneCountries.find((country) => country.code === this.phoneCountry)?.callingCode ?? '';
+  }
+
+  private normalizePhoneNumber(): string | null {
+    const parsed = parsePhoneNumberFromString(this.phoneNumber.trim(), this.phoneCountry);
+    if (!parsed?.isValid() || parsed.country !== this.phoneCountry) {
+      this.phoneNumberError = `Enter a valid phone number for ${this.countryNames.of(this.phoneCountry) ?? this.phoneCountry}.`;
+      return null;
+    }
+
+    this.phoneNumberError = null;
+    return parsed.number;
   }
 }

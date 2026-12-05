@@ -47,7 +47,7 @@ describe('AdminDoctorsListComponent', () => {
     expect(getDoctors).toHaveBeenCalledOnce();
     expect(fixture.nativeElement.querySelector('.navbar-toggler')?.getAttribute('aria-controls'))
       .toBe('staffNavigation');
-    expect(fixture.nativeElement.querySelector('#staffNavigation a[routerLink="/appointmentlist"]'))
+    expect(fixture.nativeElement.querySelector('#staffNavigation a[href="/appointmentlist"]'))
       .not.toBeNull();
     expect(fixture.nativeElement.textContent).toContain('Ada Lovelace');
     expect(fixture.nativeElement.textContent).toContain('Cardiology');

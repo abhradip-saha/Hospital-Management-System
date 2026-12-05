@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AppointmentClass } from '../class/appointment.class';
+import { navigateWithHandling } from '../navigation';
 import { AppointmentService } from '../service/appointment.service';
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -16,6 +17,7 @@ export class CreateAppointmmentComponent {
   isEditMode = false;
   isLoading = false;
   isSaving = false;
+  saveCompleted = false;
   appointmentLoaded = false;
   private appointmentId: string | null = null;
 
@@ -40,8 +42,23 @@ export class CreateAppointmmentComponent {
       return;
     }
 
+    this.loadAppointment(idParam);
+  }
+
+  retryLoadAppointment(): void {
+    if (this.appointmentId === null) {
+      this.errorMessage = 'An appointment ID is required to load this appointment.';
+      return;
+    }
+
+    this.loadAppointment(this.appointmentId);
+  }
+
+  private loadAppointment(id: string): void {
+    this.errorMessage = null;
+    this.appointmentLoaded = false;
     this.isLoading = true;
-    this.appointmentService.getAppointmentById(idParam).subscribe({
+    this.appointmentService.getAppointmentById(id).subscribe({
       next: (appointment) => {
         this.appointment = appointment;
         this.appointmentLoaded = true;
@@ -78,23 +95,12 @@ export class CreateAppointmmentComponent {
   }
 
   saveAppointment(): void {
+    if (this.isSaving || this.saveCompleted) {
+      return;
+    }
+
     this.errorMessage = null;
     this.isSaving = true;
-    const handleSuccess = (data: AppointmentClass) => {
-      console.log(this.isEditMode ? 'Appointment updated:' : 'Appointment created:', data);
-      this.isSaving = false;
-      this.goToAppointment();
-    };
-    const handleError = (error: unknown) => {
-      console.error(`Failed to ${this.isEditMode ? 'update' : 'create'} appointment:`, error);
-      const status = error instanceof HttpErrorResponse ? error.status : null;
-      this.errorMessage = status === 404
-        ? 'Appointment not found.'
-        : status === 400
-          ? 'Invalid appointment ID.'
-          : `Unable to ${this.isEditMode ? 'update' : 'create'} the appointment. Please try again.`;
-      this.isSaving = false;
-    };
 
     if (this.isEditMode) {
       if (this.appointmentId === null) {
@@ -104,16 +110,43 @@ export class CreateAppointmmentComponent {
       }
 
       this.appointmentService.updateAppointment(this.appointmentId, this.appointment).subscribe({
-        next: handleSuccess,
-        error: handleError,
+        next: (appointment) => this.handleSaveSuccess('update', appointment),
+        error: (error: unknown) => this.handleSaveError(error, 'update'),
       });
       return;
     }
 
     this.appointmentService.createAppointment(this.appointment).subscribe({
-      next: handleSuccess,
-      error: handleError,
+      next: (appointment) => this.handleSaveSuccess('create', appointment),
+      error: (error: unknown) => this.handleSaveError(error, 'create'),
     });
+  }
+
+  private handleSaveSuccess(action: 'create' | 'update', appointment: AppointmentClass): void {
+    console.log(action === 'create' ? 'Appointment created:' : 'Appointment updated:', appointment);
+    this.isSaving = false;
+    this.saveCompleted = true;
+    this.errorMessage = null;
+    this.goToAppointment();
+  }
+
+  private handleSaveError(error: unknown, action: 'create' | 'update'): void {
+    console.error(`Failed to ${action} appointment:`, error);
+    const status = error instanceof HttpErrorResponse ? error.status : null;
+    this.errorMessage = status === 404
+      ? action === 'update'
+        ? 'Appointment not found.'
+        : 'The appointment creation endpoint was not found.'
+      : status === 400
+        ? action === 'update'
+          ? 'The appointment update request was rejected. Check the ID and entered values.'
+          : 'Appointment details were rejected. Check the entered values and try again.'
+        : status === 0
+          ? `Could not reach the server while trying to ${action} the appointment. Check your connection and try again.`
+          : status !== null && status >= 500
+            ? `The server could not ${action} the appointment. Please try again later.`
+            : `Unable to ${action} the appointment. Please try again.`;
+    this.isSaving = false;
   }
 
   onSubmit(): void {
@@ -121,6 +154,15 @@ export class CreateAppointmmentComponent {
   }
 
   goToAppointment(): void {
-    this.router.navigate(['/appointmentlist']);
+    this.errorMessage = null;
+    navigateWithHandling(this.router, ['/appointmentlist'], (reason, error) => {
+      if (reason === 'cancelled') {
+        this.errorMessage = 'Appointment saved, but navigation to the appointment list was cancelled.';
+        return;
+      }
+
+      console.error('Failed to navigate after saving appointment:', error);
+      this.errorMessage = 'Appointment saved, but could not navigate to the appointment list.';
+    });
   }
 }

@@ -11,11 +11,20 @@
   </div>
 
   @if (errorMessage) {
-    <div class="alert alert-danger" role="alert">{{ errorMessage }}</div>
+    <div class="alert alert-danger" role="alert">
+      <p class="mb-2">{{ errorMessage }}</p>
+      @if (patientId !== null && !isLoading) {
+        <button type="button" class="btn btn-outline-danger" [disabled]="isLoading" (click)="retryLoadPatient()">Retry</button>
+      }
+    </div>
   }
   @if (isLoading) {
     <div class="alert alert-info" role="status">Loading patient...</div>
   }
+  @if (navigationErrorMessage) {
+    <div class="alert alert-danger" role="alert">{{ navigationErrorMessage }}</div>
+  }
+  <button type="button" class="btn btn-secondary mb-3 back-button" (click)="goToDoctorDashboard()">Back</button>
   @if (!isLoading && !errorMessage) {
     <section class="card shadow-sm">
       <div class="card-body">
@@ -37,7 +46,6 @@
         </dl>
       </div>
     </section>
-    <button type="button" class="btn btn-secondary mt-3 back-button" (click)="goToDoctorDashboard()">Back</button>
   }
   
 </main>

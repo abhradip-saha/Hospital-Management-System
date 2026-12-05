@@ -2,6 +2,7 @@ import { Component, computed, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AppointmentService } from '../service/appointment.service';
 import { AppointmentClass } from '../class/appointment.class';
+import { navigateWithHandling } from '../navigation';
 import { Router } from '@angular/router';
 
 @Component({
@@ -34,6 +35,9 @@ export class Appointment {
     });
   });
   actionErrorMessage = '';
+  loadErrorMessage = '';
+  isLoading = false;
+  deletingId: string | null = null;
 
   constructor(private appointmentService: AppointmentService, private router: Router) {}
 
@@ -41,8 +45,19 @@ export class Appointment {
     this.getAppointments();
   }
   getAppointments() {
-    this.appointmentService.getAllAppointments().subscribe((data) => {
-      this.appointments.set(data);
+    this.isLoading = true;
+    this.loadErrorMessage = '';
+    this.appointmentService.getAllAppointments().subscribe({
+      next: (data) => {
+        this.appointments.set(data);
+        this.actionErrorMessage = '';
+        this.isLoading = false;
+      },
+      error: (error: unknown) => {
+        console.error('Failed to load appointments:', error);
+        this.loadErrorMessage = 'Unable to load appointments. Please try again.';
+        this.isLoading = false;
+      },
     });
   }
 
@@ -57,7 +72,14 @@ export class Appointment {
     }
 
     this.actionErrorMessage = '';
-    this.router.navigate(['/edit-appointment', appointment.id], {
+    navigateWithHandling(this.router, ['/edit-appointment', appointment.id], (reason, error) => {
+      if (reason === 'error') {
+        console.error('Failed to open appointment editor:', error);
+      }
+      this.actionErrorMessage = reason === 'cancelled'
+        ? 'Opening the appointment editor was cancelled.'
+        : 'Unable to open the appointment editor. Please try again.';
+    }, {
       state: { appointment },
     });
   }
@@ -69,10 +91,15 @@ export class Appointment {
     }
 
     this.actionErrorMessage = '';
+    this.deletingId = id;
     this.appointmentService.deleteAppointment(id).subscribe({
-      next: () => this.getAppointments(),
+      next: () => {
+        this.deletingId = null;
+        this.getAppointments();
+      },
       error: (error: unknown) => {
         console.error('Failed to delete appointment:', error);
+        this.deletingId = null;
         this.actionErrorMessage =
           error instanceof HttpErrorResponse && error.status === 404
             ? 'Appointment not found.'

@@ -35,6 +35,12 @@
   @if (actionErrorMessage) {
     <div class="alert alert-danger" role="alert">{{ actionErrorMessage }}</div>
   }
+  @if (loadErrorMessage) {
+    <div class="alert alert-danger d-flex justify-content-between align-items-center gap-3" role="alert">
+      <span>{{ loadErrorMessage }}</span>
+      <button type="button" class="btn btn-outline-danger" [disabled]="isLoading" (click)="getPatients()">Retry</button>
+    </div>
+  }
 
   <section class="card shadow-sm">
     <div class="card-header bg-white">
@@ -85,13 +91,25 @@
               <td data-label="Action">
                 <div class="action-buttons">
                   <button (click)="updatePatient(patient)" class="btn btn-primary">Update</button>
-                  <button (click)="deletePatient(patient.id)" class="btn btn-danger">Delete</button>
+                  <button (click)="deletePatient(patient.id)" class="btn btn-danger" [disabled]="deletingId !== null">
+                    {{ deletingId === patient.id ? 'Deleting...' : 'Delete' }}
+                  </button>
                 </div>
               </td>
             </tr>
           } @empty {
             <tr>
-              <td colspan="5" class="text-center text-secondary py-4">No patients match the current search or filters.</td>
+              <td colspan="5" class="text-center text-secondary py-4">
+                @if (isLoading) {
+                  <span role="status">Loading patients...</span>
+                } @else if (loadErrorMessage) {
+                  Patients could not be loaded.
+                } @else if (patients().length === 0) {
+                  No patients found.
+                } @else {
+                  No patients match the current search or filters.
+                }
+              </td>
             </tr>
           }
         </tbody>

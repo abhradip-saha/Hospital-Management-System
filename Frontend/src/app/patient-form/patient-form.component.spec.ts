@@ -1,7 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule, ActivatedRoute } from '@angular/router';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { vi } from 'vitest';
 import { Patient } from '../class/patient.class';
 import { PatientService } from '../service/patient.service';
@@ -11,11 +12,22 @@ describe('PatientFormComponent', () => {
   let fixture: ComponentFixture<PatientFormComponent>;
   let component: PatientFormComponent;
   let returnTo: string | null;
+  let patientId: string | null;
   let navigate: ReturnType<typeof vi.fn>;
+  let createPatient: ReturnType<typeof vi.fn>;
+  let updatePatient: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
     returnTo = null;
+    patientId = null;
     navigate = vi.fn().mockResolvedValue(true);
+    const patientService = {
+      createPatient: vi.fn(() => of(new Patient())),
+      getPatientById: vi.fn(() => of(new Patient())),
+      updatePatient: vi.fn(() => of(new Patient())),
+    };
+    createPatient = patientService.createPatient;
+    updatePatient = patientService.updatePatient;
 
     await TestBed.configureTestingModule({
       declarations: [PatientFormComponent],
@@ -23,13 +35,13 @@ describe('PatientFormComponent', () => {
       providers: [
         {
           provide: PatientService,
-          useValue: { createPatient: vi.fn(() => of(new Patient())) },
+          useValue: patientService,
         },
         {
           provide: ActivatedRoute,
           useValue: {
             snapshot: {
-              paramMap: { get: () => null },
+              paramMap: { get: () => patientId },
               queryParamMap: {
                 get: (name: string) => name === 'returnTo' ? returnTo : null,
               },
@@ -59,5 +71,70 @@ describe('PatientFormComponent', () => {
     component.savePatient();
 
     expect(navigate).toHaveBeenCalledWith(['/admin']);
+  });
+
+  it('does not report a missing patient when creation returns 404', () => {
+    createPatient.mockReturnValue(
+      throwError(() => new HttpErrorResponse({ status: 404 })),
+    );
+    fixture.detectChanges();
+
+    component.savePatient();
+
+    expect(component.errorMessage).toBe('The patient creation endpoint was not found.');
+    expect(component.isSaving).toBe(false);
+  });
+
+  it('reports a missing patient when an update returns 404', () => {
+    patientId = '550e8400-e29b-41d4-a716-446655440000';
+    updatePatient.mockReturnValue(
+      throwError(() => new HttpErrorResponse({ status: 404 })),
+    );
+    fixture.detectChanges();
+
+    component.savePatient();
+
+    expect(updatePatient).toHaveBeenCalledWith(patientId, component.patient);
+    expect(component.errorMessage).toBe('Patient not found.');
+    expect(component.isSaving).toBe(false);
+  });
+
+  it('reports navigation rejection after a successful save', async () => {
+    navigate.mockRejectedValue(new Error('Navigation failed'));
+    fixture.detectChanges();
+
+    component.savePatient();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(component.errorMessage).toBe(
+      'Patient saved, but could not navigate back to the dashboard.',
+    );
+    component.savePatient();
+    expect(createPatient).toHaveBeenCalledTimes(1);
+  });
+
+  it('reports cancelled navigation after a successful save', async () => {
+    navigate.mockResolvedValue(false);
+    fixture.detectChanges();
+
+    component.savePatient();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(component.errorMessage).toBe(
+      'Patient saved, but navigation back to the dashboard was cancelled.',
+    );
+  });
+
+  it('handles a synchronous navigation error after a successful save', () => {
+    navigate.mockImplementation(() => {
+      throw new Error('Navigation failed');
+    });
+    fixture.detectChanges();
+
+    component.savePatient();
+
+    expect(component.errorMessage).toBe(
+      'Patient saved, but could not navigate back to the dashboard.',
+    );
   });
 });

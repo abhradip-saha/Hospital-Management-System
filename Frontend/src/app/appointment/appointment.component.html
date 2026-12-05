@@ -35,6 +35,12 @@
   @if (actionErrorMessage) {
     <div class="alert alert-danger" role="alert">{{ actionErrorMessage }}</div>
   }
+  @if (loadErrorMessage) {
+    <div class="alert alert-danger d-flex justify-content-between align-items-center gap-3" role="alert">
+      <span>{{ loadErrorMessage }}</span>
+      <button type="button" class="btn btn-outline-danger" [disabled]="isLoading" (click)="getAppointments()">Retry</button>
+    </div>
+  }
 
   <section class="card shadow-sm">
     <div class="card-header bg-white">
@@ -85,13 +91,25 @@
               <td data-label="Action">
                 <div class="action-buttons">
                   <button (click)="updateAppointment(appointment)" class="btn btn-primary">Update</button>
-                  <button (click)="deleteAppointment(appointment.id)" class="btn btn-danger">Delete</button>
+                  <button (click)="deleteAppointment(appointment.id)" class="btn btn-danger" [disabled]="deletingId !== null">
+                    {{ deletingId === appointment.id ? 'Deleting...' : 'Delete' }}
+                  </button>
                 </div>
               </td>
             </tr>
           } @empty {
             <tr>
-              <td colspan="5" class="text-center text-secondary py-4">No appointments match the current search or filters.</td>
+              <td colspan="5" class="text-center text-secondary py-4">
+                @if (isLoading) {
+                  <span role="status">Loading appointments...</span>
+                } @else if (loadErrorMessage) {
+                  Appointments could not be loaded.
+                } @else if (appointments().length === 0) {
+                  No appointments found.
+                } @else {
+                  No appointments match the current search or filters.
+                }
+              </td>
             </tr>
           }
         </tbody>

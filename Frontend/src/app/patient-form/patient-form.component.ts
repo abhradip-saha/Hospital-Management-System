@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Patient } from '../class/patient.class';
+import { navigateWithHandling } from '../navigation';
 import { PatientService } from '../service/patient.service';
 
 @Component({
@@ -16,6 +17,7 @@ export class PatientFormComponent {
   isEditMode = false;
   isLoading = false;
   isSaving = false;
+  saveCompleted = false;
   patientLoaded = false;
   returnRoute: '/admin' | '/doctor' = '/admin';
   private patientId: string | null = null;
@@ -45,8 +47,23 @@ export class PatientFormComponent {
       return;
     }
 
+    this.loadPatient(idParam);
+  }
+
+  retryLoadPatient(): void {
+    if (this.patientId === null) {
+      this.errorMessage = 'A patient ID is required to load this patient.';
+      return;
+    }
+
+    this.loadPatient(this.patientId);
+  }
+
+  private loadPatient(id: string): void {
+    this.errorMessage = null;
+    this.patientLoaded = false;
     this.isLoading = true;
-    this.patientService.getPatientById(idParam).subscribe({
+    this.patientService.getPatientById(id).subscribe({
       next: (patient) => {
         this.patient = patient;
         this.patientLoaded = true;
@@ -54,12 +71,7 @@ export class PatientFormComponent {
       },
       error: (error: unknown) => {
         console.error('Failed to load patient:', error);
-        const status = error instanceof HttpErrorResponse ? error.status : null;
-        this.errorMessage = status === 404
-          ? 'Patient not found.'
-          : status === 400
-            ? 'Invalid patient ID.'
-            : 'Unable to load the patient. Please try again.';
+        this.errorMessage = this.getLoadErrorMessage(error);
         this.isLoading = false;
       },
     });
@@ -89,24 +101,12 @@ export class PatientFormComponent {
   }
 
   savePatient(): void {
+    if (this.isSaving || this.saveCompleted) {
+      return;
+    }
+
     this.errorMessage = null;
     this.isSaving = true;
-    const handleSuccess = (patient: Patient) => {
-      console.log(this.isEditMode ? 'Patient updated:' : 'Patient created:', patient);
-      this.isSaving = false;
-      this.goToPatientList();
-    };
-    const handleError = (error: unknown) => {
-      console.error(`Failed to ${this.isEditMode ? 'update' : 'create'} patient:`, error);
-      const status = error instanceof HttpErrorResponse ? error.status : null;
-      this.errorMessage = status === 404
-        ? 'Patient not found.'
-        : status === 400
-          ? 'Invalid patient ID.'
-          : `Unable to ${this.isEditMode ? 'update' : 'create'} the patient. Please try again.`;
-      this.isSaving = false;
-    };
-
     if (this.isEditMode) {
       if (this.patientId === null) {
         this.errorMessage = 'A patient ID is required to update this patient.';
@@ -115,19 +115,119 @@ export class PatientFormComponent {
       }
 
       this.patientService.updatePatient(this.patientId, this.patient).subscribe({
-        next: handleSuccess,
-        error: handleError,
+        next: (patient) => this.handleSaveSuccess('update', patient),
+        error: (error: unknown) => this.handleUpdateError(error),
       });
       return;
     }
 
     this.patientService.createPatient(this.patient).subscribe({
-      next: handleSuccess,
-      error: handleError,
+      next: (patient) => this.handleSaveSuccess('create', patient),
+      error: (error: unknown) => this.handleCreateError(error),
     });
   }
 
+  private handleSaveSuccess(action: 'create' | 'update', patient: Patient): void {
+    console.log(action === 'create' ? 'Patient created:' : 'Patient updated:', patient);
+    this.isSaving = false;
+    this.saveCompleted = true;
+    this.errorMessage = null;
+    this.goToPatientList();
+  }
+
+  private handleCreateError(error: unknown): void {
+    console.error('Failed to create patient:', error);
+    const status = error instanceof HttpErrorResponse ? error.status : null;
+    switch (status) {
+      case 0:
+        this.errorMessage = 'Could not reach the server while creating the patient. Check your connection and try again.';
+        break;
+      case 400:
+        this.errorMessage = 'Patient details were rejected. Check the entered values and try again.';
+        break;
+      case 401:
+        this.errorMessage = 'Sign in before creating a patient.';
+        break;
+      case 403:
+        this.errorMessage = 'You do not have permission to create a patient.';
+        break;
+      case 404:
+        this.errorMessage = 'The patient creation endpoint was not found.';
+        break;
+      case 409:
+        this.errorMessage = 'The patient could not be created because of a data conflict.';
+        break;
+      default:
+        this.errorMessage = status !== null && status >= 500
+          ? 'The server could not create the patient. Please try again later.'
+          : 'Unable to create the patient. Please try again.';
+    }
+    this.isSaving = false;
+  }
+
+  private handleUpdateError(error: unknown): void {
+    console.error('Failed to update patient:', error);
+    const status = error instanceof HttpErrorResponse ? error.status : null;
+    switch (status) {
+      case 0:
+        this.errorMessage = 'Could not reach the server while updating the patient. Check your connection and try again.';
+        break;
+      case 400:
+        this.errorMessage = 'The patient update request was rejected. Check the ID and entered values.';
+        break;
+      case 401:
+        this.errorMessage = 'Sign in before updating a patient.';
+        break;
+      case 403:
+        this.errorMessage = 'You do not have permission to update this patient.';
+        break;
+      case 404:
+        this.errorMessage = 'Patient not found.';
+        break;
+      case 409:
+        this.errorMessage = 'The patient could not be updated because of a data conflict.';
+        break;
+      default:
+        this.errorMessage = status !== null && status >= 500
+          ? 'The server could not update the patient. Please try again later.'
+          : 'Unable to update the patient. Please try again.';
+    }
+    this.isSaving = false;
+  }
+
+  private getLoadErrorMessage(error: unknown): string {
+    if (!(error instanceof HttpErrorResponse)) {
+      return 'Unable to load the patient. Please try again.';
+    }
+
+    switch (error.status) {
+      case 0:
+        return 'Could not reach the server while loading the patient. Check your connection and try again.';
+      case 400:
+        return 'Invalid patient ID.';
+      case 401:
+        return 'Sign in before loading this patient.';
+      case 403:
+        return 'You do not have permission to view this patient.';
+      case 404:
+        return 'Patient not found.';
+      default:
+        return error.status >= 500
+          ? 'The server could not load the patient. Please try again later.'
+          : 'Unable to load the patient. Please try again.';
+    }
+  }
+
   goToPatientList(): void {
-    this.router.navigate([this.returnRoute]);
+    this.errorMessage = null;
+    navigateWithHandling(this.router, [this.returnRoute], (reason, error) => {
+      if (reason === 'cancelled') {
+        this.errorMessage = 'Patient saved, but navigation back to the dashboard was cancelled.';
+        return;
+      }
+
+      console.error('Failed to navigate after saving patient:', error);
+      this.errorMessage = 'Patient saved, but could not navigate back to the dashboard.';
+    });
   }
 }

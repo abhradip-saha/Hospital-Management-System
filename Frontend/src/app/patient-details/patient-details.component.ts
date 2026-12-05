@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Patient } from '../class/patient.class';
+import { navigateWithHandling } from '../navigation';
 import { PatientService } from '../service/patient.service';
 
 @Component({
@@ -13,7 +14,9 @@ import { PatientService } from '../service/patient.service';
 export class PatientDetailsComponent {
   patient: Patient = new Patient();
   errorMessage = '';
+  navigationErrorMessage = '';
   isLoading = true;
+  patientId: string | null = null;
 
   constructor(
     private route: ActivatedRoute,
@@ -30,6 +33,7 @@ export class PatientDetailsComponent {
       return;
     }
 
+    this.patientId = idParam;
     const navigationPatient: unknown = window.history.state?.patient;
     if (this.isPatientForId(navigationPatient, idParam)) {
       this.patient = navigationPatient;
@@ -37,7 +41,22 @@ export class PatientDetailsComponent {
       return;
     }
 
-    this.patientService.getPatientById(idParam).subscribe({
+    this.loadPatient(idParam);
+  }
+
+  retryLoadPatient(): void {
+    if (this.patientId === null) {
+      this.errorMessage = 'A patient ID is required to load this patient.';
+      return;
+    }
+
+    this.loadPatient(this.patientId);
+  }
+
+  private loadPatient(id: string): void {
+    this.errorMessage = '';
+    this.isLoading = true;
+    this.patientService.getPatientById(id).subscribe({
       next: (patient) => {
         this.patient = patient;
         this.isLoading = false;
@@ -65,6 +84,14 @@ export class PatientDetailsComponent {
   }
 
   goToDoctorDashboard(): void {
-    this.router.navigate(['/doctor']);
+    this.navigationErrorMessage = '';
+    navigateWithHandling(this.router, ['/doctor'], (reason, error) => {
+      if (reason === 'error') {
+        console.error('Failed to return to the doctor dashboard:', error);
+      }
+      this.navigationErrorMessage = reason === 'cancelled'
+        ? 'Returning to the doctor dashboard was cancelled.'
+        : 'Unable to return to the doctor dashboard. Please try again.';
+    });
   }
 }

@@ -1,6 +1,8 @@
 import { Component, computed, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { MedicineService } from '../service/medicine.service';
 import { MedicineClass } from '../class/medicine.class';
+import { navigateWithHandling } from '../navigation';
 import { Router } from '@angular/router';
 
 @Component({
@@ -31,6 +33,9 @@ export class MedicinelistComponent {
     });
   });
   actionErrorMessage = '';
+  loadErrorMessage = '';
+  isLoading = false;
+  deletingId: string | null = null;
 
   constructor(
     private medicineService: MedicineService,
@@ -43,8 +48,19 @@ export class MedicinelistComponent {
 
 
   getMedicine(){
-    this.medicineService.getMedicines().subscribe((data) => {
-      this.medicines.set(data);
+    this.isLoading = true;
+    this.loadErrorMessage = '';
+    this.medicineService.getMedicines().subscribe({
+      next: (data) => {
+        this.medicines.set(data);
+        this.actionErrorMessage = '';
+        this.isLoading = false;
+      },
+      error: (error: unknown) => {
+        console.error('Failed to load medicines:', error);
+        this.loadErrorMessage = 'Unable to load medicines. Please try again.';
+        this.isLoading = false;
+      },
     });
   }
 
@@ -60,7 +76,14 @@ export class MedicinelistComponent {
     }
 
     this.actionErrorMessage = '';
-    this.router.navigate(['/edit-medicine', medicine.id], {
+    navigateWithHandling(this.router, ['/edit-medicine', medicine.id], (reason, error) => {
+      if (reason === 'error') {
+        console.error('Failed to open medicine editor:', error);
+      }
+      this.actionErrorMessage = reason === 'cancelled'
+        ? 'Opening the medicine editor was cancelled.'
+        : 'Unable to open the medicine editor. Please try again.';
+    }, {
       state: { medicine },
     });
   }
@@ -72,11 +95,19 @@ export class MedicinelistComponent {
     }
 
     this.actionErrorMessage = '';
+    this.deletingId = id;
     this.medicineService.deleteMedicine(id).subscribe({
-      next: () => this.getMedicine(),
+      next: () => {
+        this.deletingId = null;
+        this.getMedicine();
+      },
       error: (error: unknown) => {
         console.error('Failed to delete medicine:', error);
-        this.actionErrorMessage = 'Unable to delete the medicine. Please try again.';
+        this.deletingId = null;
+        this.actionErrorMessage =
+          error instanceof HttpErrorResponse && error.status === 404
+            ? 'Medicine not found.'
+            : 'Unable to delete the medicine. Please try again.';
       },
     });
   }

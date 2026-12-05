@@ -8,7 +8,18 @@
 <div class="container">
   <h2 class="text-center mt-3">{{ isEditMode ? 'Update Patient' : 'Add New Patient' }}</h2>
   @if (errorMessage) {
-    <div class="alert alert-danger" role="alert">{{ errorMessage }}</div>
+    <div class="alert alert-danger" role="alert">
+      <p class="mb-2">{{ errorMessage }}</p>
+      @if (isEditMode && !patientLoaded && !isLoading) {
+        <div class="d-flex gap-2">
+          <button type="button" class="btn btn-outline-danger" [disabled]="isLoading" (click)="retryLoadPatient()">Retry</button>
+          <button type="button" class="btn btn-secondary" [routerLink]="returnRoute">Cancel</button>
+        </div>
+      }
+      @if (saveCompleted) {
+        <button type="button" class="btn btn-outline-danger" (click)="goToPatientList()">Return to dashboard</button>
+      }
+    </div>
   }
   @if (isLoading) {
     <div class="alert alert-info" role="status">Loading patient...</div>
@@ -44,8 +55,8 @@
         <input id="urgency" type="text" class="form-control" [(ngModel)]="patient.urgency" name="urgency" required />
       </div>
       <div class="d-flex gap-2 mt-3">
-        <button type="submit" class="btn btn-success" [disabled]="isSaving">
-          {{ isSaving ? 'Saving...' : (isEditMode ? 'Update' : 'Submit') }}
+        <button type="submit" class="btn btn-success" [disabled]="isSaving || saveCompleted">
+          {{ isSaving ? 'Saving...' : saveCompleted ? 'Saved' : (isEditMode ? 'Update' : 'Submit') }}
         </button>
         <button type="button" class="btn btn-secondary" [routerLink]="returnRoute">Cancel</button>
       </div>

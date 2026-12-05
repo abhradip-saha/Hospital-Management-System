@@ -1,5 +1,7 @@
 import { Component, computed, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Patient } from '../class/patient.class';
+import { navigateWithHandling } from '../navigation';
 import { PatientService } from '../service/patient.service';
 import { Router } from '@angular/router';
 import { AdminAuthService } from '../service/admin-auth.service';
@@ -35,6 +37,9 @@ export class Admindash {
   });
 
   actionErrorMessage = '';
+  loadErrorMessage = '';
+  isLoading = false;
+  deletingId: string | null = null;
 
   constructor(
     private patientService: PatientService,
@@ -47,8 +52,19 @@ export class Admindash {
   }
 
   getPatients(): void {
-    this.patientService.getPatientList().subscribe((data) => {
-      this.patients.set(data);
+    this.isLoading = true;
+    this.loadErrorMessage = '';
+    this.patientService.getPatientList().subscribe({
+      next: (data) => {
+        this.patients.set(data);
+        this.actionErrorMessage = '';
+        this.isLoading = false;
+      },
+      error: (error: unknown) => {
+        console.error('Failed to load patients:', error);
+        this.loadErrorMessage = 'Unable to load patients. Please try again.';
+        this.isLoading = false;
+      },
     });
   }
 
@@ -64,7 +80,14 @@ export class Admindash {
     }
 
     this.actionErrorMessage = '';
-    this.router.navigate(['/edit-patient', patient.id], {
+    navigateWithHandling(this.router, ['/edit-patient', patient.id], (reason, error) => {
+      if (reason === 'error') {
+        console.error('Failed to open patient editor:', error);
+      }
+      this.actionErrorMessage = reason === 'cancelled'
+        ? 'Opening the patient editor was cancelled.'
+        : 'Unable to open the patient editor. Please try again.';
+    }, {
       state: { patient },
     });
   }
@@ -76,11 +99,19 @@ export class Admindash {
     }
 
     this.actionErrorMessage = '';
+    this.deletingId = id;
     this.patientService.deletePatient(id).subscribe({
-      next: () => this.getPatients(),
+      next: () => {
+        this.deletingId = null;
+        this.getPatients();
+      },
       error: (error: unknown) => {
         console.error('Failed to delete patient:', error);
-        this.actionErrorMessage = 'Unable to delete the patient. Please try again.';
+        this.deletingId = null;
+        this.actionErrorMessage =
+          error instanceof HttpErrorResponse && error.status === 404
+            ? 'Patient not found.'
+            : 'Unable to delete the patient. Please try again.';
       },
     });
   }

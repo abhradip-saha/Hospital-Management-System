@@ -34,7 +34,9 @@ public interface AppointmentsRepository extends JpaRepository<Appointment, UUID>
 
     Optional<Appointment> findByIdAndPatientUsername(UUID id, String patientUsername);
 
-    boolean existsByPatientUsernameIgnoreCase(String patientUsername);
+    @Modifying
+    @Query("delete from Appointment appointment where appointment.patientUsername = :patientUsername")
+    int deleteAllByPatientUsername(@Param("patientUsername") String patientUsername);
 
     @Modifying
     @Query("update Appointment appointment set appointment.fees = :fees where appointment.doctor.id = :doctorId")

@@ -26,6 +26,10 @@ export class AppointmentService {
 
   bookAppointment(request: {
     doctorId: string;
+    name: string;
+    age: number;
+    blood: string;
+    phoneNumber: string;
     symptoms: string;
     urgency: string;
     appointmentDate: string;

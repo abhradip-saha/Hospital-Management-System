@@ -61,6 +61,21 @@ home page and use the separate patient login.
 
 Hibernate updates the schema on startup.
 
+### Existing database migration for patient accounts
+
+Patient accounts add the `PATIENT` value to `user_accounts.user_role`. Existing
+MySQL databases may have a shorter or `ENUM` role column that does not accept
+that value; Hibernate's schema update does not reliably widen it. Back up the
+database, then run this statement once in the `hospital_management_system`
+schema before registering patients:
+
+```sql
+ALTER TABLE user_accounts MODIFY COLUMN user_role VARCHAR(16) NOT NULL;
+```
+
+This preserves existing role values while allowing `PATIENT`. Fresh databases
+created from the current entity mapping already use a 16-character role column.
+
 ### Existing database migration for appointment patient names
 
 Appointments now store the patient name in the `booked_by` text column instead

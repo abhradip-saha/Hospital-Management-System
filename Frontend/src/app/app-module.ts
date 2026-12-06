@@ -28,6 +28,8 @@ import { PatientSignupComponent } from './patient-signup/patient-signup.componen
 import { PatientPortalComponent } from './patient-portal/patient-portal.component';
 import { PatientBookingComponent } from './patient-booking/patient-booking.component';
 import { PatientLoginComponent } from './patient-login/patient-login.component';
+import { PatientProfileEditComponent } from './patient-profile-edit/patient-profile-edit.component';
+import { PatientDoctorDirectoryComponent } from './patient-doctor-directory/patient-doctor-directory.component';
 
 @NgModule({
   declarations: [
@@ -49,6 +51,8 @@ import { PatientLoginComponent } from './patient-login/patient-login.component';
     PatientPortalComponent,
     PatientBookingComponent,
     PatientLoginComponent,
+    PatientProfileEditComponent,
+    PatientDoctorDirectoryComponent,
   ],
   imports: [BrowserModule, AppRoutingModule, HttpClientModule, FormsModule],
   providers: [

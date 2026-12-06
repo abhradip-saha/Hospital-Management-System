@@ -41,6 +41,7 @@ describe('HomeComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('Login');
     expect(fixture.nativeElement.textContent).not.toContain('Staff Login');
     expect(fixture.nativeElement.textContent).not.toContain('Logout');
+    expect(fixture.nativeElement.querySelector('a[routerLink="/patient-signup"]')).toBeNull();
   });
 
   it('shows the dashboard and logout controls when signed in', () => {

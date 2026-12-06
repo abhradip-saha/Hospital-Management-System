@@ -34,21 +34,39 @@
       </div>
     </section>
   } @else if (profile) {
-    <form #bookingForm="ngForm" class="card shadow-sm" (ngSubmit)="bookAppointment()">
+    <form #bookingForm="ngForm" class="card shadow-sm" autocomplete="off" (ngSubmit)="bookAppointment()">
       <div class="card-body p-4">
         <h2 class="h5 mb-3">Patient details</h2>
         <div class="row g-3 mb-4">
           <div class="col-md-4">
             <label class="form-label" for="patient-name">Patient name</label>
-            <input id="patient-name" class="form-control" [value]="profile.name" readonly />
+            <input id="patient-name" class="form-control" name="patientName"
+              [(ngModel)]="patientName" maxlength="255" autocomplete="off" required />
           </div>
           <div class="col-md-4">
             <label class="form-label" for="patient-age">Age</label>
-            <input id="patient-age" class="form-control" type="number" [value]="profile.age" readonly />
+            <input id="patient-age" class="form-control" type="number" name="patientAge"
+              [(ngModel)]="patientAge" min="0" step="1" required />
           </div>
           <div class="col-md-4">
             <label class="form-label" for="patient-phone">Phone number</label>
-            <input id="patient-phone" class="form-control" type="tel" [value]="profile.phoneNumber" readonly />
+            <input id="patient-phone" class="form-control" type="tel" name="patientPhoneNumber"
+              [(ngModel)]="patientPhoneNumber" pattern="\+[1-9][0-9]{1,14}" maxlength="16"
+              placeholder="+14155552671" autocomplete="off" required />
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="blood">Blood group</label>
+            <select id="blood" class="form-select" name="blood" [(ngModel)]="blood" required>
+              <option value="" disabled>Select a blood group</option>
+              <option value="A+">A+</option>
+              <option value="A-">A-</option>
+              <option value="B+">B+</option>
+              <option value="B-">B-</option>
+              <option value="AB+">AB+</option>
+              <option value="AB-">AB-</option>
+              <option value="O+">O+</option>
+              <option value="O-">O-</option>
+            </select>
           </div>
         </div>
 
@@ -65,7 +83,7 @@
         <div class="row g-3 mb-3">
           <div class="col-md-6">
             <label class="form-label" for="doctor-fee">Doctor fee</label>
-            <input id="doctor-fee" class="form-control" [value]="selectedDoctor?.doctorFee ?? ''" readonly />
+            <input id="doctor-fee" class="form-control" [value]="selectedDoctor?.doctorFee ?? ''" disabled />
           </div>
           <div class="col-md-6">
             <label class="form-label" for="urgency">Urgency</label>
@@ -88,10 +106,13 @@
             [(ngModel)]="appointmentDate" [min]="minAppointmentDate" required />
         </div>
         <p class="small text-secondary">The hospital assigns your status and appointment token after you submit.</p>
-        <button class="btn btn-primary" type="submit"
-          [disabled]="bookingForm.invalid || isSubmitting || isLoading || loadError !== '' || doctors.length === 0">
-          {{ isSubmitting ? 'Submitting request...' : 'Submit appointment request' }}
-        </button>
+        <div class="d-flex gap-2">
+          <button class="btn btn-primary" type="submit"
+            [disabled]="bookingForm.invalid || isSubmitting || isLoading || loadError !== '' || doctors.length === 0">
+            {{ isSubmitting ? 'Submitting request...' : 'Submit appointment request' }}
+          </button>
+          <button class="btn btn-secondary" type="button" (click)="viewAppointments()">Cancel</button>
+        </div>
       </div>
     </form>
   }

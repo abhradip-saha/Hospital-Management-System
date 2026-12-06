@@ -11,8 +11,10 @@ import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 import tools.jackson.databind.JsonNode;
+import com.Hospital.Management.System.validation.ValidPhoneNumber;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -58,6 +60,10 @@ public class AppointmentController {
             @AuthenticationPrincipal Jwt jwt) {
         return appointmentSchedulingService.createForPatient(
                 request.doctorId(),
+                request.name(),
+                request.age(),
+                request.blood(),
+                request.phoneNumber(),
                 request.symptoms(),
                 request.urgency(),
                 request.appointmentDate(),
@@ -102,15 +108,21 @@ public class AppointmentController {
             @AuthenticationPrincipal Jwt jwt) {
         return (isAdmin(jwt)
                 ? appointmentSchedulingService.updateByAdmin(id, patch)
-                : appointmentSchedulingService.updateByDoctor(
-                        id, patch, getDoctor(jwt).getId()))
+                : isPatient(jwt)
+                        ? appointmentSchedulingService.updateByPatient(id, patch, jwt.getSubject())
+                        : appointmentSchedulingService.updateByDoctor(
+                                id, patch, getDoctor(jwt).getId()))
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 
     @DeleteMapping("/delete/{id}")
-    public ResponseEntity<Map<String,Boolean>> deleteAppointment(@PathVariable UUID id) {
-        return appointmentRepository.findById(id)
+    public ResponseEntity<Map<String, Boolean>> deleteAppointment(
+            @PathVariable UUID id,
+            @AuthenticationPrincipal Jwt jwt) {
+        return (isAdmin(jwt)
+                ? appointmentRepository.findById(id)
+                : appointmentRepository.findByIdAndPatientUsername(id, jwt.getSubject()))
                 .map(appointment -> {
                     appointmentRepository.delete(appointment);
                     Map<String, Boolean> response = new HashMap<>();
@@ -139,6 +151,19 @@ public class AppointmentController {
     public record PatientBookingRequest(
             @NotNull(message = "A doctor is required.")
             UUID doctorId,
+            @NotBlank(message = "Patient name is required.")
+            @Size(max = 255, message = "Patient name must be 255 characters or fewer.")
+            String name,
+            @NotNull(message = "Age is required.")
+            @PositiveOrZero(message = "Age must be zero or more.")
+            Integer age,
+            @NotBlank(message = "Blood group is required.")
+            @Pattern(regexp = "^(A|B|AB|O)[+-]$", message = "Select a valid blood group.")
+            String blood,
+            @NotBlank(message = "Phone number is required.")
+            @Size(max = 16, message = "Phone number must be in E.164 format.")
+            @ValidPhoneNumber
+            String phoneNumber,
             @NotBlank(message = "Symptoms are required.")
             @Size(max = 255, message = "Symptoms must be 255 characters or fewer.")
             String symptoms,

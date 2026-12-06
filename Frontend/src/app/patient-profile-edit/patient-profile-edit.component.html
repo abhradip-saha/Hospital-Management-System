@@ -1,0 +1,86 @@
+<app-staff-navbar (logoutRequested)="logout()"></app-staff-navbar>
+
+<main class="container py-4">
+  <header class="mb-4">
+    <h1 class="h2 mb-1">Edit my profile</h1>
+    <p class="text-secondary mb-0">Update your contact and patient details.</p>
+  </header>
+
+  @if (errorMessage) {
+    <div class="alert alert-danger d-flex justify-content-between align-items-center gap-3" role="alert">
+      <span>{{ errorMessage }}</span>
+      @if (profile === null && !isLoading) {
+        <button type="button" class="btn btn-outline-danger" [disabled]="isLoading" (click)="loadProfile()">Retry</button>
+      }
+      @if (saveCompleted) {
+        <a class="btn btn-outline-danger" routerLink="/patient">Return to my profile</a>
+      }
+    </div>
+  }
+
+  @if (isLoading) {
+    <div class="alert alert-info" role="status">Loading your profile...</div>
+  } @else if (profile) {
+    <form #profileForm="ngForm" class="form-card" autocomplete="off" (ngSubmit)="saveProfile()">
+      <div class="form-group">
+        <label for="profile-name">Name:</label>
+        <input id="profile-name" type="text" class="form-control" [(ngModel)]="profile.name"
+          name="name" maxlength="255" autocomplete="off" required />
+      </div>
+      <div class="form-group">
+        <label for="profile-username">Username:</label>
+        <input id="profile-username" type="text" class="form-control" [value]="profile.username" disabled />
+      </div>
+      <div class="form-group">
+        <label for="profile-email">Email (optional):</label>
+        <input id="profile-email" type="email" email class="form-control" [(ngModel)]="profile.email"
+          name="email" maxlength="254" autocomplete="off" />
+      </div>
+      <div class="form-group">
+        <label for="phoneCountry">Country:</label>
+        <select id="phoneCountry" class="form-select" [ngModel]="phoneCountry"
+          (ngModelChange)="onPhoneCountryChange($event)" name="phoneCountry" autocomplete="off" required>
+          @for (country of phoneCountries; track country.code) {
+            <option [value]="country.code">{{ country.flag }} {{ country.name }} ({{ country.callingCode }})</option>
+          }
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="profile-phone">Phone number:</label>
+        <input id="profile-phone" type="tel" class="form-control" [ngModel]="profile.phoneNumber"
+          (ngModelChange)="onPhoneNumberChange($event)" name="phoneNumber" autocomplete="off"
+          inputmode="tel" maxlength="30" placeholder="Enter phone number"
+          [attr.aria-invalid]="phoneNumberError ? 'true' : null" aria-describedby="profile-phone-error" required />
+        @if (phoneNumberError) {
+          <div id="profile-phone-error" class="text-danger mt-1" role="alert">{{ phoneNumberError }}</div>
+        }
+      </div>
+      <div class="form-group">
+        <label for="profile-age">Age:</label>
+        <input id="profile-age" type="number" min="0" step="1" class="form-control"
+          [(ngModel)]="profile.age" name="age" required />
+      </div>
+      <div class="form-group">
+        <label for="profile-blood">Blood Group:</label>
+        <select id="profile-blood" class="form-select" [(ngModel)]="profile.blood" name="blood" required>
+          <option value="" disabled>Select a blood group</option>
+          <option value="A+">A+</option>
+          <option value="A-">A-</option>
+          <option value="B+">B+</option>
+          <option value="B-">B-</option>
+          <option value="AB+">AB+</option>
+          <option value="AB-">AB-</option>
+          <option value="O+">O+</option>
+          <option value="O-">O-</option>
+        </select>
+      </div>
+      <div class="d-flex gap-2 mt-3">
+        <button type="submit" class="btn btn-primary"
+          [disabled]="isSaving || saveCompleted || profileForm.invalid || profileForm.pristine">
+          {{ isSaving ? 'Saving...' : saveCompleted ? 'Saved' : 'Save profile' }}
+        </button>
+        <a class="btn btn-secondary" routerLink="/patient">Cancel</a>
+      </div>
+    </form>
+  }
+</main>

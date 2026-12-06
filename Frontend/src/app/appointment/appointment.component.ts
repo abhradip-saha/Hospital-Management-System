@@ -85,6 +85,7 @@ export class Appointment {
   }
 
   ngOnInit(): void {
+    this.appointmentDateFilter.set(this.isPatient ? '' : this.today);
     this.getAppointments();
   }
   getAppointments() {
@@ -108,7 +109,11 @@ export class Appointment {
     this.searchTerm.set('');
     this.symptomsFilter.set('');
     this.urgencyFilter.set('');
-    this.appointmentDateFilter.set(this.today);
+    this.appointmentDateFilter.set(this.isPatient ? '' : this.today);
+  }
+
+  clearDateFilter(): void {
+    this.appointmentDateFilter.set('');
   }
   updateAppointment(appointment: AppointmentClass) {
     if (appointment.id === undefined) {

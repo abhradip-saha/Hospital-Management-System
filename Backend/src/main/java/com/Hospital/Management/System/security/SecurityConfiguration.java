@@ -27,6 +27,8 @@ import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.oauth2.server.resource.web.BearerTokenResolver;
+import org.springframework.security.oauth2.server.resource.web.DefaultBearerTokenResolver;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -38,6 +40,15 @@ public class SecurityConfiguration {
     SecurityFilterChain securityFilterChain(
             HttpSecurity http,
             JwtAuthenticationConverter jwtAuthenticationConverter) throws Exception {
+        BearerTokenResolver defaultBearerTokenResolver = new DefaultBearerTokenResolver();
+        BearerTokenResolver bearerTokenResolver = request -> {
+            String requestUri = request.getRequestURI();
+            boolean publicAuthRequest = "POST".equals(request.getMethod())
+                    && (requestUri.endsWith("/api/auth/login")
+                    || requestUri.endsWith("/api/auth/patient-signup"));
+            return publicAuthRequest ? null : defaultBearerTokenResolver.resolve(request);
+        };
+
         return http
                 .csrf(csrf -> csrf.disable())
                 .cors(Customizer.withDefaults())
@@ -51,12 +62,14 @@ public class SecurityConfiguration {
                         .requestMatchers(HttpMethod.POST, "/api/appointments/insert")
                         .hasRole(UserRole.ADMIN.name())
                         .requestMatchers(HttpMethod.PATCH, "/api/appointments/update/**")
-                        .hasAnyRole(UserRole.ADMIN.name(), UserRole.DOCTOR.name())
+                        .hasAnyRole(UserRole.ADMIN.name(), UserRole.DOCTOR.name(), UserRole.PATIENT.name())
                         .requestMatchers(HttpMethod.DELETE, "/api/appointments/delete/**")
-                        .hasRole(UserRole.ADMIN.name())
+                        .hasAnyRole(UserRole.ADMIN.name(), UserRole.PATIENT.name())
                         .requestMatchers("/api/doctors").hasAnyRole(
                                 UserRole.ADMIN.name(), UserRole.DOCTOR.name(), UserRole.PATIENT.name())
                         .requestMatchers(HttpMethod.GET, "/api/patients/me")
+                        .hasRole(UserRole.PATIENT.name())
+                        .requestMatchers(HttpMethod.PATCH, "/api/patients/me")
                         .hasRole(UserRole.PATIENT.name())
                         .requestMatchers("/api/patients", "/api/patients/**", "/api/medicines", "/api/medicines/**")
                         .hasAnyRole(UserRole.ADMIN.name(), UserRole.DOCTOR.name())
@@ -64,6 +77,7 @@ public class SecurityConfiguration {
                         .hasAnyRole(UserRole.ADMIN.name(), UserRole.DOCTOR.name(), UserRole.PATIENT.name())
                         .anyRequest().denyAll())
                 .oauth2ResourceServer(resourceServer -> resourceServer
+                                .bearerTokenResolver(bearerTokenResolver)
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter)))
                 .build();
     }

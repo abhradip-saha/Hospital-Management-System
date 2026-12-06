@@ -68,6 +68,21 @@ describe('Appointment', () => {
     expect(fixture.nativeElement.textContent).toContain('scheduled');
   });
 
+  it('shows patient update and delete actions for their appointments', () => {
+    getRole.mockReturnValue('PATIENT');
+    component.appointments.set([Object.assign(new AppointmentClass(), {
+      id: 'appointment-id',
+      patientName: 'Taylor',
+      appointmentDate: component.today,
+      appointmentStatus: 'pending',
+    })]);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('a[routerLink="/patient/book-appointment"]')).not.toBeNull();
+    expect(fixture.nativeElement.textContent).toContain('Update');
+    expect(fixture.nativeElement.textContent).toContain('Delete');
+  });
+
   it('shows an empty state instead of an empty table for admins', () => {
     fixture.detectChanges();
 
@@ -104,5 +119,24 @@ describe('Appointment', () => {
     component.clearFilters();
 
     expect(component.appointmentDateFilter()).toBe(component.today);
+  });
+
+  it('shows all dates by default for patients and lets them clear a date filter', () => {
+    getRole.mockReturnValue('PATIENT');
+    component.ngOnInit();
+    fixture.detectChanges();
+
+    expect(component.appointmentDateFilter()).toBe('');
+    expect(fixture.nativeElement.textContent).toContain('Clear date filter');
+    expect((fixture.nativeElement.querySelector('#appointment-date-filter + button') as HTMLButtonElement).disabled)
+      .toBe(true);
+
+    component.appointmentDateFilter.set('2099-01-05');
+    fixture.detectChanges();
+    const clearButton = fixture.nativeElement.querySelector('#appointment-date-filter + button') as HTMLButtonElement;
+    expect(clearButton.disabled).toBe(false);
+
+    clearButton.click();
+    expect(component.appointmentDateFilter()).toBe('');
   });
 });

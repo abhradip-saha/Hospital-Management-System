@@ -24,6 +24,10 @@ function localDateString(): string {
 export class PatientBookingComponent implements OnInit {
   profile: Patient | null = null;
   doctors: DoctorDirectoryEntry[] = [];
+  patientName = '';
+  patientAge: number | null = null;
+  patientPhoneNumber = '';
+  blood = '';
   doctorId = '';
   symptoms = '';
   urgency = '';
@@ -63,6 +67,9 @@ export class PatientBookingComponent implements OnInit {
     this.patientService.getMyProfile().subscribe({
       next: (profile) => {
         this.profile = profile;
+        this.patientName = profile.name;
+        this.patientAge = profile.age;
+        this.patientPhoneNumber = profile.phoneNumber;
         completeLoad();
       },
       error: (error: unknown) => {
@@ -90,9 +97,23 @@ export class PatientBookingComponent implements OnInit {
     }
 
     this.errorMessage = '';
+    if (
+      this.patientName.trim() === '' ||
+      this.patientAge === null ||
+      this.patientPhoneNumber.trim() === '' ||
+      this.blood === ''
+    ) {
+      this.errorMessage = 'Complete the patient details before booking.';
+      return;
+    }
+
     this.isSubmitting = true;
     this.appointmentService.bookAppointment({
       doctorId: this.doctorId,
+      name: this.patientName.trim(),
+      age: this.patientAge,
+      blood: this.blood,
+      phoneNumber: this.patientPhoneNumber.trim(),
       symptoms: this.symptoms.trim(),
       urgency: this.urgency,
       appointmentDate: this.appointmentDate,

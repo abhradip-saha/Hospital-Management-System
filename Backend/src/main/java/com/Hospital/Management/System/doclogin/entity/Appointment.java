@@ -45,6 +45,10 @@ public class Appointment {
     @PositiveOrZero(message = "Age must be zero or more.")
     private Integer age;
 
+    @Pattern(regexp = "^(A|B|AB|O)[+-]$", message = "Select a valid blood group.")
+    @Column(name = "blood_group", length = 3)
+    private String blood;
+
     @NotBlank(message = "Symptoms are required.")
     @Size(max = 255, message = "Symptoms must be 255 characters or fewer.")
     private String symptoms;
@@ -129,6 +133,14 @@ public class Appointment {
 
     public void setAge(Integer age) {
         this.age = age;
+    }
+
+    public String getBlood() {
+        return blood;
+    }
+
+    public void setBlood(String blood) {
+        this.blood = blood;
     }
 
     public String getSymptoms() {
@@ -221,7 +233,7 @@ public class Appointment {
     }
 
     public String getPatientName() {
-        return patientId;
+        return name;
     }
 
     public LocalDate getAppointmentDate() {

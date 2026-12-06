@@ -24,6 +24,10 @@ export class PatientService {
     return this.httpClient.get<Patient>(`${this.baseUrl}/me`);
   }
 
+  updateMyProfile(patient: Partial<Patient>): Observable<Patient> {
+    return this.httpClient.patch<Patient>(`${this.baseUrl}/me`, patient);
+  }
+
   createPatient(patient: Patient): Observable<Patient> {
     return this.httpClient.post<Patient>(`${this.baseUrl}/insert`, patient);
   }

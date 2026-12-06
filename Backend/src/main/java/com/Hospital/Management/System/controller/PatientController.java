@@ -27,8 +27,7 @@ import com.Hospital.Management.System.repository.PatientRepository;
 import com.Hospital.Management.System.repository.UserAccountRepository;
 import com.Hospital.Management.System.security.UserRole;
 import com.Hospital.Management.System.validation.PatchSupport;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
+import org.springframework.transaction.annotation.Transactional;
 
 @CrossOrigin(origins = "${app.cors.allowed-origin}")
 @RestController 
@@ -69,6 +68,19 @@ public class PatientController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    @PatchMapping("/me")
+    public ResponseEntity<Patient> updateMyProfile(
+            @RequestBody JsonNode patch,
+            @AuthenticationPrincipal Jwt jwt) {
+        return patientRepository.findByUsername(jwt.getSubject())
+                .map(patient -> {
+                    patchSupport.merge(patch, patient, Set.of(
+                            "name", "age", "blood", "email", "phoneNumber"));
+                    return ResponseEntity.ok(patientRepository.save(patient));
+                })
+                .orElse(ResponseEntity.notFound().build());
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<Patient> getPatientById(@PathVariable UUID id) {
         return patientRepository.findById(id)
@@ -90,13 +102,11 @@ public class PatientController {
     }
 
     @DeleteMapping("/delete/{id}")
+    @Transactional
     public ResponseEntity<Map<String, Boolean>> deletePatient(@PathVariable UUID id) {
         return patientRepository.findById(id)
                 .map(patient -> {
-                    if (appointmentRepository.existsByPatientUsernameIgnoreCase(patient.getUsername())) {
-                        throw new ResponseStatusException(
-                                HttpStatus.CONFLICT, "Patient has appointments and cannot be deleted.");
-                    }
+                    appointmentRepository.deleteAllByPatientUsername(patient.getUsername());
                     patientRepository.delete(patient);
                     userAccountRepository.findByUsername(patient.getUsername())
                             .filter(account -> account.getRole() == UserRole.PATIENT)

@@ -17,6 +17,8 @@ import { PatientSignupComponent } from './patient-signup/patient-signup.componen
 import { PatientPortalComponent } from './patient-portal/patient-portal.component';
 import { PatientBookingComponent } from './patient-booking/patient-booking.component';
 import { PatientLoginComponent } from './patient-login/patient-login.component';
+import { PatientProfileEditComponent } from './patient-profile-edit/patient-profile-edit.component';
+import { PatientDoctorDirectoryComponent } from './patient-doctor-directory/patient-doctor-directory.component';
 
 const routes: Routes = [
   { path: 'admin/doctors/:id/edit', component: AdminDoctorsComponent, canActivate: [RoleGuardService], data: { roles: ['ADMIN'] } },
@@ -25,7 +27,7 @@ const routes: Routes = [
   { path: 'admin', component: Admindash, canActivate: [RoleGuardService], data: { roles: ['ADMIN'] } },
   { path: 'appointmentlist', component: Appointment, canActivate: [RoleGuardService], data: { roles: ['ADMIN', 'DOCTOR', 'PATIENT'] } },
   { path: 'create-appointment', component: CreateAppointmmentComponent, canActivate: [RoleGuardService], data: { roles: ['ADMIN'] } },
-  { path: 'edit-appointment/:id', component: CreateAppointmmentComponent, canActivate: [RoleGuardService], data: { roles: ['ADMIN', 'DOCTOR'] } },
+  { path: 'edit-appointment/:id', component: CreateAppointmmentComponent, canActivate: [RoleGuardService], data: { roles: ['ADMIN', 'DOCTOR', 'PATIENT'] } },
   { path: 'create-patient', component: PatientFormComponent, canActivate: [RoleGuardService], data: { roles: ['ADMIN', 'DOCTOR'] } },
   { path: 'edit-patient/:id', component: PatientFormComponent, canActivate: [RoleGuardService], data: { roles: ['ADMIN', 'DOCTOR'] } },
   { path: 'view-patient/:id', component: PatientDetailsComponent, canActivate: [RoleGuardService], data: { roles: ['ADMIN', 'DOCTOR'] } },
@@ -38,6 +40,8 @@ const routes: Routes = [
   { path: 'login', component: LoginComponent },
   { path: 'patient-login', component: PatientLoginComponent },
   { path: 'patient-signup', component: PatientSignupComponent },
+  { path: 'patient/edit-profile', component: PatientProfileEditComponent, canActivate: [RoleGuardService], data: { roles: ['PATIENT'] } },
+  { path: 'patient/doctors', component: PatientDoctorDirectoryComponent, canActivate: [RoleGuardService], data: { roles: ['PATIENT'] } },
   { path: 'patient', component: PatientPortalComponent, canActivate: [RoleGuardService], data: { roles: ['PATIENT'] } },
   { path: 'patient/book-appointment', component: PatientBookingComponent, canActivate: [RoleGuardService], data: { roles: ['PATIENT'] } },
   { path: 'doctor-login', redirectTo: '/login' },

@@ -17,6 +17,7 @@ describe('CreateAppointmmentComponent', () => {
   let fixture: ComponentFixture<CreateAppointmmentComponent>;
   let createAppointment: ReturnType<typeof vi.fn>;
   let updateAppointment: ReturnType<typeof vi.fn>;
+  let getAppointmentById: ReturnType<typeof vi.fn>;
   let navigate: ReturnType<typeof vi.fn>;
   let getRole: ReturnType<typeof vi.fn>;
   let getRouteId: ReturnType<typeof vi.fn>;
@@ -30,6 +31,7 @@ describe('CreateAppointmmentComponent', () => {
       updateAppointment: vi.fn(() => of(new AppointmentClass())),
     };
     createAppointment = appointmentService.createAppointment;
+    getAppointmentById = appointmentService.getAppointmentById;
     updateAppointment = appointmentService.updateAppointment;
     navigate = vi.fn().mockResolvedValue(true);
 
@@ -202,6 +204,16 @@ describe('CreateAppointmmentComponent', () => {
     expect(statusSelect.required).toBe(true);
   });
 
+  it('allows status updates when an existing appointment has no dosage instructions yet', () => {
+    component.isEditMode = true;
+    component.appointmentLoaded = true;
+    component.appointment.dosageInstructions = '';
+    fixture.detectChanges();
+
+    const dosageInput = fixture.nativeElement.querySelector('#dosageInstructions') as HTMLInputElement;
+    expect(dosageInput.required).toBe(false);
+  });
+
   it('loads the selected doctor fee and keeps it read-only', () => {
     component.onDoctorChange('doctor-id');
     fixture.detectChanges();
@@ -243,6 +255,46 @@ describe('CreateAppointmmentComponent', () => {
       dosageInstructions: 'Twice daily',
       appointmentStatus: 'completed',
       appointmentDate: component.minAppointmentDate,
+    });
+  });
+
+  it('lets patients edit their own booking details without changing locked fields or status', async () => {
+    getRole.mockReturnValue('PATIENT');
+    getRouteId.mockReturnValue('appointment-id');
+    component.ngOnInit();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    component.appointment.dosageInstructions = '';
+    component.appointment.symptoms = 'Updated symptoms';
+    component.appointment.urgency = 'high';
+    component.appointment.doctorId = 'doctor-id';
+    component.appointment.appointmentDate = '2099-01-06';
+    component.appointment.appointmentStatus = 'pending';
+    component.appointment.appointmentToken = 17;
+    fixture.detectChanges();
+
+    expect(getAppointmentById).toHaveBeenCalledWith('appointment-id');
+    expect((fixture.nativeElement.querySelector('#patientName') as HTMLInputElement).readOnly).toBe(true);
+    expect((fixture.nativeElement.querySelector('#age') as HTMLInputElement).readOnly).toBe(true);
+    expect((fixture.nativeElement.querySelector('#phoneNumber') as HTMLInputElement).readOnly).toBe(true);
+    expect((fixture.nativeElement.querySelector('#fees') as HTMLInputElement).disabled).toBe(true);
+    expect((fixture.nativeElement.querySelector('#dosageInstructions') as HTMLInputElement).disabled).toBe(true);
+    expect(fixture.nativeElement.querySelector('#symptoms')?.readOnly).toBe(false);
+    expect(fixture.nativeElement.querySelector('#urgency')).toBeInstanceOf(HTMLSelectElement);
+    expect(fixture.nativeElement.querySelector('#doctorId')).toBeInstanceOf(HTMLInputElement);
+    expect((fixture.nativeElement.querySelector('#doctorId') as HTMLInputElement).disabled).toBe(true);
+    expect(fixture.nativeElement.querySelector('#appointmentStatus')).toBeInstanceOf(HTMLInputElement);
+    expect((fixture.nativeElement.querySelector('#appointmentStatus') as HTMLInputElement).readOnly).toBe(true);
+    expect((fixture.nativeElement.querySelector('#appointmentStatus') as HTMLInputElement).disabled).toBe(true);
+    expect((fixture.nativeElement.querySelector('#appointmentToken') as HTMLInputElement).disabled).toBe(true);
+
+    component.saveAppointment();
+
+    expect(updateAppointment).toHaveBeenCalledWith('appointment-id', {
+      symptoms: 'Updated symptoms',
+      urgency: 'high',
+      appointmentDate: '2099-01-06',
     });
   });
 });

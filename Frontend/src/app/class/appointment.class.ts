@@ -2,6 +2,7 @@ export class AppointmentClass {
     id?: string;
     name:string="";
     age:number | null=null;
+    blood:string="";
     symptoms:string="";
     phoneNumber:string="";
     dosageInstructions:string="";

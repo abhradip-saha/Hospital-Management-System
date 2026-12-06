@@ -54,6 +54,10 @@ public class AppointmentSchedulingService {
     @Transactional
     public Appointment createForPatient(
             UUID doctorId,
+            String name,
+            Integer age,
+            String blood,
+            String phoneNumber,
             String symptoms,
             String urgency,
             LocalDate appointmentDate,
@@ -66,9 +70,11 @@ public class AppointmentSchedulingService {
         appointment.setDoctor(resolveDoctor(doctorId));
         appointment.setPatientId(patient.getName());
         appointment.setPatientUsername(patient.getUsername());
-        appointment.setName(patient.getName());
-        appointment.setAge(patient.getAge());
-        appointment.setPhoneNumber(patient.getPhoneNumber());
+        appointment.setName(name.trim());
+        appointment.setAge(age);
+        appointment.setBlood(blood);
+        appointment.setPhoneNumber(phoneNumber);
+        appointment.setDosageInstructions("");
         appointment.setDoctorId(doctorId);
         appointment.setFees(appointment.getDoctor().getDoctorFee());
         appointment.setSymptoms(symptoms);
@@ -147,6 +153,31 @@ public class AppointmentSchedulingService {
             if (patch.has("dosageInstructions")) {
                 appointment.setDosageInstructions(
                         patchSupport.readValue(patch.get("dosageInstructions"), String.class));
+            }
+            patchSupport.validate(appointment);
+            if (!Objects.equals(previousDate, appointment.getAppointmentDate())) {
+                appointment.setAppointmentToken(nextToken(appointment.getAppointmentDate()));
+            }
+            return appointmentRepository.saveAndFlush(appointment);
+        });
+    }
+
+    @Transactional
+    public Optional<Appointment> updateByPatient(UUID id, JsonNode patch, String username) {
+        doctorRepository.lockAllForAppointmentTokenAllocation();
+        return appointmentRepository.findByIdAndPatientUsername(id, username).map(appointment -> {
+            patchSupport.validatePatchFields(patch, Set.of(
+                    "symptoms", "urgency", "appointmentDate"));
+            LocalDate previousDate = appointment.getAppointmentDate();
+            if (patch.has("symptoms")) {
+                appointment.setSymptoms(patchSupport.readValue(patch.get("symptoms"), String.class));
+            }
+            if (patch.has("urgency")) {
+                appointment.setUrgency(patchSupport.readValue(patch.get("urgency"), String.class));
+            }
+            if (patch.has("appointmentDate")) {
+                appointment.setAppointmentDate(
+                        patchSupport.readValue(patch.get("appointmentDate"), LocalDate.class));
             }
             patchSupport.validate(appointment);
             if (!Objects.equals(previousDate, appointment.getAppointmentDate())) {

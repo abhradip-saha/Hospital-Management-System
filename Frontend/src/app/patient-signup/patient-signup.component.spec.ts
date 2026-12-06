@@ -90,9 +90,22 @@ describe('PatientSignupComponent', () => {
     expect(registerPatient).toHaveBeenCalledWith(expect.objectContaining({
       email: 'casey@example.com',
       phoneNumber: '+14155552671',
+      age: 32,
     }));
     expect(router.navigate).toHaveBeenCalledWith(['/patient-login'], {
       state: { signupComplete: true },
     });
+  });
+
+  it('keeps a ten-digit phone number as a normalized string separate from age', () => {
+    fillRequiredFields('casey@example.com');
+    setField('#patient-phone-country', 'IN');
+    setField('#patient-phone', '2222222222');
+    submitForm();
+
+    expect(registerPatient).toHaveBeenCalledWith(expect.objectContaining({
+      phoneNumber: '+912222222222',
+      age: 32,
+    }));
   });
 });

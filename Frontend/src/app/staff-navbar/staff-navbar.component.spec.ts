@@ -6,7 +6,7 @@ import { StaffNavbarComponent } from './staff-navbar.component';
 
 describe('StaffNavbarComponent', () => {
   let fixture: ComponentFixture<StaffNavbarComponent>;
-  let role: 'ADMIN' | 'DOCTOR';
+  let role: 'ADMIN' | 'DOCTOR' | 'PATIENT';
 
   beforeEach(async () => {
     role = 'ADMIN';
@@ -42,5 +42,17 @@ describe('StaffNavbarComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('My Appointments');
     expect(fixture.nativeElement.textContent).toContain('Medicines');
     expect(fixture.nativeElement.textContent).not.toContain('Doctor directory');
+  });
+
+  it('shows separate profile and doctor directory destinations to patients', () => {
+    role = 'PATIENT';
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('My profile');
+    expect(fixture.nativeElement.textContent).toContain('Doctor directory');
+    expect(fixture.componentInstance.navigationItems).toContainEqual({
+      label: 'Doctor directory',
+      path: '/patient/doctors',
+    });
   });
 });

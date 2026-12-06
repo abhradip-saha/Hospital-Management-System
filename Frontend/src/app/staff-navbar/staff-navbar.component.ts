@@ -28,7 +28,8 @@ export class StaffNavbarComponent {
 
     if (this.authSession.getRole() === 'PATIENT') {
       return [
-        { label: 'My profile & doctors', path: '/patient' },
+        { label: 'My profile', path: '/patient' },
+        { label: 'Doctor directory', path: '/patient/doctors' },
         { label: 'Book appointment', path: '/patient/book-appointment' },
         { label: 'My appointments', path: '/appointmentlist' },
       ];

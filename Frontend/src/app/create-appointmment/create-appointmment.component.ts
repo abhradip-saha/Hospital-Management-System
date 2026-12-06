@@ -55,6 +55,10 @@ export class CreateAppointmmentComponent {
     return this.authSession.getRole() === 'ADMIN';
   }
 
+  get isPatient(): boolean {
+    return this.authSession.getRole() === 'PATIENT';
+  }
+
   loadDoctors(): void {
     this.isLoadingDoctors = true;
     this.doctorLoadError = null;
@@ -113,11 +117,11 @@ export class CreateAppointmmentComponent {
   }
 
   ngOnInit(): void {
+    const idParam = this.route.snapshot.paramMap.get('id');
     if (this.isAdmin) {
       this.loadDoctors();
       this.loadPatients();
     }
-    const idParam = this.route.snapshot.paramMap.get('id');
     if (idParam === null) {
       return;
     }
@@ -125,7 +129,7 @@ export class CreateAppointmmentComponent {
     this.isEditMode = true;
     this.appointmentId = idParam;
     const navigationAppointment: unknown = window.history.state?.appointment;
-    if (this.isAppointmentForId(navigationAppointment, idParam)) {
+    if (!this.isPatient && this.isAppointmentForId(navigationAppointment, idParam)) {
       this.appointment = navigationAppointment;
       this.appointmentLoaded = true;
       return;
@@ -242,6 +246,12 @@ export class CreateAppointmmentComponent {
             appointmentStatus: this.appointment.appointmentStatus,
             appointmentDate: this.appointment.appointmentDate,
           }
+        : this.isPatient
+          ? {
+              symptoms: this.appointment.symptoms,
+              urgency: this.appointment.urgency,
+              appointmentDate: this.appointment.appointmentDate,
+            }
         : {
             dosageInstructions: this.appointment.dosageInstructions,
             appointmentStatus: this.appointment.appointmentStatus,

@@ -12,6 +12,10 @@
       <a class="btn btn-primary" routerLink="/create-appointment">
         <span aria-hidden="true">+</span> Add Appointment
       </a>
+    } @else if (isPatient) {
+      <a class="btn btn-primary" routerLink="/patient/book-appointment">
+        <span aria-hidden="true">+</span> Book an appointment
+      </a>
     }
   </header>
 
@@ -42,6 +46,8 @@
       <label class="visually-hidden" for="appointment-date-filter">Filter by appointment date</label>
       <input id="appointment-date-filter" class="form-control" type="date"
         [ngModel]="appointmentDateFilter()" (ngModelChange)="appointmentDateFilter.set($event)" />
+      <button type="button" class="btn btn-outline-secondary"
+        [disabled]="!appointmentDateFilter()" (click)="clearDateFilter()">Clear date filter</button>
       <label class="visually-hidden" for="appointment-symptoms-filter">Filter by symptoms</label>
       <select
         id="appointment-symptoms-filter"
@@ -87,6 +93,8 @@
           <tr>
             <th>Patient</th>
             <th>Age</th>
+            <th>Blood group</th>
+            <th>Booked by</th>
             <th>Symptoms</th>
             <th>Phone Number</th>
             <th>Dosage instructions</th>
@@ -96,16 +104,16 @@
             <th>Appointment date</th>
             <th>Status</th>
             <th>Token</th>
-            @if (!isPatient) {
-              <th>Action</th>
-            }
+            <th>Action</th>
           </tr>
         </thead>
         <tbody>
           @for (appointment of filteredAppointments(); track appointment.id) {
             <tr>
-              <td data-label="Patient">{{ appointment.patientName }}</td>
+              <td data-label="Patient">{{ appointment.name }}</td>
               <td data-label="Age">{{ appointment.age }}</td>
+              <td data-label="Blood group">{{ appointment.blood }}</td>
+              <td data-label="Booked by">{{ appointment.patientId }}</td>
               <td data-label="Symptoms">{{ appointment.symptoms }}</td>
               <td data-label="Phone Number">{{ appointment.phoneNumber }}</td>
               <td data-label="Dosage instructions">{{ appointment.dosageInstructions }}</td>
@@ -115,18 +123,16 @@
               <td data-label="Appointment date">{{ appointment.appointmentDate }}</td>
               <td data-label="Status">{{ appointment.appointmentStatus }}</td>
               <td data-label="Token">{{ appointment.appointmentToken }}</td>
-              @if (!isPatient) {
-                <td data-label="Action">
-                  <div class="action-buttons">
-                    <button (click)="updateAppointment(appointment)" class="btn btn-primary">Update</button>
-                    @if (isAdmin) {
-                      <button (click)="deleteAppointment(appointment.id)" class="btn btn-danger" [disabled]="deletingId !== null">
-                        {{ deletingId === appointment.id ? 'Deleting...' : 'Delete' }}
-                      </button>
-                    }
-                  </div>
-                </td>
-              }
+              <td data-label="Action">
+                <div class="action-buttons">
+                  <button (click)="updateAppointment(appointment)" class="btn btn-primary">Update</button>
+                  @if (isAdmin || isPatient) {
+                    <button (click)="deleteAppointment(appointment.id)" class="btn btn-danger" [disabled]="deletingId !== null">
+                      {{ deletingId === appointment.id ? 'Deleting...' : 'Delete' }}
+                    </button>
+                  }
+                </div>
+              </td>
             </tr>
           }
         </tbody>

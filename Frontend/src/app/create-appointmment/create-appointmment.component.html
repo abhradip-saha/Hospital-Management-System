@@ -1,7 +1,7 @@
 <app-staff-navbar (logoutRequested)="logout()"></app-staff-navbar>
 <div class="container">
     <h2 class="text-center">
-        {{ isEditMode ? (isAdmin ? 'Update Appointment' : 'Update Appointment Status') : 'Add New Appointment' }}
+        {{ isEditMode ? (isAdmin || isPatient ? 'Update Appointment' : 'Update Appointment Status') : 'Add New Appointment' }}
     </h2>
     @if (errorMessage) {
         <div class="alert alert-danger" role="alert">
@@ -56,7 +56,7 @@
         </div>
         <div class="form-group">
             <label for="symptoms">Symptoms:</label>
-            @if (isAdmin) {
+            @if (isAdmin || isPatient) {
             <input
             type="text"
             id="symptoms"
@@ -78,6 +78,10 @@
         </div>
         <div class="form-group">
             <label for="dosageInstructions">Dosage instructions:</label>
+            @if (isPatient) {
+            <input id="dosageInstructions" type="text" class="form-control"
+                [value]="appointment.dosageInstructions" disabled readonly />
+            } @else {
             <input
             type="text"
             id="dosageInstructions"
@@ -86,17 +90,18 @@
             name="dosageInstructions"
             maxlength="255"
             autocomplete="off"
-            required
+            [required]="!isEditMode"
             />
+            }
         </div>
         <div class="form-group">
             <label for="fees">Doctor fee:</label>
-            <input id="fees" type="number" class="form-control" [ngModel]="appointment.fees"
-                name="fees" readonly />
+            <input id="fees" type="number" class="form-control" [value]="appointment.fees"
+                name="fees" readonly [disabled]="isPatient" />
         </div>
         <div class="form-group">
             <label for="urgency">Urgency:</label>
-            @if (isAdmin) {
+            @if (isAdmin || isPatient) {
             <select id="urgency" class="form-select" [(ngModel)]="appointment.urgency" name="urgency" required>
                 <option value="" disabled>Select urgency</option>
                 <option value="low">Low</option>
@@ -120,6 +125,9 @@
                     </option>
                 }
             </select>
+            } @else if (isPatient) {
+                <input id="doctorId" type="text" class="form-control"
+                    [value]="appointment.doctorName" disabled />
             } @else {
                 <input id="doctorName" type="text" class="form-control" [ngModel]="appointment.doctorName"
                     name="doctorName" readonly />
@@ -127,6 +135,7 @@
         </div>
         <div class="form-group">
             <label for="appointmentStatus">Appointment status:</label>
+            @if (!isPatient) {
             <select id="appointmentStatus" class="form-select" [(ngModel)]="appointment.appointmentStatus"
                 name="appointmentStatus" required>
                 <option value="pending">Pending</option>
@@ -135,6 +144,10 @@
                 <option value="missed">Missed</option>
                 <option value="cancelled">Cancelled</option>
             </select>
+            } @else {
+                <input id="appointmentStatus" type="text" class="form-control"
+                    [value]="appointment.appointmentStatus" disabled readonly />
+            }
         </div>
         <div class="form-group">
             <label for="appointmentDate">Appointment date:</label>
@@ -145,7 +158,7 @@
             <div class="form-group">
                 <label for="appointmentToken">Appointment token:</label>
                 <input id="appointmentToken" type="number" class="form-control"
-                    [value]="appointment.appointmentToken" readonly />
+                    [value]="appointment.appointmentToken" readonly [disabled]="isPatient" />
             </div>
         }
         <div class="d-flex gap-2 mt-3">

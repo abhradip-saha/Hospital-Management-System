@@ -13,51 +13,128 @@
       @if (errorMessage) {
         <div class="alert alert-danger" role="alert">{{ errorMessage }}</div>
       }
-      <form #signupForm="ngForm" (ngSubmit)="signUp()" autocomplete="on">
+      <form #signupForm="ngForm" (ngSubmit)="signUp(signupForm)" autocomplete="off">
         <div class="row g-3">
           <div class="col-md-6">
             <label class="form-label" for="patient-name">Full name</label>
-            <input id="patient-name" class="form-control" name="name" [(ngModel)]="name"
-              maxlength="255" autocomplete="name" required />
+            <input id="patient-name" class="form-control" name="name" [ngModel]="name"
+              (ngModelChange)="onNameChange($event)" #nameModel="ngModel"
+              maxlength="255" autocomplete="off"
+              [class.is-invalid]="nameError || (nameModel.invalid && (nameModel.dirty || nameModel.touched || signupForm.submitted))"
+              aria-describedby="patient-name-error" required />
+            @if (nameError || (nameModel.invalid && (nameModel.dirty || nameModel.touched || signupForm.submitted))) {
+              <div id="patient-name-error" class="invalid-feedback d-block" role="alert">
+                {{ nameError ?? (nameModel.errors?.['required'] ? 'Full name is required.' : 'Full name must be 255 characters or fewer.') }}
+              </div>
+            }
           </div>
           <div class="col-md-6">
             <label class="form-label" for="patient-email">Email (optional)</label>
-            <input id="patient-email" class="form-control" type="email" name="email" [(ngModel)]="email"
-              maxlength="254" autocomplete="email" />
+            <input id="patient-email" class="form-control" type="email" email name="email" [(ngModel)]="email"
+              #emailModel="ngModel" maxlength="254" autocomplete="off"
+              [class.is-invalid]="emailModel.invalid && (emailModel.dirty || emailModel.touched || signupForm.submitted)"
+              aria-describedby="patient-email-error" />
+            @if (emailModel.invalid && (emailModel.dirty || emailModel.touched || signupForm.submitted)) {
+              <div id="patient-email-error" class="invalid-feedback d-block" role="alert">
+                {{ emailModel.errors?.['email'] ? 'Enter a valid email address.' : 'Email must be 254 characters or fewer.' }}
+              </div>
+            }
           </div>
           <div class="col-md-6">
-            <label class="form-label" for="patient-phone">Phone number (E.164)</label>
-            <input id="patient-phone" class="form-control" type="tel" name="phoneNumber"
-              [(ngModel)]="phoneNumber" placeholder="+14155552671" maxlength="16"
-              autocomplete="tel" required />
+            <label class="form-label" for="patient-phone-country">Country</label>
+            <select id="patient-phone-country" class="form-select" name="phoneCountry"
+              [(ngModel)]="phoneCountry" (ngModelChange)="onPhoneCountryChange($event)"
+              autocomplete="off" required>
+              @for (country of phoneCountries; track country.code) {
+                <option [value]="country.code">{{ country.flag }} {{ country.name }} ({{ country.callingCode }})</option>
+              }
+            </select>
+            <label class="form-label mt-2" for="patient-phone">Phone number</label>
+            <div class="input-group">
+              <span class="input-group-text">{{ phoneCountryCallingCode }}</span>
+              <input id="patient-phone" class="form-control" type="tel" name="phoneNumber"
+                [ngModel]="phoneNumber" (ngModelChange)="onPhoneNumberChange($event)" #phoneModel="ngModel"
+                inputmode="tel" placeholder="Enter phone number" maxlength="24" autocomplete="off"
+                (blur)="validatePhoneNumber()"
+                [class.is-invalid]="phoneNumberError || (phoneModel.invalid && (phoneModel.dirty || phoneModel.touched || signupForm.submitted))"
+                aria-describedby="patient-phone-help patient-phone-error" required />
+            </div>
+            <div id="patient-phone-help" class="form-text">Choose the country code, then enter the local phone number.</div>
+            @if (phoneNumberError || (phoneModel.invalid && (phoneModel.dirty || phoneModel.touched || signupForm.submitted))) {
+              <div id="patient-phone-error" class="invalid-feedback d-block" role="alert">
+                {{ phoneNumberError ?? 'Phone number is required.' }}
+              </div>
+            }
           </div>
           <div class="col-md-3">
             <label class="form-label" for="patient-age">Age</label>
-            <input id="patient-age" class="form-control" type="number" name="age" [(ngModel)]="age"
-              min="0" step="1" required />
+            <input id="patient-age" class="form-control" type="number" name="age" [ngModel]="age"
+              (ngModelChange)="onAgeChange($event)" #ageModel="ngModel"
+              autocomplete="off"
+              min="0" step="1" [class.is-invalid]="ageError || (ageModel.invalid && (ageModel.dirty || ageModel.touched || signupForm.submitted))"
+              aria-describedby="patient-age-error" required />
+            @if (ageError || (ageModel.invalid && (ageModel.dirty || ageModel.touched || signupForm.submitted))) {
+              <div id="patient-age-error" class="invalid-feedback d-block" role="alert">
+                {{ ageError ?? (ageModel.errors?.['required'] ? 'Age is required.' : 'Enter a whole number age of zero or more.') }}
+              </div>
+            }
           </div>
           <div class="col-md-3">
             <label class="form-label" for="patient-blood">Blood group</label>
-            <select id="patient-blood" class="form-select" name="blood" [(ngModel)]="blood" required>
+            <select id="patient-blood" class="form-select" name="blood" [(ngModel)]="blood"
+              autocomplete="off"
+              #bloodModel="ngModel" [class.is-invalid]="bloodModel.invalid && (bloodModel.dirty || bloodModel.touched || signupForm.submitted)"
+              aria-describedby="patient-blood-error" required>
               <option value="" disabled>Select</option>
               @for (group of ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']; track group) {
                 <option [value]="group">{{ group }}</option>
               }
             </select>
+            @if (bloodModel.invalid && (bloodModel.dirty || bloodModel.touched || signupForm.submitted)) {
+              <div id="patient-blood-error" class="invalid-feedback d-block" role="alert">Select a blood group.</div>
+            }
           </div>
           <div class="col-md-6">
             <label class="form-label" for="patient-username">Username</label>
             <input id="patient-username" class="form-control" name="username" [(ngModel)]="username"
-              minlength="3" maxlength="64" pattern="[A-Za-z0-9._-]+" autocomplete="username" required />
+              #usernameModel="ngModel" minlength="3" maxlength="64" pattern="[A-Za-z0-9._\-]{3,64}"
+              autocomplete="off"
+              [class.is-invalid]="usernameModel.invalid && (usernameModel.dirty || usernameModel.touched || signupForm.submitted)"
+              aria-describedby="patient-username-help patient-username-error" required />
+            <div id="patient-username-help" class="form-text">Use 3-64 letters, numbers, dots, underscores, or hyphens.</div>
+            @if (usernameModel.invalid && (usernameModel.dirty || usernameModel.touched || signupForm.submitted)) {
+              <div id="patient-username-error" class="invalid-feedback d-block" role="alert">
+                @if (usernameModel.errors?.['required']) {
+                  Username is required.
+                } @else if (usernameModel.errors?.['minlength'] || usernameModel.errors?.['maxlength']) {
+                  Username must contain 3-64 characters.
+                } @else {
+                  Use only letters, numbers, dots, underscores, or hyphens.
+                }
+              </div>
+            }
           </div>
           <div class="col-md-6">
             <label class="form-label" for="patient-password">Password</label>
             <input id="patient-password" class="form-control" type="password" name="password"
-              [(ngModel)]="password" minlength="8" autocomplete="new-password" required />
+              [ngModel]="password" (ngModelChange)="onPasswordChange($event)" #passwordModel="ngModel"
+              minlength="8" maxlength="72" autocomplete="new-password"
+              [class.is-invalid]="passwordError || (passwordModel.invalid && (passwordModel.dirty || passwordModel.touched || signupForm.submitted))"
+              aria-describedby="patient-password-help patient-password-error" required />
+            <div id="patient-password-help" class="form-text">At least 8 characters and no more than 72 UTF-8 bytes.</div>
+            @if (passwordError || (passwordModel.invalid && (passwordModel.dirty || passwordModel.touched || signupForm.submitted))) {
+              <div id="patient-password-error" class="invalid-feedback d-block" role="alert">
+                {{ passwordError ?? (
+                  passwordModel.errors?.['required'] ? 'Password is required.' :
+                  passwordModel.errors?.['maxlength'] ? 'Password must be 72 characters or fewer.' :
+                  'Password must be at least 8 characters.'
+                ) }}
+              </div>
+            }
           </div>
         </div>
         <button class="btn btn-primary w-100 mt-4" type="submit"
-          [disabled]="signupForm.invalid || isSubmitting || registrationComplete">
+          [disabled]="isSubmitting || registrationComplete">
           {{ isSubmitting ? 'Creating account...' : 'Create patient account' }}
         </button>
       </form>

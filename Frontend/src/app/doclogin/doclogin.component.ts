@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, signal } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Component, Input, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { TimeoutError, finalize, timeout } from 'rxjs';
 import { AuthService } from '../service/auth.service';
 import { AuthSession } from '../service/auth-session.service';
@@ -13,6 +13,7 @@ import { navigateWithHandling } from '../navigation';
   styleUrl: './doclogin.component.css',
 })
 export class LoginComponent {
+  @Input() isPatientLogin = false;
   username = '';
   password = '';
   readonly errorMessage = signal<string | null>(null);
@@ -21,13 +22,8 @@ export class LoginComponent {
 
   constructor(
     private readonly router: Router,
-    private readonly route: ActivatedRoute,
     private readonly authService: AuthService,
   ) {}
-
-  get isPatientLogin(): boolean {
-    return this.route.snapshot.routeConfig?.path === 'patient-login';
-  }
 
   login(): void {
     if (this.isSubmitting()) {

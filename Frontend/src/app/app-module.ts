@@ -27,6 +27,7 @@ import { AuthInterceptor } from './service/auth.interceptor';
 import { PatientSignupComponent } from './patient-signup/patient-signup.component';
 import { PatientPortalComponent } from './patient-portal/patient-portal.component';
 import { PatientBookingComponent } from './patient-booking/patient-booking.component';
+import { PatientLoginComponent } from './patient-login/patient-login.component';
 
 @NgModule({
   declarations: [
@@ -47,6 +48,7 @@ import { PatientBookingComponent } from './patient-booking/patient-booking.compo
     PatientSignupComponent,
     PatientPortalComponent,
     PatientBookingComponent,
+    PatientLoginComponent,
   ],
   imports: [BrowserModule, AppRoutingModule, HttpClientModule, FormsModule],
   providers: [

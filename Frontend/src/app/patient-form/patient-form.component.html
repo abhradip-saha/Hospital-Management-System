@@ -28,7 +28,7 @@
       <div class="form-group">
         <label for="username">Username:</label>
         <input id="username" type="text" class="form-control" [(ngModel)]="patient.username" name="username"
-          #usernameModel="ngModel" minlength="3" maxlength="64" pattern="[A-Za-z0-9._-]+"
+          #usernameModel="ngModel" minlength="3" maxlength="64" pattern="[A-Za-z0-9._\-]+"
           autocomplete="off" required />
         @if (usernameModel.invalid && (usernameModel.dirty || usernameModel.touched)) {
           <div class="invalid-feedback d-block">

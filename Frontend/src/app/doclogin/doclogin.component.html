@@ -24,7 +24,7 @@
         <div class="alert alert-danger" role="alert">{{ message }}</div>
       }
 
-      <form class="doctor-login-form" (ngSubmit)="login()">
+      <form class="doctor-login-form" [attr.autocomplete]="isPatientLogin ? 'off' : 'on'" (ngSubmit)="login()">
         <div class="mb-3">
           <label for="username" class="form-label">Username</label>
           <input
@@ -33,7 +33,7 @@
             type="text"
             name="username"
             [(ngModel)]="username"
-            autocomplete="username"
+            [attr.autocomplete]="isPatientLogin ? 'off' : 'username'"
             placeholder="Enter your username"
             required
           />
@@ -48,7 +48,7 @@
               [type]="passwordVisible() ? 'text' : 'password'"
               name="password"
               [(ngModel)]="password"
-              autocomplete="current-password"
+              [attr.autocomplete]="isPatientLogin ? 'off' : 'current-password'"
               placeholder="Enter your password"
               required
             />

@@ -23,14 +23,17 @@ export class AuthInterceptor implements HttpInterceptor {
     const isApiRequest =
       request.url === environment.apiBaseUrl ||
       request.url.startsWith(`${environment.apiBaseUrl}/`);
-    const authenticatedRequest = token !== null && isApiRequest
+    const isPublicAuthRequest = isApiRequest && (
+      request.url.endsWith('/auth/login') ||
+      request.url.endsWith('/auth/patient-signup')
+    );
+    const authenticatedRequest = token !== null && isApiRequest && !isPublicAuthRequest
       ? request.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
       : request;
 
     return next.handle(authenticatedRequest).pipe(
       catchError((error: unknown) => {
-        const isLoginRequest = request.url.endsWith('/auth/login');
-        if (error instanceof HttpErrorResponse && error.status === 401 && !isLoginRequest) {
+        if (error instanceof HttpErrorResponse && error.status === 401 && !isPublicAuthRequest) {
           this.authSession.clear();
           void this.router.navigate(['/login']);
         }

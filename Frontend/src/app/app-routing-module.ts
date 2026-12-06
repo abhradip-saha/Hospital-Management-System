@@ -16,6 +16,7 @@ import { RoleGuardService } from './service/role-guard.service';
 import { PatientSignupComponent } from './patient-signup/patient-signup.component';
 import { PatientPortalComponent } from './patient-portal/patient-portal.component';
 import { PatientBookingComponent } from './patient-booking/patient-booking.component';
+import { PatientLoginComponent } from './patient-login/patient-login.component';
 
 const routes: Routes = [
   { path: 'admin/doctors/:id/edit', component: AdminDoctorsComponent, canActivate: [RoleGuardService], data: { roles: ['ADMIN'] } },
@@ -35,7 +36,7 @@ const routes: Routes = [
   { path: 'create-medicine', component: CreateMedicineComponent, canActivate: [RoleGuardService], data: { roles: ['ADMIN', 'DOCTOR'] } },
   { path: 'edit-medicine/:id', component: CreateMedicineComponent, canActivate: [RoleGuardService], data: { roles: ['ADMIN', 'DOCTOR'] } },
   { path: 'login', component: LoginComponent },
-  { path: 'patient-login', component: LoginComponent },
+  { path: 'patient-login', component: PatientLoginComponent },
   { path: 'patient-signup', component: PatientSignupComponent },
   { path: 'patient', component: PatientPortalComponent, canActivate: [RoleGuardService], data: { roles: ['PATIENT'] } },
   { path: 'patient/book-appointment', component: PatientBookingComponent, canActivate: [RoleGuardService], data: { roles: ['PATIENT'] } },

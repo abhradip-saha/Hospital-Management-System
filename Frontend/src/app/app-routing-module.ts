@@ -19,6 +19,7 @@ import { PatientBookingComponent } from './patient-booking/patient-booking.compo
 import { PatientLoginComponent } from './patient-login/patient-login.component';
 import { PatientProfileEditComponent } from './patient-profile-edit/patient-profile-edit.component';
 import { PatientDoctorDirectoryComponent } from './patient-doctor-directory/patient-doctor-directory.component';
+import { DoctorProfileEditComponent } from './doctor-profile-edit/doctor-profile-edit.component';
 
 const routes: Routes = [
   { path: 'admin/doctors/:id/edit', component: AdminDoctorsComponent, canActivate: [RoleGuardService], data: { roles: ['ADMIN'] } },
@@ -33,10 +34,11 @@ const routes: Routes = [
   { path: 'view-patient/:id', component: PatientDetailsComponent, canActivate: [RoleGuardService], data: { roles: ['ADMIN', 'DOCTOR'] } },
   { path:'home', component: HomeComponent },
   { path: '', redirectTo: '/home', pathMatch: 'full' },
-  { path: 'doctor', component: DoctordashComponent, canActivate: [RoleGuardService], data: { roles: ['ADMIN', 'DOCTOR'] } },
+  { path: 'doctor', component: DoctordashComponent, canActivate: [RoleGuardService], data: { roles: ['DOCTOR'] } },
   { path: 'medicine', component: MedicinelistComponent, canActivate: [RoleGuardService], data: { roles: ['ADMIN', 'DOCTOR'] } },
-  { path: 'create-medicine', component: CreateMedicineComponent, canActivate: [RoleGuardService], data: { roles: ['ADMIN', 'DOCTOR'] } },
-  { path: 'edit-medicine/:id', component: CreateMedicineComponent, canActivate: [RoleGuardService], data: { roles: ['ADMIN', 'DOCTOR'] } },
+  { path: 'create-medicine', component: CreateMedicineComponent, canActivate: [RoleGuardService], data: { roles: ['ADMIN'] } },
+  { path: 'edit-medicine/:id', component: CreateMedicineComponent, canActivate: [RoleGuardService], data: { roles: ['ADMIN'] } },
+  { path: 'doctor/edit-profile', component: DoctorProfileEditComponent, canActivate: [RoleGuardService], data: { roles: ['DOCTOR'] } },
   { path: 'login', component: LoginComponent },
   { path: 'patient-login', component: PatientLoginComponent },
   { path: 'patient-signup', component: PatientSignupComponent },

@@ -84,6 +84,10 @@ export class Appointment {
     return this.authSession.getRole() === 'PATIENT';
   }
 
+  get isDoctor(): boolean {
+    return this.authSession.getRole() === 'DOCTOR';
+  }
+
   ngOnInit(): void {
     this.appointmentDateFilter.set(this.isPatient ? '' : this.today);
     this.getAppointments();
@@ -135,6 +139,11 @@ export class Appointment {
   }
 
   deleteAppointment(id: string | undefined) {
+    if (this.isDoctor) {
+      this.actionErrorMessage = 'Doctors cannot delete appointments.';
+      return;
+    }
+
     if (id === undefined) {
       this.actionErrorMessage = 'Cannot delete this appointment because its ID is missing.';
       return;

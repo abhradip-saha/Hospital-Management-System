@@ -1,0 +1,87 @@
+<app-staff-navbar (logoutRequested)="logout()"></app-staff-navbar>
+
+<main class="container py-4">
+  <header class="mb-4">
+    <h1 class="h2 mb-1">Edit my profile</h1>
+    <p class="text-secondary mb-0">Update your doctor details and contact information.</p>
+  </header>
+
+  @if (errorMessage) {
+    <div class="alert alert-danger d-flex justify-content-between align-items-center gap-3" role="alert">
+      <span>{{ errorMessage }}</span>
+      @if (profile === null && !isLoading) {
+        <button type="button" class="btn btn-outline-danger" [disabled]="isLoading" (click)="loadProfile()">Retry</button>
+      }
+      @if (saveCompleted) {
+        <a class="btn btn-outline-danger" routerLink="/doctor">Return to my profile</a>
+      }
+    </div>
+  }
+
+  @if (isLoading) {
+    <div class="alert alert-info" role="status">Loading your profile...</div>
+  } @else if (profile) {
+    <form #profileForm="ngForm" class="form-card" autocomplete="off" (ngSubmit)="saveProfile()">
+      <div class="form-group">
+        <label for="doctor-first-name">First name:</label>
+        <input id="doctor-first-name" type="text" class="form-control" [(ngModel)]="profile.firstName"
+          name="firstName" maxlength="80" autocomplete="off" required />
+      </div>
+      <div class="form-group">
+        <label for="doctor-last-name">Last name:</label>
+        <input id="doctor-last-name" type="text" class="form-control" [(ngModel)]="profile.lastName"
+          name="lastName" maxlength="80" autocomplete="off" required />
+      </div>
+      <div class="form-group">
+        <label for="doctor-username">Username:</label>
+        <input id="doctor-username" type="text" class="form-control" [value]="profile.username" disabled />
+      </div>
+      <div class="form-group">
+        <label for="doctor-email">Email:</label>
+        <input id="doctor-email" type="email" email class="form-control" [(ngModel)]="profile.email"
+          name="email" maxlength="254" autocomplete="off" required />
+      </div>
+      <div class="form-group">
+        <label for="phoneCountry">Country:</label>
+        <select id="phoneCountry" class="form-select" [ngModel]="phoneCountry"
+          (ngModelChange)="onPhoneCountryChange($event)" name="phoneCountry" required>
+          @for (country of phoneCountries; track country.code) {
+            <option [value]="country.code">{{ country.flag }} {{ country.name }} ({{ country.callingCode }})</option>
+          }
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="doctor-phone">Phone number:</label>
+        <input id="doctor-phone" type="tel" class="form-control" [ngModel]="profile.phoneNumber"
+          (ngModelChange)="onPhoneNumberChange($event)" name="phoneNumber" autocomplete="off"
+          inputmode="tel" maxlength="30" placeholder="Enter phone number"
+          [attr.aria-invalid]="phoneNumberError ? 'true' : null" aria-describedby="doctor-phone-error" required />
+        @if (phoneNumberError) {
+          <div id="doctor-phone-error" class="text-danger mt-1" role="alert">{{ phoneNumberError }}</div>
+        }
+      </div>
+      <div class="form-group">
+        <label for="doctor-age">Age:</label>
+        <input id="doctor-age" type="number" min="1" max="120" step="1" class="form-control"
+          [(ngModel)]="profile.age" name="age" required />
+      </div>
+      <div class="form-group">
+        <label for="doctor-specialization">Specialization:</label>
+        <input id="doctor-specialization" type="text" maxlength="120" class="form-control"
+          [(ngModel)]="profile.specialization" name="specialization" required />
+      </div>
+      <div class="form-group">
+        <label for="doctor-fee">Consultation fee:</label>
+        <input id="doctor-fee" type="number" min="0.01" step="0.01" class="form-control"
+          [(ngModel)]="profile.doctorFee" name="doctorFee" required />
+      </div>
+      <div class="d-flex gap-2 mt-3">
+        <button type="submit" class="btn btn-primary"
+          [disabled]="isSaving || saveCompleted || profileForm.invalid || profileForm.pristine">
+          {{ isSaving ? 'Saving...' : saveCompleted ? 'Saved' : 'Save profile' }}
+        </button>
+        <a class="btn btn-secondary" routerLink="/doctor">Cancel</a>
+      </div>
+    </form>
+  }
+</main>

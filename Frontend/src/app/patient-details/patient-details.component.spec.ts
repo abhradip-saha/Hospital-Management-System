@@ -12,9 +12,11 @@ describe('PatientDetailsComponent', () => {
   let component: PatientDetailsComponent;
   let fixture: ComponentFixture<PatientDetailsComponent>;
   let navigate: ReturnType<typeof vi.fn>;
+  let role: 'ADMIN' | 'DOCTOR';
 
   beforeEach(async () => {
     navigate = vi.fn().mockResolvedValue(true);
+    role = 'ADMIN';
 
     await TestBed.configureTestingModule({
       declarations: [PatientDetailsComponent, StaffNavbarComponent],
@@ -26,7 +28,13 @@ describe('PatientDetailsComponent', () => {
             getPatientById: vi.fn(() => of(new Patient())),
           },
         },
-        { provide: AuthSessionService, useValue: { getRole: () => 'ADMIN' } },
+        {
+          provide: AuthSessionService,
+          useValue: {
+            getRole: () => role,
+            getHomeRoute: () => role === 'ADMIN' ? '/admin' : '/doctor',
+          },
+        },
         {
           provide: ActivatedRoute,
           useValue: {
@@ -50,9 +58,16 @@ describe('PatientDetailsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('returns to the doctor dashboard', () => {
+  it('returns admins to the admin dashboard', () => {
     fixture.detectChanges();
-    component.goToDoctorDashboard();
+    component.goToDashboard();
+    expect(navigate).toHaveBeenCalledWith(['/admin']);
+  });
+
+  it('returns doctors to their profile dashboard', () => {
+    role = 'DOCTOR';
+    fixture.detectChanges();
+    component.goToDashboard();
     expect(navigate).toHaveBeenCalledWith(['/doctor']);
   });
 });

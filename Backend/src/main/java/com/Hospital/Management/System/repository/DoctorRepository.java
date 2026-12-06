@@ -18,6 +18,7 @@ public interface DoctorRepository extends JpaRepository<Doctor, UUID> {
     @EntityGraph(attributePaths = "userAccount")
     Optional<Doctor> findById(UUID id);
 
+    @EntityGraph(attributePaths = "userAccount")
     Optional<Doctor> findByUserAccountUsername(String username);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)

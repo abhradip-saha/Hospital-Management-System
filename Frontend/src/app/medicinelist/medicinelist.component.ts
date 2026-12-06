@@ -5,6 +5,7 @@ import { MedicineClass } from '../class/medicine.class';
 import { navigateWithHandling } from '../navigation';
 import { Router } from '@angular/router';
 import { AuthService } from '../service/auth.service';
+import { AuthSessionService } from '../service/auth-session.service';
 
 @Component({
   selector: 'app-medicinelist.component',
@@ -42,7 +43,12 @@ export class MedicinelistComponent {
     private medicineService: MedicineService,
     private router: Router,
     private authService: AuthService,
+    private authSession: AuthSessionService,
   ) {}
+
+  get isAdmin(): boolean {
+    return this.authSession.getRole() === 'ADMIN';
+  }
 
   ngOnInit(): void {
     this.getMedicine();
@@ -72,6 +78,11 @@ export class MedicinelistComponent {
   }
 
   updateMedicine(medicine: MedicineClass): void {
+    if (!this.isAdmin) {
+      this.actionErrorMessage = 'Only administrators can update medicines.';
+      return;
+    }
+
     if (medicine.id === undefined) {
       this.actionErrorMessage = 'Cannot update this medicine because its ID is missing.';
       return;
@@ -91,6 +102,11 @@ export class MedicinelistComponent {
   }
 
   deleteMedicine(id: string | undefined): void {
+    if (!this.isAdmin) {
+      this.actionErrorMessage = 'Only administrators can delete medicines.';
+      return;
+    }
+
     if (id === undefined) {
       this.actionErrorMessage = 'Cannot delete this medicine because its ID is missing.';
       return;

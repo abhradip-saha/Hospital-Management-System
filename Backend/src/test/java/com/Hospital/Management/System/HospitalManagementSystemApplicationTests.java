@@ -173,7 +173,50 @@ class HospitalManagementSystemApplicationTests {
                         .header("Authorization", "Bearer " + doctorToken))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].id").exists());
+        mockMvc.perform(get("/api/doctors/me")
+                        .header("Authorization", "Bearer " + doctorToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.firstName").value("Grace"))
+                .andExpect(jsonPath("$.username").value("token-doctor"));
+        mockMvc.perform(patch("/api/doctors/me")
+                        .header("Authorization", "Bearer " + doctorToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"email":"grace.updated@example.com"}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.email").value("grace.updated@example.com"));
+        mockMvc.perform(patch("/api/doctors/me")
+                        .header("Authorization", "Bearer " + doctorToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"username":"not-the-doctor"}
+                                """))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(patch("/api/doctors/me")
+                        .header("Authorization", "Bearer " + doctorToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"doctorFee":0}
+                                """))
+                .andExpect(status().isBadRequest());
         mockMvc.perform(get("/api/admin/doctors")
+                        .header("Authorization", "Bearer " + doctorToken))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/medicines")
+                        .header("Authorization", "Bearer " + doctorToken))
+                .andExpect(status().isOk());
+        mockMvc.perform(post("/api/medicines/insert")
+                        .header("Authorization", "Bearer " + doctorToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(patch("/api/medicines/{id}", "00000000-0000-0000-0000-000000000000")
+                        .header("Authorization", "Bearer " + doctorToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(delete("/api/medicines/delete/{id}", "00000000-0000-0000-0000-000000000000")
                         .header("Authorization", "Bearer " + doctorToken))
                 .andExpect(status().isForbidden());
 
@@ -274,6 +317,11 @@ class HospitalManagementSystemApplicationTests {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}"))
                 .andExpect(status().isForbidden());
+        mockMvc.perform(post("/api/appointments/book")
+                        .header("Authorization", "Bearer " + doctorToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isForbidden());
         Appointment doctorAppointment = appointmentsRepository
                 .findAllByDoctor_Id(doctor.getId()).get(0);
         mockMvc.perform(patch("/api/appointments/update/{id}", doctorAppointment.getId())
@@ -335,6 +383,16 @@ class HospitalManagementSystemApplicationTests {
         mockMvc.perform(get("/api/doctors")
                         .header("Authorization", "Bearer " + patientToken))
                 .andExpect(status().isOk());
+        mockMvc.perform(get("/api/doctors/me")
+                        .header("Authorization", "Bearer " + patientToken))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(patch("/api/doctors/me")
+                        .header("Authorization", "Bearer " + patientToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"firstName":"Unauthorized"}
+                                """))
+                .andExpect(status().isForbidden());
         mockMvc.perform(get("/api/patients")
                         .header("Authorization", "Bearer " + patientToken))
                 .andExpect(status().isForbidden());
@@ -426,6 +484,18 @@ class HospitalManagementSystemApplicationTests {
                                 """))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.appointmentStatus").value("scheduled"));
+        mockMvc.perform(patch("/api/doctors/me")
+                        .header("Authorization", "Bearer " + doctorToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"doctorFee":250.00}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.doctorFee").value(250.0));
+        mockMvc.perform(get("/api/appointments/{id}", patientAppointment.getId())
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.fees").value(250.0));
         mockMvc.perform(delete("/api/appointments/delete/{id}", otherAppointmentId)
                         .header("Authorization", "Bearer " + patientToken))
                 .andExpect(status().isNotFound());

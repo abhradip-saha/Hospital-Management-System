@@ -5,6 +5,7 @@ import { Patient } from '../class/patient.class';
 import { navigateWithHandling } from '../navigation';
 import { PatientService } from '../service/patient.service';
 import { AuthService } from '../service/auth.service';
+import { AuthSessionService } from '../service/auth-session.service';
 
 @Component({
   selector: 'app-patient-details',
@@ -24,6 +25,7 @@ export class PatientDetailsComponent {
     private router: Router,
     private patientService: PatientService,
     private authService: AuthService,
+    private authSession: AuthSessionService,
   ) {}
 
   ngOnInit(): void {
@@ -85,15 +87,16 @@ export class PatientDetailsComponent {
     );
   }
 
-  goToDoctorDashboard(): void {
+  goToDashboard(): void {
     this.navigationErrorMessage = '';
-    navigateWithHandling(this.router, ['/doctor'], (reason, error) => {
+    const dashboard = this.authSession.getHomeRoute();
+    navigateWithHandling(this.router, [dashboard], (reason, error) => {
       if (reason === 'error') {
-        console.error('Failed to return to the doctor dashboard:', error);
+        console.error('Failed to return to the dashboard:', error);
       }
       this.navigationErrorMessage = reason === 'cancelled'
-        ? 'Returning to the doctor dashboard was cancelled.'
-        : 'Unable to return to the doctor dashboard. Please try again.';
+        ? 'Returning to the dashboard was cancelled.'
+        : 'Unable to return to the dashboard. Please try again.';
     });
   }
 

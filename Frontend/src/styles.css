@@ -292,6 +292,16 @@ body {
   width: 40%;
 }
 
+.medicine-table-readonly th:nth-child(1),
+.medicine-table-readonly td:nth-child(1) {
+  width: 65%;
+}
+
+.medicine-table-readonly th:nth-child(2),
+.medicine-table-readonly td:nth-child(2) {
+  width: 35%;
+}
+
 .btn {
   border-radius: 0.5rem;
   font-weight: 600;

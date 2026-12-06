@@ -34,14 +34,19 @@ describe('StaffNavbarComponent', () => {
       .toBe('staffNavigation');
   });
 
-  it('does not expose the admin-only doctor directory to doctors', () => {
+  it('shows the doctor profile as the dashboard and hides patient management links', () => {
     role = 'DOCTOR';
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.textContent).toContain('Patients');
+    expect(fixture.nativeElement.textContent).toContain('My Profile');
+    expect(fixture.nativeElement.textContent).not.toContain('Patients');
     expect(fixture.nativeElement.textContent).toContain('My Appointments');
     expect(fixture.nativeElement.textContent).toContain('Medicines');
     expect(fixture.nativeElement.textContent).not.toContain('Doctor directory');
+    expect(fixture.componentInstance.navigationItems).toContainEqual({
+      label: 'My Profile',
+      path: '/doctor',
+    });
   });
 
   it('shows separate profile and doctor directory destinations to patients', () => {

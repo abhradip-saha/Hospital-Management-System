@@ -14,22 +14,22 @@ describe('Appointment', () => {
   let component: Appointment;
   let fixture: ComponentFixture<Appointment>;
   let getRole: ReturnType<typeof vi.fn>;
+  let deleteAppointment: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
     getRole = vi.fn(() => 'ADMIN');
+    const appointmentService = {
+      getAllAppointments: vi.fn(() => of([])),
+      deleteAppointment: vi.fn(() => of({ deleted: true })),
+    };
+    deleteAppointment = appointmentService.deleteAppointment;
     await TestBed.configureTestingModule({
       declarations: [Appointment, StaffNavbarComponent],
       imports: [FormsModule, RouterModule.forRoot([])],
       providers: [
         { provide: AuthService, useValue: { logout: vi.fn() } },
         { provide: AuthSessionService, useValue: { getRole } },
-        {
-          provide: AppointmentService,
-          useValue: {
-            getAllAppointments: vi.fn(() => of([])),
-            deleteAppointment: vi.fn(() => of({ deleted: true })),
-          },
-        },
+        { provide: AppointmentService, useValue: appointmentService },
       ],
     }).compileComponents();
 
@@ -66,6 +66,15 @@ describe('Appointment', () => {
     expect(fixture.nativeElement.textContent).toContain('Update');
     expect(fixture.nativeElement.textContent).not.toContain('Delete');
     expect(fixture.nativeElement.textContent).toContain('scheduled');
+  });
+
+  it('blocks doctor appointment deletion even if the handler is called directly', () => {
+    getRole.mockReturnValue('DOCTOR');
+
+    component.deleteAppointment('appointment-id');
+
+    expect(deleteAppointment).not.toHaveBeenCalled();
+    expect(component.actionErrorMessage).toBe('Doctors cannot delete appointments.');
   });
 
   it('shows patient update and delete actions for their appointments', () => {

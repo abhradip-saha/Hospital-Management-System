@@ -1,98 +1,31 @@
 <app-staff-navbar (logoutRequested)="logout()"></app-staff-navbar>
 
 <main class="container py-4">
-  <header class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
-    <div>
-      <h1 class="h2 mb-1">Doctor Dashboard</h1>
-      <p class="text-secondary mb-0">Current Patient List In Your Queue</p>
+  <section class="card shadow-sm" aria-labelledby="profile-title">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center gap-2">
+      <h1 class="h5 mb-0" id="profile-title">My profile</h1>
+      <a class="btn btn-outline-primary btn-sm" routerLink="/doctor/edit-profile">Edit profile</a>
     </div>
-    <a class="btn btn-primary" routerLink="/create-patient" [queryParams]="{ returnTo: '/doctor' }">
-      <span aria-hidden="true">+</span> Add Patient
-    </a>
-  </header>
-
-  @if (actionErrorMessage) {
-    <div class="alert alert-danger" role="alert">{{ actionErrorMessage }}</div>
-  }
-  @if (loadErrorMessage) {
-    <div class="alert alert-danger d-flex justify-content-between align-items-center gap-3" role="alert">
-      <span>{{ loadErrorMessage }}</span>
-      <button type="button" class="btn btn-outline-danger" [disabled]="isLoading" (click)="getPatients()">Retry</button>
-    </div>
-  }
-
-<section class="card shadow-sm">
-    <div class="card-header bg-white">
-      <h2 class="h5 mb-0">Current Patients</h2>
-    </div>
-    <div class="table-tools">
-      <label class="visually-hidden" for="doctor-patient-search">Search patients</label>
-      <input
-        id="doctor-patient-search"
-        class="form-control table-search"
-        type="search"
-        placeholder="Search patients..."
-        [ngModel]="searchTerm()"
-        (ngModelChange)="searchTerm.set($event)"
-      />
-      <label class="visually-hidden" for="doctor-blood-filter">Filter by blood group</label>
-      <select
-        id="doctor-blood-filter"
-        class="form-select"
-        [ngModel]="bloodGroupFilter()"
-        (ngModelChange)="bloodGroupFilter.set($event)"
-      >
-        <option value="">All blood groups</option>
-        @for (bloodGroup of bloodGroupOptions(); track bloodGroup) {
-          <option [value]="bloodGroup">{{ bloodGroup }}</option>
-        }
-      </select>
-      <button type="button" class="btn btn-outline-secondary" (click)="clearFilters()">Clear</button>
-    </div>
-    <div class="table-responsive">
-      @if (isLoading && patients().length === 0) {
-        <div class="text-center text-secondary py-4" role="status">Loading patients...</div>
-      } @else if (loadErrorMessage && patients().length === 0) {
-        <div class="text-center text-secondary py-4">Patients could not be loaded.</div>
-      } @else if (filteredPatients().length === 0) {
-        <div class="text-center text-secondary py-4">
-          {{ patients().length === 0 ? 'No patients found.' : 'No patients match the current search or filters.' }}
+    <div class="card-body">
+      @if (errorMessage()) {
+        <div class="alert alert-danger d-flex justify-content-between align-items-center gap-3" role="alert">
+          <span>{{ errorMessage() }}</span>
+          <button type="button" class="btn btn-outline-danger" [disabled]="isLoading()" (click)="loadProfile()">Retry</button>
         </div>
+      } @else if (isLoading()) {
+        <p class="text-secondary mb-0" role="status">Loading your profile...</p>
+      } @else if (profile(); as doctor) {
+        <dl class="row mb-0">
+          <dt class="col-sm-3">Name</dt><dd class="col-sm-9">{{ doctor.firstName }} {{ doctor.lastName }}</dd>
+          <dt class="col-sm-3">Username</dt><dd class="col-sm-9">{{ doctor.username }}</dd>
+          <dt class="col-sm-3">Age</dt><dd class="col-sm-9">{{ doctor.age }}</dd>
+          <dt class="col-sm-3">Phone</dt><dd class="col-sm-9">{{ doctor.phoneNumber }}</dd>
+          <dt class="col-sm-3">Email</dt><dd class="col-sm-9">{{ doctor.email || 'Not provided' }}</dd>
+          <dt class="col-sm-3">Specialization</dt><dd class="col-sm-9">{{ doctor.specialization }}</dd>
+          <dt class="col-sm-3">Consultation fee</dt><dd class="col-sm-9">{{ doctor.doctorFee | currency:'INR' }}</dd>
+        </dl>
       } @else {
-      <table class="table table-striped table-hover align-middle mb-0 doctor-patient-table">
-        <thead>
-          <tr>
-            <th>Name</th>
-            <th>Age</th>
-            <th>Blood Group</th>
-            <th>Username</th>
-            <th>Email</th>
-            <th>Phone</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (patient of filteredPatients(); track patient.id) {
-            <tr>
-              <td data-label="Name">{{ patient.name }}</td>
-              <td data-label="Age">{{ patient.age }}</td>
-              <td data-label="Blood Group">{{ patient.blood }}</td>
-              <td data-label="Username">{{ patient.username }}</td>
-              <td data-label="Email">{{ patient.email || '—' }}</td>
-              <td data-label="Phone">{{ patient.phoneNumber }}</td>
-              <td data-label="Action">
-                <div class="action-buttons">
-                  <button (click)="viewPatient(patient)" class="btn btn-info">View</button>
-                  <button (click)="updatePatient(patient)" class="btn btn-primary">Update</button>
-                  <button (click)="deletePatient(patient.id)" class="btn btn-danger" [disabled]="deletingId !== null">
-                    {{ deletingId === patient.id ? 'Deleting...' : 'Delete' }}
-                  </button>
-                </div>
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
+        <p class="text-secondary mb-0">Your doctor profile is not available.</p>
       }
     </div>
   </section>

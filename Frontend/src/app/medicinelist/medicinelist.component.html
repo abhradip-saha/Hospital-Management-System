@@ -8,9 +8,11 @@
       <h1 class="h2 mb-1">Medicines</h1>
       <p class="text-secondary mb-0">View Medicines</p>
     </div>
-    <a class="btn btn-primary" routerLink="/create-medicine">
-      <span aria-hidden="true">+</span> Add Medicine
-    </a>
+    @if (isAdmin) {
+      <a class="btn btn-primary" routerLink="/create-medicine">
+        <span aria-hidden="true">+</span> Add Medicine
+      </a>
+    }
   </header>
 
   @if (actionErrorMessage) {
@@ -60,12 +62,15 @@
           {{ medicines().length === 0 ? 'No medicines found.' : 'No medicines match the current search or filters.' }}
         </div>
       } @else {
-      <table class="table table-striped table-hover align-middle mb-0 medicine-table">
+      <table class="table table-striped table-hover align-middle mb-0 medicine-table"
+        [class.medicine-table-readonly]="!isAdmin">
         <thead>
           <tr>
             <th>Medicine</th>
             <th>Stock</th>
-            <th>Action</th>
+            @if (isAdmin) {
+              <th>Action</th>
+            }
           </tr>
         </thead>
         <tbody>
@@ -73,14 +78,16 @@
             <tr>
               <td data-label="Medicine">{{ medicine.drugName }}</td>
               <td data-label="Stock">{{ medicine.stock }}</td>
-              <td data-label="Action">
-                <div class="action-buttons">
-                  <button (click)="updateMedicine(medicine)" class="btn btn-primary">Update</button>
-                  <button (click)="deleteMedicine(medicine.id)" class="btn btn-danger" [disabled]="deletingId !== null">
-                    {{ deletingId === medicine.id ? 'Deleting...' : 'Delete' }}
-                  </button>
-                </div>
-              </td>
+              @if (isAdmin) {
+                <td data-label="Action">
+                  <div class="action-buttons">
+                    <button (click)="updateMedicine(medicine)" class="btn btn-primary">Update</button>
+                    <button (click)="deleteMedicine(medicine.id)" class="btn btn-danger" [disabled]="deletingId !== null">
+                      {{ deletingId === medicine.id ? 'Deleting...' : 'Delete' }}
+                    </button>
+                  </div>
+                </td>
+              }
             </tr>
           }
         </tbody>

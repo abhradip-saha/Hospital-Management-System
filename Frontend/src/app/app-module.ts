@@ -30,6 +30,7 @@ import { PatientBookingComponent } from './patient-booking/patient-booking.compo
 import { PatientLoginComponent } from './patient-login/patient-login.component';
 import { PatientProfileEditComponent } from './patient-profile-edit/patient-profile-edit.component';
 import { PatientDoctorDirectoryComponent } from './patient-doctor-directory/patient-doctor-directory.component';
+import { DoctorProfileEditComponent } from './doctor-profile-edit/doctor-profile-edit.component';
 
 @NgModule({
   declarations: [
@@ -53,6 +54,7 @@ import { PatientDoctorDirectoryComponent } from './patient-doctor-directory/pati
     PatientLoginComponent,
     PatientProfileEditComponent,
     PatientDoctorDirectoryComponent,
+    DoctorProfileEditComponent,
   ],
   imports: [BrowserModule, AppRoutingModule, HttpClientModule, FormsModule],
   providers: [

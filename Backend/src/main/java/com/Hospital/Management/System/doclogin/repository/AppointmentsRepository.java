@@ -17,20 +17,24 @@ import org.springframework.data.repository.query.Param;
 @Repository 
 public interface AppointmentsRepository extends JpaRepository<Appointment, UUID>{
     @Override
-    @EntityGraph(attributePaths = { "doctor", "patient" })
+    @EntityGraph(attributePaths = { "doctor" })
     List<Appointment> findAll();
 
-    @EntityGraph(attributePaths = { "doctor", "patient" })
+    @EntityGraph(attributePaths = { "doctor" })
     List<Appointment> findAllByDoctor_Id(UUID doctorId);
 
     @Override
-    @EntityGraph(attributePaths = { "doctor", "patient" })
+    @EntityGraph(attributePaths = { "doctor" })
     Optional<Appointment> findById(UUID id);
 
-    @EntityGraph(attributePaths = { "doctor", "patient" })
+    @EntityGraph(attributePaths = { "doctor" })
     Optional<Appointment> findByIdAndDoctor_Id(UUID id, UUID doctorId);
 
-    boolean existsByPatient_Id(UUID patientId);
+    List<Appointment> findAllByPatientUsername(String patientUsername);
+
+    Optional<Appointment> findByIdAndPatientUsername(UUID id, String patientUsername);
+
+    boolean existsByPatientUsernameIgnoreCase(String patientUsername);
 
     @Modifying
     @Query("update Appointment appointment set appointment.fees = :fees where appointment.doctor.id = :doctorId")

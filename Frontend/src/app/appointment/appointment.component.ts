@@ -80,6 +80,10 @@ export class Appointment {
     return this.authSession.getRole() === 'ADMIN';
   }
 
+  get isPatient(): boolean {
+    return this.authSession.getRole() === 'PATIENT';
+  }
+
   ngOnInit(): void {
     this.getAppointments();
   }

@@ -44,8 +44,10 @@ public class SecurityConfiguration {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/patient-signup").permitAll()
                         .requestMatchers("/api/admin/**").hasRole(UserRole.ADMIN.name())
+                        .requestMatchers(HttpMethod.POST, "/api/appointments/book")
+                        .hasRole(UserRole.PATIENT.name())
                         .requestMatchers(HttpMethod.POST, "/api/appointments/insert")
                         .hasRole(UserRole.ADMIN.name())
                         .requestMatchers(HttpMethod.PATCH, "/api/appointments/update/**")
@@ -53,12 +55,13 @@ public class SecurityConfiguration {
                         .requestMatchers(HttpMethod.DELETE, "/api/appointments/delete/**")
                         .hasRole(UserRole.ADMIN.name())
                         .requestMatchers("/api/doctors").hasAnyRole(
-                                UserRole.ADMIN.name(), UserRole.DOCTOR.name())
-                        .requestMatchers(
-                                "/api/patients", "/api/patients/**",
-                                "/api/appointments", "/api/appointments/**",
-                                "/api/medicines", "/api/medicines/**")
+                                UserRole.ADMIN.name(), UserRole.DOCTOR.name(), UserRole.PATIENT.name())
+                        .requestMatchers(HttpMethod.GET, "/api/patients/me")
+                        .hasRole(UserRole.PATIENT.name())
+                        .requestMatchers("/api/patients", "/api/patients/**", "/api/medicines", "/api/medicines/**")
                         .hasAnyRole(UserRole.ADMIN.name(), UserRole.DOCTOR.name())
+                        .requestMatchers(HttpMethod.GET, "/api/appointments", "/api/appointments/**")
+                        .hasAnyRole(UserRole.ADMIN.name(), UserRole.DOCTOR.name(), UserRole.PATIENT.name())
                         .anyRequest().denyAll())
                 .oauth2ResourceServer(resourceServer -> resourceServer
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter)))

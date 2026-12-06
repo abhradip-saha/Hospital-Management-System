@@ -24,6 +24,15 @@ export class AppointmentService {
     return this.httpClient.post<AppointmentClass>(`${this.baseUrl}/insert`, appointment);
   }
 
+  bookAppointment(request: {
+    doctorId: string;
+    symptoms: string;
+    urgency: string;
+    appointmentDate: string;
+  }): Observable<AppointmentClass> {
+    return this.httpClient.post<AppointmentClass>(`${this.baseUrl}/book`, request);
+  }
+
   updateAppointment(id: string, appointment: Partial<AppointmentClass>): Observable<AppointmentClass> {
     return this.httpClient.patch<AppointmentClass>(`${this.baseUrl}/update/${id}`, appointment);
   }

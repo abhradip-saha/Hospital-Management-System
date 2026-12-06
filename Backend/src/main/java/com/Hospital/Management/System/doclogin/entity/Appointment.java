@@ -18,7 +18,6 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.FutureOrPresent;
 import com.Hospital.Management.System.entity.Doctor;
-import com.Hospital.Management.System.entity.Patient;
 import com.Hospital.Management.System.validation.ValidPhoneNumber;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -56,7 +55,6 @@ public class Appointment {
     @Column(name = "phonenumber")
     private String phoneNumber;
 
-    @NotBlank(message = "Dosage instructions are required.")
     @Size(max = 255, message = "Dosage instructions must be 255 characters or fewer.")
     @Column(name = "dosage_instructions")
     private String dosageInstructions;
@@ -69,8 +67,8 @@ public class Appointment {
 
     @NotBlank(message = "Appointment status is required.")
     @Pattern(
-            regexp = "(?i)^(scheduled|completed|missed|cancelled)$",
-            message = "Appointment status must be scheduled, completed, missed, or cancelled.")
+            regexp = "(?i)^(pending|scheduled|completed|missed|cancelled)$",
+            message = "Appointment status must be pending, scheduled, completed, missed, or cancelled.")
     @Column(name = "appointment_status", nullable = false, length = 16)
     private String appointmentStatus = "scheduled";
 
@@ -89,15 +87,13 @@ public class Appointment {
     @Transient
     private UUID requestedDoctorId;
 
-    @ManyToOne(optional = false)
-    @JoinColumn(
-            name = "patient_id",
-            nullable = false,
-            foreignKey = @ForeignKey(name = "fk_appointments_patient"))
-    private Patient patient;
+    @NotBlank(message = "Patient name is required.")
+    @Size(max = 255, message = "Patient name must be 255 characters or fewer.")
+    @Column(name = "booked_by", nullable = false, length = 255)
+    private String patientId;
 
-    @Transient
-    private UUID requestedPatientId;
+    @Column(name = "patient_username", length = 64)
+    private String patientUsername;
 
     @NotNull(message = "Appointment date is required.")
     @FutureOrPresent(message = "Appointment date must be today or in the future.")
@@ -207,26 +203,25 @@ public class Appointment {
         return doctor == null ? null : doctor.getFirstName() + " " + doctor.getLastName();
     }
 
-    @JsonIgnore
-    public Patient getPatient() {
-        return patient;
+    public String getPatientId() {
+        return patientId;
     }
 
-    public void setPatient(Patient patient) {
-        this.patient = patient;
+    public void setPatientId(String patientId) {
+        this.patientId = patientId;
     }
 
-    @NotNull(message = "A patient is required.")
-    public UUID getPatientId() {
-        return patient != null ? patient.getId() : requestedPatientId;
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    public String getPatientUsername() {
+        return patientUsername;
     }
 
-    public void setPatientId(UUID patientId) {
-        this.requestedPatientId = patientId;
+    public void setPatientUsername(String patientUsername) {
+        this.patientUsername = patientUsername;
     }
 
     public String getPatientName() {
-        return patient == null ? null : patient.getName();
+        return patientId;
     }
 
     public LocalDate getAppointmentDate() {

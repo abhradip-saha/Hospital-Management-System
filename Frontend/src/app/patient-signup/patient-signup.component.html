@@ -1,0 +1,66 @@
+<nav class="navbar navbar-dark bg-dark">
+  <div class="container">
+    <a class="navbar-brand fw-bold" routerLink="/home">ABHRADIP HOSPITALS</a>
+    <a class="btn btn-outline-light" routerLink="/patient-login">Patient login</a>
+  </div>
+</nav>
+
+<main class="container py-5" style="max-width: 720px">
+  <section class="card shadow-sm">
+    <div class="card-body p-4">
+      <h1 class="h2">Create your patient account</h1>
+      <p class="text-secondary">Register to view doctors and request appointments.</p>
+      @if (errorMessage) {
+        <div class="alert alert-danger" role="alert">{{ errorMessage }}</div>
+      }
+      <form #signupForm="ngForm" (ngSubmit)="signUp()" autocomplete="on">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label" for="patient-name">Full name</label>
+            <input id="patient-name" class="form-control" name="name" [(ngModel)]="name"
+              maxlength="255" autocomplete="name" required />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="patient-email">Email (optional)</label>
+            <input id="patient-email" class="form-control" type="email" name="email" [(ngModel)]="email"
+              maxlength="254" autocomplete="email" />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="patient-phone">Phone number (E.164)</label>
+            <input id="patient-phone" class="form-control" type="tel" name="phoneNumber"
+              [(ngModel)]="phoneNumber" placeholder="+14155552671" maxlength="16"
+              autocomplete="tel" required />
+          </div>
+          <div class="col-md-3">
+            <label class="form-label" for="patient-age">Age</label>
+            <input id="patient-age" class="form-control" type="number" name="age" [(ngModel)]="age"
+              min="0" step="1" required />
+          </div>
+          <div class="col-md-3">
+            <label class="form-label" for="patient-blood">Blood group</label>
+            <select id="patient-blood" class="form-select" name="blood" [(ngModel)]="blood" required>
+              <option value="" disabled>Select</option>
+              @for (group of ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']; track group) {
+                <option [value]="group">{{ group }}</option>
+              }
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="patient-username">Username</label>
+            <input id="patient-username" class="form-control" name="username" [(ngModel)]="username"
+              minlength="3" maxlength="64" pattern="[A-Za-z0-9._-]+" autocomplete="username" required />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="patient-password">Password</label>
+            <input id="patient-password" class="form-control" type="password" name="password"
+              [(ngModel)]="password" minlength="8" autocomplete="new-password" required />
+          </div>
+        </div>
+        <button class="btn btn-primary w-100 mt-4" type="submit"
+          [disabled]="signupForm.invalid || isSubmitting || registrationComplete">
+          {{ isSubmitting ? 'Creating account...' : 'Create patient account' }}
+        </button>
+      </form>
+    </div>
+  </section>
+</main>

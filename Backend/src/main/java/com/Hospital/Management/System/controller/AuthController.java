@@ -1,12 +1,18 @@
 package com.Hospital.Management.System.controller;
 
 import com.Hospital.Management.System.entity.UserAccount;
+import com.Hospital.Management.System.entity.Patient;
 import com.Hospital.Management.System.repository.UserAccountRepository;
 import com.Hospital.Management.System.security.JwtTokenService;
+import com.Hospital.Management.System.security.PatientAccountService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PositiveOrZero;
+import com.Hospital.Management.System.validation.ValidPhoneNumber;
 import java.util.Locale;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -23,14 +29,17 @@ public class AuthController {
     private final AuthenticationManager authenticationManager;
     private final UserAccountRepository userAccountRepository;
     private final JwtTokenService jwtTokenService;
+    private final PatientAccountService patientAccountService;
 
     public AuthController(
             AuthenticationManager authenticationManager,
             UserAccountRepository userAccountRepository,
-            JwtTokenService jwtTokenService) {
+            JwtTokenService jwtTokenService,
+            PatientAccountService patientAccountService) {
         this.authenticationManager = authenticationManager;
         this.userAccountRepository = userAccountRepository;
         this.jwtTokenService = jwtTokenService;
+        this.patientAccountService = patientAccountService;
     }
 
     @PostMapping("/login")
@@ -43,12 +52,51 @@ public class AuthController {
         return ResponseEntity.ok(jwtTokenService.createToken(account));
     }
 
+    @PostMapping("/patient-signup")
+    public ResponseEntity<Patient> registerPatient(@Valid @RequestBody PatientSignupRequest request) {
+        Patient patient = patientAccountService.register(
+                request.name(),
+                request.email(),
+                request.phoneNumber(),
+                request.age(),
+                request.blood(),
+                request.username(),
+                request.password());
+        return ResponseEntity.status(201).body(patient);
+    }
+
     public record LoginRequest(
             @NotBlank(message = "Username is required.")
             @Size(max = 64, message = "Username must be 64 characters or fewer.")
             @Pattern(regexp = "[a-zA-Z0-9._-]{3,64}", message = "Username format is invalid.")
             String username,
             @NotBlank(message = "Password is required.")
+            String password) {
+    }
+
+    public record PatientSignupRequest(
+            @NotBlank(message = "Name is required.")
+            @Size(max = 255, message = "Name must be 255 characters or fewer.")
+            String name,
+            @Email(message = "Enter a valid email address.")
+            @Size(max = 254, message = "Email must be 254 characters or fewer.")
+            String email,
+            @NotBlank(message = "Phone number is required.")
+            @Size(max = 16, message = "Phone number must be in E.164 format.")
+            @ValidPhoneNumber
+            String phoneNumber,
+            @NotNull(message = "Age is required.")
+            @PositiveOrZero(message = "Age must be zero or more.")
+            Integer age,
+            @NotBlank(message = "Blood group is required.")
+            @Pattern(regexp = "^(A|B|AB|O)[+-]$", message = "Select a valid blood group.")
+            String blood,
+            @NotBlank(message = "Username is required.")
+            @Size(max = 64, message = "Username must be 64 characters or fewer.")
+            @Pattern(regexp = "[a-zA-Z0-9._-]{3,64}", message = "Username format is invalid.")
+            String username,
+            @NotBlank(message = "Password is required.")
+            @Size(min = 8, message = "Password must be at least 8 characters.")
             String password) {
     }
 }

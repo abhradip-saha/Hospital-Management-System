@@ -1,0 +1,98 @@
+<app-staff-navbar (logoutRequested)="logout()"></app-staff-navbar>
+
+<main class="container py-4" style="max-width: 820px">
+  <header class="mb-4">
+    <h1 class="h2 mb-1">Book an appointment</h1>
+    <p class="text-secondary mb-0">Your request will be sent to the hospital for confirmation.</p>
+  </header>
+
+  @if (loadError) {
+    <div class="alert alert-danger d-flex justify-content-between align-items-center gap-3" role="alert">
+      <span>{{ loadError }}</span>
+      <button type="button" class="btn btn-outline-danger" [disabled]="isLoading" (click)="loadFormData()">Retry</button>
+    </div>
+  }
+  @if (errorMessage) {
+    <div class="alert alert-danger" role="alert">{{ errorMessage }}</div>
+  }
+  @if (isLoading) {
+    <div class="alert alert-info" role="status">Loading your profile and the doctor directory...</div>
+  }
+  @if (appointment; as booked) {
+    <section class="card shadow-sm" aria-labelledby="booking-success-title">
+      <div class="card-body p-4">
+        <h2 class="h4" id="booking-success-title">Appointment request submitted</h2>
+        <p>Your request is pending hospital review.</p>
+        <dl class="row mb-4">
+          <dt class="col-sm-4">Doctor</dt><dd class="col-sm-8">{{ booked.doctorName }}</dd>
+          <dt class="col-sm-4">Appointment date</dt><dd class="col-sm-8">{{ booked.appointmentDate }}</dd>
+          <dt class="col-sm-4">Status</dt><dd class="col-sm-8">{{ booked.appointmentStatus }}</dd>
+          <dt class="col-sm-4">Token</dt><dd class="col-sm-8">{{ booked.appointmentToken }}</dd>
+          <dt class="col-sm-4">Doctor fee</dt><dd class="col-sm-8">{{ booked.fees | currency:'INR' }}</dd>
+        </dl>
+        <button class="btn btn-primary" type="button" (click)="viewAppointments()">View my appointments</button>
+      </div>
+    </section>
+  } @else if (profile) {
+    <form #bookingForm="ngForm" class="card shadow-sm" (ngSubmit)="bookAppointment()">
+      <div class="card-body p-4">
+        <h2 class="h5 mb-3">Patient details</h2>
+        <div class="row g-3 mb-4">
+          <div class="col-md-4">
+            <label class="form-label" for="patient-name">Patient name</label>
+            <input id="patient-name" class="form-control" [value]="profile.name" readonly />
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="patient-age">Age</label>
+            <input id="patient-age" class="form-control" type="number" [value]="profile.age" readonly />
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="patient-phone">Phone number</label>
+            <input id="patient-phone" class="form-control" type="tel" [value]="profile.phoneNumber" readonly />
+          </div>
+        </div>
+
+        <h2 class="h5 mb-3">Appointment details</h2>
+        <div class="mb-3">
+          <label class="form-label" for="doctor">Doctor</label>
+          <select id="doctor" class="form-select" name="doctorId" [(ngModel)]="doctorId" required>
+            <option value="" disabled>Select a doctor</option>
+            @for (doctor of doctors; track doctor.id) {
+              <option [value]="doctor.id">Dr. {{ doctor.firstName }} {{ doctor.lastName }} — {{ doctor.specialization }}</option>
+            }
+          </select>
+        </div>
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label class="form-label" for="doctor-fee">Doctor fee</label>
+            <input id="doctor-fee" class="form-control" [value]="selectedDoctor?.doctorFee ?? ''" readonly />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="urgency">Urgency</label>
+            <select id="urgency" class="form-select" name="urgency" [(ngModel)]="urgency" required>
+              <option value="" disabled>Select urgency</option>
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="symptoms">Symptoms</label>
+          <textarea id="symptoms" class="form-control" name="symptoms" [(ngModel)]="symptoms"
+            rows="3" maxlength="255" required></textarea>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="appointment-date">Preferred appointment date</label>
+          <input id="appointment-date" class="form-control" type="date" name="appointmentDate"
+            [(ngModel)]="appointmentDate" [min]="minAppointmentDate" required />
+        </div>
+        <p class="small text-secondary">The hospital assigns your status and appointment token after you submit.</p>
+        <button class="btn btn-primary" type="submit"
+          [disabled]="bookingForm.invalid || isSubmitting || isLoading || loadError !== '' || doctors.length === 0">
+          {{ isSubmitting ? 'Submitting request...' : 'Submit appointment request' }}
+        </button>
+      </div>
+    </form>
+  }
+</main>

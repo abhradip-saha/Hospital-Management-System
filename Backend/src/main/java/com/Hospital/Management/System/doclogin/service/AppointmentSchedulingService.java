@@ -52,6 +52,35 @@ public class AppointmentSchedulingService {
     }
 
     @Transactional
+    public Appointment createForPatient(
+            UUID doctorId,
+            String symptoms,
+            String urgency,
+            LocalDate appointmentDate,
+            String username) {
+        doctorRepository.lockAllForAppointmentTokenAllocation();
+        Patient patient = patientRepository.findByUsername(username)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.FORBIDDEN, "No patient profile is linked to this account."));
+        Appointment appointment = new Appointment();
+        appointment.setDoctor(resolveDoctor(doctorId));
+        appointment.setPatientId(patient.getName());
+        appointment.setPatientUsername(patient.getUsername());
+        appointment.setName(patient.getName());
+        appointment.setAge(patient.getAge());
+        appointment.setPhoneNumber(patient.getPhoneNumber());
+        appointment.setDoctorId(doctorId);
+        appointment.setFees(appointment.getDoctor().getDoctorFee());
+        appointment.setSymptoms(symptoms);
+        appointment.setUrgency(urgency);
+        appointment.setAppointmentDate(appointmentDate);
+        appointment.setAppointmentStatus("pending");
+        appointment.setAppointmentToken(nextToken(appointmentDate));
+        patchSupport.validate(appointment);
+        return appointmentRepository.saveAndFlush(appointment);
+    }
+
+    @Transactional
     public Optional<Appointment> updateByAdmin(UUID id, JsonNode patch) {
         doctorRepository.lockAllForAppointmentTokenAllocation();
         return appointmentRepository.findById(id).map(appointment -> {
@@ -83,8 +112,14 @@ public class AppointmentSchedulingService {
                 appointment.setFees(appointment.getDoctor().getDoctorFee());
             }
             if (patch.has("patientId")) {
-                UUID patientId = patchSupport.readValue(patch.get("patientId"), UUID.class);
-                setPatientDetails(appointment, resolvePatient(patientId));
+                String patientId = patchSupport.readValue(patch.get("patientId"), String.class);
+                Optional<UUID> patientProfileId = parsePatientProfileId(patientId);
+                if (patientProfileId.isEmpty()) {
+                    appointment.setPatientId(patientId);
+                    appointment.setName(patientId);
+                } else {
+                    setPatientDetails(appointment, resolvePatient(patientProfileId.get().toString()));
+                }
             }
             patchSupport.validate(appointment);
             if (!Objects.equals(previousDate, appointment.getAppointmentDate())) {
@@ -129,16 +164,31 @@ public class AppointmentSchedulingService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Doctor not found."));
     }
 
-    private Patient resolvePatient(UUID patientId) {
+    private Patient resolvePatient(String patientId) {
         if (patientId == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Patient ID is required.");
         }
-        return patientRepository.findById(patientId)
+        UUID parsedPatientId;
+        try {
+            parsedPatientId = UUID.fromString(patientId);
+        } catch (IllegalArgumentException exception) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Patient ID is invalid.", exception);
+        }
+        return patientRepository.findById(parsedPatientId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Patient not found."));
     }
 
+    private Optional<UUID> parsePatientProfileId(String patientId) {
+        try {
+            return Optional.of(UUID.fromString(patientId));
+        } catch (IllegalArgumentException exception) {
+            return Optional.empty();
+        }
+    }
+
     private void setPatientDetails(Appointment appointment, Patient patient) {
-        appointment.setPatient(patient);
+        appointment.setPatientId(patient.getName());
+        appointment.setPatientUsername(patient.getUsername());
         appointment.setName(patient.getName());
         appointment.setAge(patient.getAge());
         appointment.setPhoneNumber(patient.getPhoneNumber());

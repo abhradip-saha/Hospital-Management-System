@@ -13,13 +13,16 @@ import { LoginComponent } from './doclogin/doclogin.component';
 import { AdminDoctorsComponent } from './admin-doctors/admin-doctors.component';
 import { AdminDoctorsListComponent } from './admin-doctors-list/admin-doctors-list.component';
 import { RoleGuardService } from './service/role-guard.service';
+import { PatientSignupComponent } from './patient-signup/patient-signup.component';
+import { PatientPortalComponent } from './patient-portal/patient-portal.component';
+import { PatientBookingComponent } from './patient-booking/patient-booking.component';
 
 const routes: Routes = [
   { path: 'admin/doctors/:id/edit', component: AdminDoctorsComponent, canActivate: [RoleGuardService], data: { roles: ['ADMIN'] } },
   { path: 'admin/doctors/new', component: AdminDoctorsComponent, canActivate: [RoleGuardService], data: { roles: ['ADMIN'] } },
   { path: 'admin/doctors', component: AdminDoctorsListComponent, canActivate: [RoleGuardService], data: { roles: ['ADMIN'] } },
   { path: 'admin', component: Admindash, canActivate: [RoleGuardService], data: { roles: ['ADMIN'] } },
-  { path: 'appointmentlist', component: Appointment, canActivate: [RoleGuardService], data: { roles: ['ADMIN', 'DOCTOR'] } },
+  { path: 'appointmentlist', component: Appointment, canActivate: [RoleGuardService], data: { roles: ['ADMIN', 'DOCTOR', 'PATIENT'] } },
   { path: 'create-appointment', component: CreateAppointmmentComponent, canActivate: [RoleGuardService], data: { roles: ['ADMIN'] } },
   { path: 'edit-appointment/:id', component: CreateAppointmmentComponent, canActivate: [RoleGuardService], data: { roles: ['ADMIN', 'DOCTOR'] } },
   { path: 'create-patient', component: PatientFormComponent, canActivate: [RoleGuardService], data: { roles: ['ADMIN', 'DOCTOR'] } },
@@ -32,6 +35,10 @@ const routes: Routes = [
   { path: 'create-medicine', component: CreateMedicineComponent, canActivate: [RoleGuardService], data: { roles: ['ADMIN', 'DOCTOR'] } },
   { path: 'edit-medicine/:id', component: CreateMedicineComponent, canActivate: [RoleGuardService], data: { roles: ['ADMIN', 'DOCTOR'] } },
   { path: 'login', component: LoginComponent },
+  { path: 'patient-login', component: LoginComponent },
+  { path: 'patient-signup', component: PatientSignupComponent },
+  { path: 'patient', component: PatientPortalComponent, canActivate: [RoleGuardService], data: { roles: ['PATIENT'] } },
+  { path: 'patient/book-appointment', component: PatientBookingComponent, canActivate: [RoleGuardService], data: { roles: ['PATIENT'] } },
   { path: 'doctor-login', redirectTo: '/login' },
   { path: 'admin-login', redirectTo: '/login' },
   { path: '**', redirectTo: '/home' },

@@ -56,9 +56,19 @@ $rng.GetBytes($bytes)
 The first backend startup creates the initial admin account from the bootstrap
 variables. Change or remove the bootstrap password after the account has been
 created; it is not used to overwrite an existing admin account. Admins create
-doctor accounts from the admin dashboard. There is no public registration.
+doctor accounts from the admin dashboard. Patients can register from the public
+home page and use the separate patient login.
 
 Hibernate updates the schema on startup.
+
+### Existing database migration for appointment patient names
+
+Appointments now store the patient name in the `booked_by` text column instead
+of a patient foreign key. Before starting the updated backend against an
+existing database, back up the database and migrate the prior patient foreign
+key column to a text `booked_by` column, preserving each linked patient's name
+and username. Fresh databases are created from the updated entities and do not
+need this migration.
 
 ### Resetting tables after schema changes
 
@@ -110,15 +120,19 @@ java -jar target\Hospital-Management-System-0.0.1-SNAPSHOT.jar
 
 ## Authentication and access control
 
-Use the single staff login at `/login`. The backend determines whether the
-account is an `ADMIN` or `DOCTOR`; the login form does not let the user choose a
-role. Passwords are stored as BCrypt hashes. Successful login returns a signed
-Bearer token that expires after 30 minutes.
+Use employee login at `/login` and patient login at `/patient-login`. Patient
+registration is available at `/patient-signup`. The backend determines whether
+the account is an `ADMIN`, `DOCTOR`, or `PATIENT`; the login form does not let
+the user choose a role. Passwords are stored as BCrypt hashes. Successful
+login returns a signed Bearer token that expires after 30 minutes.
 
-Both profiles can use patient, appointment, and medicine APIs. Only admins can
-create doctor accounts through `POST /api/admin/doctors`; all other API routes
-are denied unless explicitly authorized. Keep `JWT_SECRET` private and use
-HTTPS outside local development.
+Employees can use patient, appointment, and medicine APIs. Patients can view
+their own profile and appointments, view the doctor directory, and submit
+appointment requests. Patient appointment status begins as `pending`; patients
+cannot change it. Admins can update appointment status and create doctor
+accounts through `POST /api/admin/doctors`. All other API routes are denied
+unless explicitly authorized. Keep `JWT_SECRET` private and use HTTPS outside
+local development.
 
 ## REST endpoints
 
@@ -127,7 +141,10 @@ All endpoints return and accept JSON where applicable.
 | Authentication | Endpoint | Access |
 | --- | --- | --- |
 | Login | `POST /api/auth/login` | Public |
+| Patient sign-up | `POST /api/auth/patient-signup` | Public |
 | Create doctor account | `POST /api/admin/doctors` | Admin |
+| Patient profile | `GET /api/patients/me` | Patient |
+| Patient appointment booking | `POST /api/appointments/book` | Patient |
 
 | Resource | List | Get one | Create | Update | Delete |
 | --- | --- | --- | --- | --- | --- |

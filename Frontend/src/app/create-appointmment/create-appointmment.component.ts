@@ -77,6 +77,7 @@ export class CreateAppointmmentComponent {
     this.patientService.getPatientList().subscribe({
       next: (patients) => {
         this.patients = patients;
+        this.syncPatientSelection();
         this.isLoadingPatients = false;
       },
       error: (error: unknown) => {
@@ -149,6 +150,7 @@ export class CreateAppointmmentComponent {
     this.appointmentService.getAppointmentById(id).subscribe({
       next: (appointment) => {
         this.appointment = appointment;
+        this.syncPatientSelection();
         this.appointmentLoaded = true;
         this.isLoading = false;
       },
@@ -200,6 +202,19 @@ export class CreateAppointmmentComponent {
       'appointmentStatus' in value &&
       typeof value.appointmentStatus === 'string'
     );
+  }
+
+  private syncPatientSelection(): void {
+    if (!this.isAdmin || !this.isEditMode || !this.appointment.patientUsername) {
+      return;
+    }
+
+    const patient = this.patients.find(
+      (candidate) => candidate.username === this.appointment.patientUsername,
+    );
+    if (patient?.id) {
+      this.appointment.patientId = patient.id;
+    }
   }
 
   saveAppointment(): void {

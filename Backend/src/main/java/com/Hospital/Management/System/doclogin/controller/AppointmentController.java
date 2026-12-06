@@ -4,8 +4,14 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.time.LocalDate;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.FutureOrPresent;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import tools.jackson.databind.JsonNode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -46,6 +52,18 @@ public class AppointmentController {
         this.doctorRepository = doctorRepository;
     }
 
+    @PostMapping("/book")
+    public Appointment bookAppointment(
+            @Valid @RequestBody PatientBookingRequest request,
+            @AuthenticationPrincipal Jwt jwt) {
+        return appointmentSchedulingService.createForPatient(
+                request.doctorId(),
+                request.symptoms(),
+                request.urgency(),
+                request.appointmentDate(),
+                jwt.getSubject());
+    }
+
     @PostMapping("/insert")
     public Appointment createAppointment(@Valid @RequestBody Appointment appointment) {
         return appointmentSchedulingService.create(appointment);
@@ -57,6 +75,10 @@ public class AppointmentController {
             return appointmentRepository.findAll();
         }
 
+        if (isPatient(jwt)) {
+            return appointmentRepository.findAllByPatientUsername(jwt.getSubject());
+        }
+
         return appointmentRepository.findAllByDoctor_Id(getDoctor(jwt).getId());
     }
 
@@ -66,7 +88,9 @@ public class AppointmentController {
             @AuthenticationPrincipal Jwt jwt) {
         return (isAdmin(jwt)
                 ? appointmentRepository.findById(id)
-                : appointmentRepository.findByIdAndDoctor_Id(id, getDoctor(jwt).getId()))
+                : isPatient(jwt)
+                        ? appointmentRepository.findByIdAndPatientUsername(id, jwt.getSubject())
+                        : appointmentRepository.findByIdAndDoctor_Id(id, getDoctor(jwt).getId()))
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
@@ -101,9 +125,28 @@ public class AppointmentController {
         return roles != null && roles.contains("ADMIN");
     }
 
+    private boolean isPatient(Jwt jwt) {
+        List<String> roles = jwt.getClaimAsStringList("roles");
+        return roles != null && roles.contains("PATIENT");
+    }
+
     private Doctor getDoctor(Jwt jwt) {
         return doctorRepository.findByUserAccountUsername(jwt.getSubject())
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.FORBIDDEN, "No doctor profile is linked to this account."));
+    }
+
+    public record PatientBookingRequest(
+            @NotNull(message = "A doctor is required.")
+            UUID doctorId,
+            @NotBlank(message = "Symptoms are required.")
+            @Size(max = 255, message = "Symptoms must be 255 characters or fewer.")
+            String symptoms,
+            @NotBlank(message = "Urgency is required.")
+            @Pattern(regexp = "(?i)^(low|medium|high)$", message = "Urgency must be low, medium, or high.")
+            String urgency,
+            @NotNull(message = "Appointment date is required.")
+            @FutureOrPresent(message = "Appointment date must be today or in the future.")
+            LocalDate appointmentDate) {
     }
 }

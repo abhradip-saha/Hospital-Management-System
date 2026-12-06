@@ -26,6 +26,14 @@ export class StaffNavbarComponent {
       ];
     }
 
+    if (this.authSession.getRole() === 'PATIENT') {
+      return [
+        { label: 'My profile & doctors', path: '/patient' },
+        { label: 'Book appointment', path: '/patient/book-appointment' },
+        { label: 'My appointments', path: '/appointmentlist' },
+      ];
+    }
+
     return [
       { label: 'Patients', path: '/doctor' },
       { label: 'My Appointments', path: '/appointmentlist' },

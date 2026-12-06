@@ -262,7 +262,7 @@ class HospitalManagementSystemApplicationTests {
                 .andExpect(jsonPath("$.length()").value(4))
                 .andExpect(jsonPath("$[0].doctorId").exists())
                 .andExpect(jsonPath("$[0].doctorName").exists())
-                .andExpect(jsonPath("$[0].patientId").value(patient.getId().toString()))
+                .andExpect(jsonPath("$[0].patientId").value(patient.getName()))
                 .andExpect(jsonPath("$[0].patientName").value(patient.getName()));
 
         mockMvc.perform(get("/api/appointments")
@@ -313,6 +313,82 @@ class HospitalManagementSystemApplicationTests {
                         .header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.fees").value(200.0));
+
+        mockMvc.perform(post("/api/auth/patient-signup")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "name":"Casey Patient",
+                                  "email":"casey@example.com",
+                                  "phoneNumber":"+14155552674",
+                                  "age":29,
+                                  "blood":"A+",
+                                  "username":"patient-booking-user",
+                                  "password":"patient-password-123"
+                                }
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.name").value("Casey Patient"));
+        String patientToken = accessToken(
+                "patient-booking-user", "patient-password-123", "PATIENT");
+
+        mockMvc.perform(get("/api/patients/me")
+                        .header("Authorization", "Bearer " + patientToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.phoneNumber").value("+14155552674"));
+        mockMvc.perform(get("/api/doctors")
+                        .header("Authorization", "Bearer " + patientToken))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/patients")
+                        .header("Authorization", "Bearer " + patientToken))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(post("/api/patients/insert")
+                        .header("Authorization", "Bearer " + patientToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(post("/api/appointments/book")
+                        .header("Authorization", "Bearer " + patientToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "doctorId":"%s",
+                                  "symptoms":"Persistent cough",
+                                  "urgency":"medium",
+                                  "appointmentDate":"2099-01-05"
+                                }
+                                """.formatted(doctor.getId())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.patientId").value("Casey Patient"))
+                .andExpect(jsonPath("$.age").value(29))
+                .andExpect(jsonPath("$.phoneNumber").value("+14155552674"))
+                .andExpect(jsonPath("$.fees").value(200.0))
+                .andExpect(jsonPath("$.appointmentStatus").value("pending"))
+                .andExpect(jsonPath("$.appointmentToken").value(1));
+
+        Appointment patientAppointment = appointmentsRepository
+                .findAllByPatientUsername("patient-booking-user").get(0);
+        mockMvc.perform(get("/api/appointments")
+                        .header("Authorization", "Bearer " + patientToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].appointmentStatus").value("pending"));
+        mockMvc.perform(patch("/api/appointments/update/{id}", patientAppointment.getId())
+                        .header("Authorization", "Bearer " + patientToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"appointmentStatus":"cancelled"}
+                                """))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(patch("/api/appointments/update/{id}", patientAppointment.getId())
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"appointmentStatus":"scheduled"}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.appointmentStatus").value("scheduled"));
     }
 
     private org.springframework.test.web.servlet.ResultActions createAppointment(

@@ -9,15 +9,15 @@
   <section class="doctor-login-layout" aria-labelledby="login-title">
     <aside class="doctor-login-welcome">
       <span class="doctor-login-eyebrow">ABHRADIP HOSPITALS</span>
-      <h1>Welcome to your workspace.</h1>
-      <p>Sign in with your staff account to access hospital resources.</p>
+      <h1>{{ isPatientLogin ? 'Welcome to your patient portal.' : 'Welcome to your workspace.' }}</h1>
+      <p>{{ isPatientLogin ? 'Sign in to view doctors and manage your appointment requests.' : 'Sign in with your staff account to access hospital resources.' }}</p>
     </aside>
 
     <div class="doctor-login-form-panel">
       <div class="doctor-login-heading">
-        <span class="doctor-login-badge">EMPLOYEE LOGIN</span>
+        <span class="doctor-login-badge">{{ isPatientLogin ? 'PATIENT LOGIN' : 'EMPLOYEE LOGIN' }}</span>
         <h2 id="login-title">Welcome back</h2>
-        <p>Your profile determines which resources you can access.</p>
+        <p>{{ isPatientLogin ? 'Sign in with your patient account.' : 'Your profile determines which resources you can access.' }}</p>
       </div>
 
       @if (errorMessage(); as message) {
@@ -80,7 +80,11 @@
         <button class="btn btn-primary w-100 doctor-login-submit" type="submit" [disabled]="isSubmitting()">
           {{ isSubmitting() ? 'Signing in...' : 'Sign in' }}
         </button>
-        <a class="doctor-login-back-link" routerLink="/home">Return to home</a>
+        @if (isPatientLogin) {
+          <a class="doctor-login-back-link" routerLink="/patient-signup">New patient? Create an account</a>
+        } @else {
+          <a class="doctor-login-back-link" routerLink="/home">Return to home</a>
+        }
       </form>
     </div>
   </section>

@@ -1,0 +1,66 @@
+<app-staff-navbar (logoutRequested)="logout()"></app-staff-navbar>
+
+<main class="container py-4">
+  <header class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+    <div>
+      <h1 class="h2 mb-1">Patient dashboard</h1>
+      <p class="text-secondary mb-0">Your profile and the hospital doctor directory.</p>
+    </div>
+    <a class="btn btn-primary" routerLink="/patient/book-appointment">Book an appointment</a>
+  </header>
+
+  <section class="card shadow-sm mb-4" aria-labelledby="profile-title">
+    <div class="card-header bg-white"><h2 class="h5 mb-0" id="profile-title">My profile</h2></div>
+    <div class="card-body">
+      @if (profileError) {
+        <div class="alert alert-danger d-flex justify-content-between align-items-center gap-3" role="alert">
+          <span>{{ profileError }}</span>
+          <button type="button" class="btn btn-outline-danger" [disabled]="isLoadingProfile" (click)="loadProfile()">Retry</button>
+        </div>
+      } @else if (isLoadingProfile) {
+        <p class="text-secondary mb-0" role="status">Loading your profile...</p>
+      } @else if (profile) {
+        <dl class="row mb-0">
+          <dt class="col-sm-3">Name</dt><dd class="col-sm-9">{{ profile.name }}</dd>
+          <dt class="col-sm-3">Username</dt><dd class="col-sm-9">{{ profile.username }}</dd>
+          <dt class="col-sm-3">Age</dt><dd class="col-sm-9">{{ profile.age }}</dd>
+          <dt class="col-sm-3">Phone</dt><dd class="col-sm-9">{{ profile.phoneNumber }}</dd>
+          <dt class="col-sm-3">Email</dt><dd class="col-sm-9">{{ profile.email || 'Not provided' }}</dd>
+          <dt class="col-sm-3">Blood group</dt><dd class="col-sm-9">{{ profile.blood }}</dd>
+        </dl>
+      }
+    </div>
+  </section>
+
+  <section class="card shadow-sm" aria-labelledby="directory-title">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center gap-2">
+      <h2 class="h5 mb-0" id="directory-title">Doctor directory</h2>
+      <a class="btn btn-outline-primary btn-sm" routerLink="/appointmentlist">My appointments</a>
+    </div>
+    @if (doctorError) {
+      <div class="alert alert-danger m-3 d-flex justify-content-between align-items-center gap-3" role="alert">
+        <span>{{ doctorError }}</span>
+        <button type="button" class="btn btn-outline-danger" [disabled]="isLoadingDoctors" (click)="loadDoctors()">Retry</button>
+      </div>
+    } @else if (isLoadingDoctors) {
+      <div class="text-center text-secondary py-4" role="status">Loading doctors...</div>
+    } @else if (doctors.length === 0) {
+      <div class="text-center text-secondary py-4">No doctors are currently listed.</div>
+    } @else {
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead><tr><th>Doctor</th><th>Specialization</th><th>Consultation fee</th></tr></thead>
+          <tbody>
+            @for (doctor of doctors; track doctor.id) {
+              <tr>
+                <td>Dr. {{ doctor.firstName }} {{ doctor.lastName }}</td>
+                <td>{{ doctor.specialization }}</td>
+                <td>{{ doctor.doctorFee | currency:'INR' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</main>

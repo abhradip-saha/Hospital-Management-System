@@ -29,8 +29,15 @@ describe('RoleGuardService', () => {
             canActivate: [RoleGuardService],
             data: { roles: ['ADMIN', 'DOCTOR'] },
           },
+          {
+            path: 'patient-probe',
+            component: RoleGuardProbeComponent,
+            canActivate: [RoleGuardService],
+            data: { roles: ['PATIENT'] },
+          },
           { path: 'admin', component: RoleGuardProbeComponent },
           { path: 'doctor', component: RoleGuardProbeComponent },
+          { path: 'patient', component: RoleGuardProbeComponent },
           { path: 'login', component: RoleGuardProbeComponent },
         ]),
       ],
@@ -71,5 +78,19 @@ describe('RoleGuardService', () => {
     await router.navigateByUrl('/clinical-probe');
 
     expect(router.url).toBe('/clinical-probe');
+  });
+
+  it('allows patients into their portal', async () => {
+    session.save({
+      accessToken: 'patient-token',
+      tokenType: 'Bearer',
+      username: 'patient',
+      role: 'PATIENT',
+      expiresAt: new Date().toISOString(),
+    });
+
+    await router.navigateByUrl('/patient-probe');
+
+    expect(router.url).toBe('/patient-probe');
   });
 });

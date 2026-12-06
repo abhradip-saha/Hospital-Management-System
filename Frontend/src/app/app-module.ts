@@ -24,6 +24,9 @@ import { AdminDoctorsListComponent } from './admin-doctors-list/admin-doctors-li
 import { StaffNavbarComponent } from './staff-navbar/staff-navbar.component';
 import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { AuthInterceptor } from './service/auth.interceptor';
+import { PatientSignupComponent } from './patient-signup/patient-signup.component';
+import { PatientPortalComponent } from './patient-portal/patient-portal.component';
+import { PatientBookingComponent } from './patient-booking/patient-booking.component';
 
 @NgModule({
   declarations: [
@@ -41,6 +44,9 @@ import { AuthInterceptor } from './service/auth.interceptor';
     AdminDoctorsComponent,
     AdminDoctorsListComponent,
     StaffNavbarComponent,
+    PatientSignupComponent,
+    PatientPortalComponent,
+    PatientBookingComponent,
   ],
   imports: [BrowserModule, AppRoutingModule, HttpClientModule, FormsModule],
   providers: [

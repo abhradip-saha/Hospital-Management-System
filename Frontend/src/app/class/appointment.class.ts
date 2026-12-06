@@ -11,6 +11,7 @@ export class AppointmentClass {
     doctorId:string="";
     doctorName:string="";
     patientId:string="";
+    patientUsername?:string;
     patientName:string="";
     appointmentDate:string="";
     appointmentToken:number | null=null;

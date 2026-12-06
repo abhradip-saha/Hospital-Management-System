@@ -20,6 +20,10 @@ export class PatientService {
     return this.httpClient.get<Patient>(`${this.baseUrl}/${id}`);
   }
 
+  getMyProfile(): Observable<Patient> {
+    return this.httpClient.get<Patient>(`${this.baseUrl}/me`);
+  }
+
   createPatient(patient: Patient): Observable<Patient> {
     return this.httpClient.post<Patient>(`${this.baseUrl}/insert`, patient);
   }

@@ -104,7 +104,7 @@ class FormValidationTests {
     void rejectsPastAppointmentDatesAndUnknownStatuses() {
         Appointment appointment = validAppointment();
         appointment.setAppointmentDate(LocalDate.of(2000, 1, 1));
-        appointment.setAppointmentStatus("pending");
+        appointment.setAppointmentStatus("booked");
 
         Set<ConstraintViolation<Appointment>> violations = validator.validate(appointment);
 
@@ -198,7 +198,7 @@ class FormValidationTests {
         appointment.setFees(new BigDecimal("25.50"));
         appointment.setUrgency("medium");
         appointment.setDoctorId(UUID.fromString("550e8400-e29b-41d4-a716-446655440000"));
-        appointment.setPatientId(UUID.fromString("550e8400-e29b-41d4-a716-446655440001"));
+        appointment.setPatientId("Taylor");
         appointment.setAppointmentStatus("scheduled");
         appointment.setAppointmentDate(LocalDate.now());
         return appointment;

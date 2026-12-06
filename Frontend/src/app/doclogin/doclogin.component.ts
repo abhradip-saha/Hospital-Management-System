@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TimeoutError, finalize, timeout } from 'rxjs';
 import { AuthService } from '../service/auth.service';
 import { AuthSession } from '../service/auth-session.service';
@@ -21,8 +21,13 @@ export class LoginComponent {
 
   constructor(
     private readonly router: Router,
+    private readonly route: ActivatedRoute,
     private readonly authService: AuthService,
   ) {}
+
+  get isPatientLogin(): boolean {
+    return this.route.snapshot.routeConfig?.path === 'patient-login';
+  }
 
   login(): void {
     if (this.isSubmitting()) {
@@ -38,7 +43,14 @@ export class LoginComponent {
       }),
     ).subscribe({
       next: (session: AuthSession) => {
-        const destination = session.role === 'ADMIN' ? '/admin' : '/doctor';
+        if (this.isPatientLogin !== (session.role === 'PATIENT')) {
+          this.authService.logout();
+          this.errorMessage.set(this.isPatientLogin
+            ? 'This account is not a patient account. Use employee login instead.'
+            : 'Patient accounts must use patient login.');
+          return;
+        }
+        const destination = session.role === 'ADMIN' ? '/admin' : session.role === 'PATIENT' ? '/patient' : '/doctor';
         navigateWithHandling(this.router, [destination], (reason, error) => {
           if (reason === 'cancelled') {
             this.errorMessage.set('Signed in, but navigation to your workspace was cancelled.');

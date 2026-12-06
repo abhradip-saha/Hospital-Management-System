@@ -129,6 +129,7 @@
             <label for="appointmentStatus">Appointment status:</label>
             <select id="appointmentStatus" class="form-select" [(ngModel)]="appointment.appointmentStatus"
                 name="appointmentStatus" required>
+                <option value="pending">Pending</option>
                 <option value="scheduled">Scheduled</option>
                 <option value="completed">Completed</option>
                 <option value="missed">Missed</option>

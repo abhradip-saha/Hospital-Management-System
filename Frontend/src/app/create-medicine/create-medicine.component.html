@@ -1,28 +1,17 @@
 <app-staff-navbar (logoutRequested)="logout()"></app-staff-navbar>
 
 <main class="container py-4">
-  <h1 class="h2 text-center mb-4">{{ isEditMode ? 'Update Medicine' : 'Add Medicine' }}</h1>
+  <h1 class="h2 text-center mb-4">Add Medicine</h1>
 
   @if (errorMessage) {
     <div class="alert alert-danger" role="alert">
       <p class="mb-2">{{ errorMessage }}</p>
-      @if (isEditMode && !medicineLoaded && !isLoading) {
-        <div class="d-flex gap-2">
-          <button type="button" class="btn btn-outline-danger" [disabled]="isLoading" (click)="retryLoadMedicine()">Retry</button>
-          <a class="btn btn-secondary" routerLink="/medicine">Cancel</a>
-        </div>
-      }
       @if (saveCompleted) {
         <button type="button" class="btn btn-outline-danger" (click)="navigateAfterSave()">Return to medicines</button>
       }
     </div>
   }
 
-  @if (isLoading) {
-    <div class="alert alert-secondary" role="status">Loading medicine...</div>
-  }
-
-  @if (!isEditMode || medicineLoaded) {
   <form #medicineForm="ngForm" class="form-card" autocomplete="off" (ngSubmit)="saveMedicine()">
     <div class="mb-3">
       <label for="drugName" class="form-label">Medicine name</label>
@@ -52,13 +41,27 @@
       />
     </div>
 
+    <div class="mb-3">
+      <label for="price" class="form-label">Price (₹)</label>
+      <input
+        id="price"
+        type="number"
+        class="form-control"
+        [(ngModel)]="medicine.price"
+        name="price"
+        autocomplete="off"
+        min="0"
+        max="9999999999.99"
+        step="0.01"
+        required
+      />
+    </div>
+
     <div class="d-flex gap-2">
-      <button type="submit" class="btn btn-primary"
-        [disabled]="isSaving || saveCompleted || (isEditMode && medicineForm.pristine)">
-        {{ isSaving ? 'Saving...' : saveCompleted ? 'Saved' : (isEditMode ? 'Update' : 'Add Medicine') }}
+      <button type="submit" class="btn btn-primary" [disabled]="isSaving || saveCompleted">
+        {{ isSaving ? 'Saving...' : saveCompleted ? 'Saved' : 'Add Medicine' }}
       </button>
       <a class="btn btn-secondary" routerLink="/medicine">Cancel</a>
     </div>
   </form>
-  }
 </main>

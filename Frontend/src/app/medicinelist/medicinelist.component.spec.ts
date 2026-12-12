@@ -66,11 +66,13 @@ describe('MedicinelistComponent', () => {
       id: 'available-medicine-id',
       drugName: 'Paracetamol',
       stock: 20,
+      price: 12.5,
     });
     const unavailableMedicine = Object.assign(new MedicineClass(), {
       id: 'unavailable-medicine-id',
       drugName: 'Ibuprofen',
       stock: 0,
+      price: 8.5,
     });
     getMedicines.mockReturnValue(of([availableMedicine, unavailableMedicine]));
     fixture.detectChanges();
@@ -78,14 +80,16 @@ describe('MedicinelistComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('Paracetamol');
     expect(fixture.nativeElement.textContent).toContain('In stock');
     expect(fixture.nativeElement.textContent).toContain('Out of stock');
+    expect(fixture.nativeElement.textContent).toContain('12.50');
     expect(fixture.nativeElement.textContent).not.toContain('20');
     expect(fixture.nativeElement.querySelector('a[routerLink="/create-medicine"]')).toBeNull();
     expect(fixture.nativeElement.textContent).not.toContain('Update');
     expect(fixture.nativeElement.textContent).not.toContain('Delete');
     expect(fixture.nativeElement.querySelector('[aria-label="Increase stock for Paracetamol"]')).toBeNull();
     expect(fixture.nativeElement.querySelector('[aria-label="Decrease stock for Paracetamol"]')).toBeNull();
+    expect(fixture.nativeElement.querySelector('[aria-label="Edit price for Paracetamol"]')).toBeNull();
     expect(fixture.nativeElement.querySelector('th')?.textContent).toContain('Medicine');
-    expect(fixture.nativeElement.querySelectorAll('th').length).toBe(2);
+    expect(fixture.nativeElement.querySelectorAll('th').length).toBe(3);
 
     component.adjustStock(availableMedicine, 1);
     component.deleteMedicine(availableMedicine.id);
@@ -100,6 +104,7 @@ describe('MedicinelistComponent', () => {
       id: 'medicine-id',
       drugName: 'Paracetamol',
       stock: 20,
+      price: 12.5,
     })]));
     fixture.detectChanges();
 
@@ -115,6 +120,7 @@ describe('MedicinelistComponent', () => {
       id: 'medicine-id',
       drugName: 'Paracetamol',
       stock: 20,
+      price: 12.5,
     })]));
     fixture.detectChanges();
 
@@ -129,12 +135,14 @@ describe('MedicinelistComponent', () => {
       id: 'medicine-id',
       drugName: 'Paracetamol',
       stock: 1,
+      price: 12.5,
     });
     getMedicines.mockReturnValue(of([medicine]));
     updateMedicine.mockReturnValue(of(Object.assign(new MedicineClass(), {
       id: 'medicine-id',
       drugName: 'Paracetamol',
       stock: 0,
+      price: 12.5,
     })));
     fixture.detectChanges();
 
@@ -159,5 +167,37 @@ describe('MedicinelistComponent', () => {
     increaseButton.click();
 
     expect(updateMedicine).toHaveBeenLastCalledWith('medicine-id', { stock: 1 });
+  });
+
+  it('lets medicine managers edit only the price inline', () => {
+    role = 'MEDICINE';
+    const medicine = Object.assign(new MedicineClass(), {
+      id: 'medicine-id',
+      drugName: 'Paracetamol',
+      stock: 10,
+      price: 12.5,
+    });
+    getMedicines.mockReturnValue(of([medicine]));
+    updateMedicine.mockReturnValue(of(Object.assign(new MedicineClass(), {
+      id: 'medicine-id',
+      drugName: 'Paracetamol',
+      stock: 10,
+      price: 15.75,
+    })));
+    fixture.detectChanges();
+
+    fixture.nativeElement.querySelector('[aria-label="Edit price for Paracetamol"]').click();
+    fixture.detectChanges();
+    const priceInput = fixture.nativeElement.querySelector('[aria-label="Price in rupees"]') as HTMLInputElement;
+    expect(priceInput).not.toBeNull();
+    priceInput.value = '15.75';
+    priceInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    fixture.nativeElement.querySelector('[aria-label="Save price for Paracetamol"]').click();
+    fixture.detectChanges();
+
+    expect(updateMedicine).toHaveBeenCalledWith('medicine-id', { price: 15.75 });
+    expect(fixture.nativeElement.textContent).toContain('15.75');
+    expect(fixture.nativeElement.querySelector('[aria-label="Price in rupees"]')).toBeNull();
   });
 });

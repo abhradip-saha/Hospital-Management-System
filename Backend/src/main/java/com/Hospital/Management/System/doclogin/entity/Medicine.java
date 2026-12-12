@@ -9,6 +9,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.Digits;
+import java.math.BigDecimal;
 import java.util.UUID;
 
 @Entity 
@@ -28,11 +30,22 @@ public class Medicine {
     @PositiveOrZero(message = "Stock must be zero or more.")
     private Integer stock;
 
+    @NotNull(message = "Price is required.")
+    @PositiveOrZero(message = "Price must be zero or more.")
+    @Digits(integer = 10, fraction = 2, message = "Price must have no more than two decimal places.")
+    @Column(nullable = false, precision = 12, scale = 2)
+    private BigDecimal price;
+
     public Medicine(UUID id, String drugName, Integer stock) {
+        this(id, drugName, stock, BigDecimal.ZERO);
+    }
+
+    public Medicine(UUID id, String drugName, Integer stock, BigDecimal price) {
         super();
         this.id = id;
         this.drugName = drugName;
         this.stock = stock;
+        this.price = price;
     }
 
     public Medicine() {
@@ -61,5 +74,13 @@ public class Medicine {
 
     public void setStock(Integer stock) {
         this.stock = stock;
+    }
+
+    public BigDecimal getPrice() {
+        return price;
+    }
+
+    public void setPrice(BigDecimal price) {
+        this.price = price;
     }
 }

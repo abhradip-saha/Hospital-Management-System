@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Router } from '@angular/router';
 import { MedicineClass } from '../class/medicine.class';
 import { navigateWithHandling } from '../navigation';
 import { MedicineService } from '../service/medicine.service';
@@ -15,86 +15,14 @@ import { AuthService } from '../service/auth.service';
 export class CreateMedicineComponent {
   medicine: MedicineClass = new MedicineClass();
   errorMessage: string | null = null;
-  isLoading = false;
   isSaving = false;
   saveCompleted = false;
-  isEditMode = false;
-  medicineLoaded = false;
-  private medicineId: string | null = null;
 
   constructor(
     private medicineService: MedicineService,
     private router: Router,
-    private route: ActivatedRoute,
     private authService: AuthService,
   ) {}
-
-  ngOnInit(): void {
-    const idParam = this.route.snapshot.paramMap.get('id');
-    if (idParam === null) {
-      return;
-    }
-
-    this.isEditMode = true;
-    this.medicineId = idParam;
-    const navigationMedicine: unknown = window.history.state?.medicine;
-    if (this.isMedicineForId(navigationMedicine, idParam)) {
-      this.medicine = navigationMedicine;
-      this.medicineLoaded = true;
-      return;
-    }
-
-    this.loadMedicine(idParam);
-  }
-
-  retryLoadMedicine(): void {
-    if (this.medicineId === null) {
-      this.errorMessage = 'A medicine ID is required to load this medicine.';
-      return;
-    }
-
-    this.loadMedicine(this.medicineId);
-  }
-
-  private loadMedicine(id: string): void {
-    this.errorMessage = null;
-    this.medicineLoaded = false;
-    this.isLoading = true;
-    this.medicineService.getMedicineById(id).subscribe({
-      next: (medicine) => {
-        this.medicine = {
-          id: medicine.id,
-          drugName: medicine.drugName,
-          stock: medicine.stock,
-        };
-        this.medicineLoaded = true;
-        this.isLoading = false;
-      },
-      error: (error: unknown) => {
-        console.error('Failed to load medicine:', error);
-        const status = error instanceof HttpErrorResponse ? error.status : null;
-        this.errorMessage = status === 404
-          ? 'Medicine not found.'
-          : status === 400
-            ? 'Invalid medicine ID.'
-            : 'Unable to load the medicine. Please try again.';
-        this.isLoading = false;
-      },
-    });
-  }
-
-  private isMedicineForId(value: unknown, id: string): value is MedicineClass {
-    return (
-      typeof value === 'object' &&
-      value !== null &&
-      'id' in value &&
-      value.id === id &&
-      'drugName' in value &&
-      typeof value.drugName === 'string' &&
-      'stock' in value &&
-      (typeof value.stock === 'number' || value.stock === null)
-    );
-  }
 
   saveMedicine(): void {
     if (this.isSaving || this.saveCompleted) {
@@ -105,6 +33,7 @@ export class CreateMedicineComponent {
 
     const drugName = String(this.medicine.drugName).trim();
     const stock = this.medicine.stock;
+    const price = this.medicine.price;
     if (!drugName) {
       this.errorMessage = 'Medicine name is required.';
       return;
@@ -114,54 +43,57 @@ export class CreateMedicineComponent {
       return;
     }
 
-    this.isSaving = true;
-    const medicine = { drugName, stock };
-
-    const saveRequest = this.isEditMode
-      ? this.medicineId === null
-        ? null
-        : this.medicineService.updateMedicine(this.medicineId, medicine)
-      : this.medicineService.createMedicine(medicine);
-
-    if (saveRequest === null) {
-      this.isSaving = false;
-      this.errorMessage = 'A medicine ID is required to update this medicine.';
+    const priceError = this.getPriceValidationError(price);
+    if (priceError !== null) {
+      this.errorMessage = priceError;
       return;
     }
 
-    saveRequest.subscribe({
+    this.isSaving = true;
+    this.medicineService.createMedicine({ drugName, stock, price }).subscribe({
       next: () => {
         this.isSaving = false;
         this.saveCompleted = true;
         this.navigateAfterSave();
       },
       error: (error: unknown) => {
-        this.handleSaveError(error, this.isEditMode ? 'update' : 'create');
+        this.handleSaveError(error);
         this.isSaving = false;
       },
     });
   }
 
-  private handleSaveError(error: unknown, action: 'create' | 'update'): void {
-    console.error(`Failed to ${action} medicine:`, error);
+  private getPriceValidationError(price: number | null): string | null {
+    if (price === null || !Number.isFinite(price)) {
+      return 'Price is required.';
+    }
+    if (price < 0) {
+      return 'Price must be zero or more.';
+    }
+    if (price >= 10_000_000_000) {
+      return 'Price must be less than 10,000,000,000 rupees.';
+    }
+    if (Number(price.toFixed(2)) !== price) {
+      return 'Price must have no more than two decimal places.';
+    }
+    return null;
+  }
+
+  private handleSaveError(error: unknown): void {
+    console.error('Failed to create medicine:', error);
     const status = error instanceof HttpErrorResponse ? error.status : null;
     this.errorMessage = (status === 400 ? getValidationErrorMessage(error) : null)
       ?? (status === 404
-      ? action === 'update'
-        ? 'Medicine not found.'
-        : 'The medicine creation endpoint was not found.'
-      : status === 409
-        ? getServerErrorMessage(error)
-          ?? `The medicine could not be ${action === 'update' ? 'updated' : 'created'} because of a data conflict.`
-      : status === 400
-        ? action === 'update'
-          ? 'The medicine update request was rejected. Check the ID and entered values.'
-          : 'Medicine details were rejected. Check the entered values and try again.'
-        : status === 0
-          ? `Could not reach the server while trying to ${action} the medicine. Check your connection and try again.`
-          : status !== null && status >= 500
-            ? `The server could not ${action} the medicine. Please try again later.`
-            : `Unable to ${action} the medicine. Please try again.`);
+        ? 'The medicine creation endpoint was not found.'
+        : status === 409
+          ? getServerErrorMessage(error) ?? 'A medicine with this name already exists.'
+          : status === 400
+            ? 'Medicine details were rejected. Check the entered values and try again.'
+            : status === 0
+              ? 'Could not reach the server while trying to create the medicine. Check your connection and try again.'
+              : status !== null && status >= 500
+                ? 'The server could not create the medicine. Please try again later.'
+                : 'Unable to create the medicine. Please try again.');
   }
 
   navigateAfterSave(): void {

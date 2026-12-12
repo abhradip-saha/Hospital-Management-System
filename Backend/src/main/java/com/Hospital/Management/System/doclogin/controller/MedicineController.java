@@ -68,8 +68,7 @@ public class MedicineController {
             @RequestBody JsonNode patch) {
         return medicineRepository.findById(id)
                 .map(medicine -> {
-                    patchSupport.merge(patch, medicine, Set.of("drugName", "stock"));
-                    medicine.setDrugName(normalizeUniqueDrugName(medicine.getDrugName(), id));
+                    patchSupport.merge(patch, medicine, Set.of("stock", "price"));
                     return ResponseEntity.ok(medicineRepository.save(medicine));
                 })
                 .orElse(ResponseEntity.notFound().build());

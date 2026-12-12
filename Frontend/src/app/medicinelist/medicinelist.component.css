@@ -1,0 +1,60 @@
+:host .medicine-table:not(.medicine-table-readonly) th:nth-child(1),
+:host .medicine-table:not(.medicine-table-readonly) td:nth-child(1) {
+  width: 30%;
+}
+
+:host .medicine-table:not(.medicine-table-readonly) th:nth-child(2),
+:host .medicine-table:not(.medicine-table-readonly) td:nth-child(2) {
+  width: 20%;
+}
+
+:host .medicine-table:not(.medicine-table-readonly) th:nth-child(3),
+:host .medicine-table:not(.medicine-table-readonly) td:nth-child(3) {
+  width: 27%;
+}
+
+:host .medicine-table:not(.medicine-table-readonly) th:nth-child(4),
+:host .medicine-table:not(.medicine-table-readonly) td:nth-child(4) {
+  width: 23%;
+}
+
+:host .medicine-table-readonly th:nth-child(1),
+:host .medicine-table-readonly td:nth-child(1) {
+  width: 45%;
+}
+
+:host .medicine-table-readonly th:nth-child(2),
+:host .medicine-table-readonly td:nth-child(2) {
+  width: 25%;
+}
+
+:host .medicine-table-readonly th:nth-child(3),
+:host .medicine-table-readonly td:nth-child(3) {
+  width: 30%;
+}
+
+.medicine-price-editor {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.medicine-price-input {
+  flex: 1 1 5.5rem;
+  width: 5.5rem;
+  min-width: 4.75rem;
+}
+
+.medicine-price-editor .btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.medicine-price-icon-button {
+  display: inline-grid;
+  min-width: 1.75rem;
+  min-height: 1.75rem;
+  padding: 0.2rem;
+  place-items: center;
+}

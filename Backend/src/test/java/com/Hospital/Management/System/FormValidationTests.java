@@ -83,6 +83,18 @@ class FormValidationTests {
     }
 
     @Test
+    void rejectsNegativeMedicinePricesAndMoreThanTwoDecimalPlaces() {
+        Medicine medicine = new Medicine();
+        medicine.setDrugName("Paracetamol");
+        medicine.setStock(10);
+        medicine.setPrice(new BigDecimal("-0.01"));
+        assertTrue(hasViolation(validator.validate(medicine), "price"));
+
+        medicine.setPrice(new BigDecimal("12.345"));
+        assertTrue(hasViolation(validator.validate(medicine), "price"));
+    }
+
+    @Test
     void rejectsBloodGroupsOutsideTheSupportedOptions() {
         Patient patient = validPatient();
         patient.setBlood("C+");
@@ -171,6 +183,7 @@ class FormValidationTests {
         Medicine medicine = new Medicine();
         medicine.setDrugName("Paracetamol");
         medicine.setStock(20);
+        medicine.setPrice(new BigDecimal("12.50"));
 
         assertTrue(validator.validate(validPatient()).isEmpty());
         assertTrue(validator.validate(appointment).isEmpty());

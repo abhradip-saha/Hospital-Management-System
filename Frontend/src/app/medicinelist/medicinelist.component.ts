@@ -5,6 +5,7 @@ import { MedicineClass } from '../class/medicine.class';
 import { Router } from '@angular/router';
 import { AuthService } from '../service/auth.service';
 import { AuthSessionService } from '../service/auth-session.service';
+import { getValidationErrorMessage } from '../validation-error';
 
 @Component({
   selector: 'app-medicinelist.component',
@@ -41,6 +42,8 @@ export class MedicinelistComponent {
   isLoading = false;
   deletingId: string | null = null;
   updatingId: string | null = null;
+  editingPriceId: string | null = null;
+  priceDraft: number | null = null;
 
   constructor(
     private medicineService: MedicineService,
@@ -120,6 +123,67 @@ export class MedicinelistComponent {
           error instanceof HttpErrorResponse && error.status === 404
             ? 'Medicine not found.'
             : 'Unable to update medicine stock. Please try again.';
+      },
+    });
+  }
+
+  beginPriceEdit(medicine: MedicineClass): void {
+    if (!this.canManageMedicines || medicine.id === undefined || this.updatingId !== null || this.deletingId !== null) {
+      return;
+    }
+
+    this.actionErrorMessage = '';
+    this.editingPriceId = medicine.id;
+    this.priceDraft = medicine.price;
+  }
+
+  cancelPriceEdit(): void {
+    this.editingPriceId = null;
+    this.priceDraft = null;
+  }
+
+  savePrice(id: string | undefined): void {
+    if (!this.canManageMedicines || id === undefined || id !== this.editingPriceId) {
+      return;
+    }
+    if (this.updatingId !== null || this.deletingId !== null) {
+      return;
+    }
+
+    const price = this.priceDraft;
+    if (price === null || !Number.isFinite(price)) {
+      this.actionErrorMessage = 'Price is required.';
+      return;
+    }
+    if (price < 0) {
+      this.actionErrorMessage = 'Price must be zero or more.';
+      return;
+    }
+    if (price >= 10_000_000_000) {
+      this.actionErrorMessage = 'Price must be less than 10,000,000,000 rupees.';
+      return;
+    }
+    if (Number(price.toFixed(2)) !== price) {
+      this.actionErrorMessage = 'Price must have no more than two decimal places.';
+      return;
+    }
+
+    this.actionErrorMessage = '';
+    this.updatingId = id;
+    this.medicineService.updateMedicine(id, { price }).subscribe({
+      next: (updatedMedicine) => {
+        this.medicines.update((medicines) =>
+          medicines.map((current) => current.id === id ? updatedMedicine : current));
+        this.updatingId = null;
+        this.cancelPriceEdit();
+      },
+      error: (error: unknown) => {
+        console.error('Failed to update medicine price:', error);
+        this.updatingId = null;
+        this.actionErrorMessage =
+          error instanceof HttpErrorResponse && error.status === 404
+            ? 'Medicine not found.'
+            : getValidationErrorMessage(error) ?? 'Unable to update medicine price. Please try again.';
       },
     });
   }

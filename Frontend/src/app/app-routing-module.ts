@@ -37,7 +37,6 @@ const routes: Routes = [
   { path: 'doctor', component: DoctordashComponent, canActivate: [RoleGuardService], data: { roles: ['DOCTOR'] } },
   { path: 'medicine', component: MedicinelistComponent, canActivate: [RoleGuardService], data: { roles: ['ADMIN', 'DOCTOR', 'MEDICINE'] } },
   { path: 'create-medicine', component: CreateMedicineComponent, canActivate: [RoleGuardService], data: { roles: ['ADMIN', 'MEDICINE'] } },
-  { path: 'edit-medicine/:id', component: CreateMedicineComponent, canActivate: [RoleGuardService], data: { roles: ['ADMIN', 'MEDICINE'] } },
   { path: 'doctor/edit-profile', component: DoctorProfileEditComponent, canActivate: [RoleGuardService], data: { roles: ['DOCTOR'] } },
   { path: 'login', component: LoginComponent },
   { path: 'patient-login', component: PatientLoginComponent },

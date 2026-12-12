@@ -81,6 +81,19 @@ ALTER TABLE user_accounts MODIFY COLUMN user_role VARCHAR(16) NOT NULL;
 This preserves existing role values while allowing both roles. Fresh databases
 created from the current entity mapping already use a 16-character role column.
 
+### Existing database migration for medicine prices
+
+Before starting the updated backend against an existing database, back up the
+database and add the price column if it does not already exist. Existing
+medicines are initialized at zero:
+
+```sql
+ALTER TABLE medicines ADD COLUMN price DECIMAL(12,2) NOT NULL DEFAULT 0.00;
+```
+
+Fresh databases create this column automatically. Medicine prices are in rupees
+and support up to two decimal places.
+
 ### Existing database migration for appointment patient names
 
 Appointments now store the patient name in the `booked_by` text column instead
@@ -171,18 +184,19 @@ All endpoints return and accept JSON where applicable.
 | --- | --- | --- | --- | --- | --- |
 | Patients | `GET /api/patients` | `GET /api/patients/{id}` | `POST /api/patients/insert` | `PUT /api/patients/update/{id}` | `DELETE /api/patients/delete/{id}` |
 | Appointments | `GET /api/appointments` | `GET /api/appointments/{id}` | `POST /api/appointments/insert` | `PUT /api/appointments/update/{id}` | `DELETE /api/appointments/delete/{id}` |
-| Medicines | `GET /api/medicines` | `GET /api/medicines/{id}` | `POST /api/medicines/insert` | `PUT /api/medicines/update/{id}` | `DELETE /api/medicines/delete/{id}` |
+| Medicines | `GET /api/medicines` | `GET /api/medicines/{id}` | `POST /api/medicines/insert` | `PATCH /api/medicines/update/{id}` | `DELETE /api/medicines/delete/{id}` |
 
-Medicine updates also accept `PUT /api/medicines/{id}`. Requests that reference
+Medicine updates also accept `PATCH /api/medicines/{id}`. Requests that reference
 an unknown ID return `404` for the endpoints that use `ResponseEntity`.
 
 Create and update requests are validated on the server. Required text fields
 must not be blank and are limited to 255 characters; ages and medicine stock
-must be non-negative whole numbers; fees are non-negative rupee amounts with
-up to two decimal places. Blood groups and urgency are restricted to the form
-options. Appointment phone numbers are validated internationally and stored in
-E.164 format. Invalid requests return `400` with a `fieldErrors` map so the
-frontend can show the field-specific messages.
+must be non-negative whole numbers; medicine prices and fees are non-negative
+rupee amounts with up to two decimal places. Medicine updates may change stock
+or price, but not the medicine name. Blood groups and urgency are restricted to
+the form options. Appointment phone numbers are validated internationally and
+stored in E.164 format. Invalid requests return `400` with a `fieldErrors` map
+so the frontend can show the field-specific messages.
 
 ## CORS and deployment
 

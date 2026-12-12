@@ -86,7 +86,7 @@ class HospitalManagementSystemApplicationTests {
     }
 
     @Test
-    void medicineNamesMustBeUniqueIgnoringCaseOnCreateAndUpdate() throws Exception {
+    void medicineNamesMustBeUniqueOnCreateAndStockAndPriceCanBeUpdated() throws Exception {
         medicineRepository.deleteAll();
         String token = adminAccessToken();
 
@@ -94,7 +94,7 @@ class HospitalManagementSystemApplicationTests {
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"drugName":"Paracetamol","stock":20}
+                                {"drugName":"Paracetamol","stock":20,"price":12.50}
                                 """))
                 .andExpect(status().isOk());
 
@@ -102,7 +102,7 @@ class HospitalManagementSystemApplicationTests {
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"drugName":" paracetamol ","stock":10}
+                                {"drugName":" paracetamol ","stock":10,"price":10.00}
                                 """))
                 .andExpect(status().isConflict())
                 .andReturn();
@@ -113,7 +113,7 @@ class HospitalManagementSystemApplicationTests {
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"drugName":"Ibuprofen","stock":5}
+                                {"drugName":"Ibuprofen","stock":5,"price":4.00}
                                 """))
                 .andExpect(status().isOk());
         Medicine ibuprofen = medicineRepository.findAll().stream()
@@ -129,15 +129,25 @@ class HospitalManagementSystemApplicationTests {
                                 """))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.drugName").value("Ibuprofen"))
-                .andExpect(jsonPath("$.stock").value(7));
+                .andExpect(jsonPath("$.stock").value(7))
+                .andExpect(jsonPath("$.price").value(4.0));
 
         mockMvc.perform(patch("/api/medicines/{id}", ibuprofen.getId())
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"drugName":"PARACETAMOL","stock":5}
+                                {"price":6.99}
                                 """))
-                .andExpect(status().isConflict());
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.price").value(6.99));
+
+        mockMvc.perform(patch("/api/medicines/{id}", ibuprofen.getId())
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"drugName":"Other medicine"}
+                                """))
+                .andExpect(status().isBadRequest());
     }
 
     @Test
@@ -152,7 +162,7 @@ class HospitalManagementSystemApplicationTests {
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"drugName":"Medicine-profile test","stock":4}
+                                {"drugName":"Medicine-profile test","stock":4,"price":2.50}
                                 """))
                 .andExpect(status().isOk());
 

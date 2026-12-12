@@ -35,7 +35,7 @@ export class AuthSessionService {
 
   getHomeRoute(): string {
     const role = this.getRole();
-    return role === 'ADMIN' ? '/admin' : role === 'PATIENT' ? '/patient' : role === 'MEDICINE' ? '/medicine' : '/doctor';
+    return role === 'ADMIN' ? '/admin' : role === 'PATIENT' ? '/patient' : role === 'MEDICINE' ? '/medicine/dashboard' : '/doctor';
   }
 
   save(session: AuthSession): void {

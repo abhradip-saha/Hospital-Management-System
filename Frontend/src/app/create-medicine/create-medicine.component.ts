@@ -34,6 +34,7 @@ export class CreateMedicineComponent {
     const drugName = String(this.medicine.drugName).trim();
     const stock = this.medicine.stock;
     const price = this.medicine.price;
+    const gstRate = this.medicine.gstRate ?? 0;
     if (!drugName) {
       this.errorMessage = 'Medicine name is required.';
       return;
@@ -48,9 +49,14 @@ export class CreateMedicineComponent {
       this.errorMessage = priceError;
       return;
     }
+    const gstRateError = this.getGstRateValidationError(gstRate);
+    if (gstRateError !== null) {
+      this.errorMessage = gstRateError;
+      return;
+    }
 
     this.isSaving = true;
-    this.medicineService.createMedicine({ drugName, stock, price }).subscribe({
+    this.medicineService.createMedicine({ drugName, stock, price, gstRate }).subscribe({
       next: () => {
         this.isSaving = false;
         this.saveCompleted = true;
@@ -75,6 +81,19 @@ export class CreateMedicineComponent {
     }
     if (Number(price.toFixed(2)) !== price) {
       return 'Price must have no more than two decimal places.';
+    }
+    return null;
+  }
+
+  private getGstRateValidationError(gstRate: number | null): string | null {
+    if (gstRate === null || !Number.isFinite(gstRate)) {
+      return 'GST rate is required.';
+    }
+    if (gstRate < 0 || gstRate > 100) {
+      return 'GST rate must be between 0 and 100 percent.';
+    }
+    if (Number(gstRate.toFixed(2)) !== gstRate) {
+      return 'GST rate must have no more than two decimal places.';
     }
     return null;
   }

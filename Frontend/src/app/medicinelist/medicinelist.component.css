@@ -1,21 +1,26 @@
 :host .medicine-table:not(.medicine-table-readonly) th:nth-child(1),
 :host .medicine-table:not(.medicine-table-readonly) td:nth-child(1) {
-  width: 30%;
+  width: 25%;
 }
 
 :host .medicine-table:not(.medicine-table-readonly) th:nth-child(2),
 :host .medicine-table:not(.medicine-table-readonly) td:nth-child(2) {
-  width: 20%;
+  width: 14%;
 }
 
 :host .medicine-table:not(.medicine-table-readonly) th:nth-child(3),
 :host .medicine-table:not(.medicine-table-readonly) td:nth-child(3) {
-  width: 27%;
+  width: 20%;
 }
 
 :host .medicine-table:not(.medicine-table-readonly) th:nth-child(4),
 :host .medicine-table:not(.medicine-table-readonly) td:nth-child(4) {
-  width: 23%;
+  width: 25%;
+}
+
+:host .medicine-table:not(.medicine-table-readonly) th:nth-child(5),
+:host .medicine-table:not(.medicine-table-readonly) td:nth-child(5) {
+  width: 16%;
 }
 
 :host .medicine-table-readonly th:nth-child(1),

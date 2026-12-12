@@ -51,7 +51,7 @@ export class LoginComponent {
           : session.role === 'PATIENT'
             ? '/patient'
             : session.role === 'MEDICINE'
-              ? '/medicine'
+              ? '/medicine/dashboard'
               : '/doctor';
         navigateWithHandling(this.router, [destination], (reason, error) => {
           if (reason === 'cancelled') {

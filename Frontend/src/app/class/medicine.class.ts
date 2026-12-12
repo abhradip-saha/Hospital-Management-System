@@ -3,4 +3,5 @@ export class MedicineClass {
     drugName = '';
     stock: number | null = null;
     price: number | null = null;
+    gstRate?: number | null = 0;
 }

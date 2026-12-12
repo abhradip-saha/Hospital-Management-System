@@ -81,6 +81,8 @@ public class SecurityConfiguration {
                         .hasAnyRole(UserRole.ADMIN.name(), UserRole.DOCTOR.name(), UserRole.MEDICINE.name())
                         .requestMatchers("/api/medicines", "/api/medicines/**")
                         .hasAnyRole(UserRole.ADMIN.name(), UserRole.MEDICINE.name())
+                        .requestMatchers("/api/medicine-sales", "/api/medicine-sales/**")
+                        .hasAnyRole(UserRole.ADMIN.name(), UserRole.MEDICINE.name())
                         .requestMatchers(HttpMethod.GET, "/api/appointments", "/api/appointments/**")
                         .hasAnyRole(UserRole.ADMIN.name(), UserRole.DOCTOR.name(), UserRole.PATIENT.name())
                         .anyRequest().denyAll())

@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.transaction.annotation.Transactional;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
@@ -46,6 +47,9 @@ public class MedicineController {
     public Medicine createMedicine(@Valid @RequestBody Medicine medicine) {
         medicine.setId(null);
         medicine.setDrugName(normalizeUniqueDrugName(medicine.getDrugName(), null));
+        if (medicine.getGstRate() == null) {
+            medicine.setGstRate(java.math.BigDecimal.ZERO);
+        }
         return medicineRepository.save(medicine);
     }
 
@@ -63,12 +67,22 @@ public class MedicineController {
     }
 
     @PatchMapping({"/update/{id}", "/{id}"})
+    @Transactional
     public ResponseEntity<Medicine> updateMedicine(
             @PathVariable UUID id,
             @RequestBody JsonNode patch) {
-        return medicineRepository.findById(id)
+        return medicineRepository.findAllByIdForUpdate(Set.of(id)).stream().findFirst()
                 .map(medicine -> {
-                    patchSupport.merge(patch, medicine, Set.of("drugName", "stock", "price"));
+                    Set<String> allowedFields = Set.of("drugName", "stock", "price", "gstRate");
+                    patchSupport.validatePatchFields(patch, allowedFields);
+                    JsonNode requestedName = patch.get("drugName");
+                    if (requestedName != null && requestedName.isTextual()) {
+                        String normalizedName = requestedName.asText().trim();
+                        if (medicineRepository.existsByDrugNameIgnoreCaseAndIdNot(normalizedName, id)) {
+                            throw new ResponseStatusException(HttpStatus.CONFLICT, "Medicine name is not unique.");
+                        }
+                    }
+                    patchSupport.merge(patch, medicine, allowedFields);
                     medicine.setDrugName(normalizeUniqueDrugName(medicine.getDrugName(), id));
                     return ResponseEntity.ok(medicineRepository.save(medicine));
                 })

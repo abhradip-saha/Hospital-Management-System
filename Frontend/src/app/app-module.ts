@@ -15,13 +15,11 @@ import { FormsModule } from '@angular/forms';
 import { PatientFormComponent } from './patient-form/patient-form.component';
 import { HomeComponent } from './home/home.component';
 import { DoctordashComponent } from './doctordash/doctordash.component';
-import { MedicinelistComponent } from './medicinelist/medicinelist.component';
 import { CreateMedicineComponent } from './create-medicine/create-medicine.component';
 import { PatientDetailsComponent } from './patient-details/patient-details.component';
 import { LoginComponent } from './doclogin/doclogin.component';
 import { AdminDoctorsComponent } from './admin-doctors/admin-doctors.component';
 import { AdminDoctorsListComponent } from './admin-doctors-list/admin-doctors-list.component';
-import { StaffNavbarComponent } from './staff-navbar/staff-navbar.component';
 import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { AuthInterceptor } from './service/auth.interceptor';
 import { PatientSignupComponent } from './patient-signup/patient-signup.component';
@@ -31,6 +29,7 @@ import { PatientLoginComponent } from './patient-login/patient-login.component';
 import { PatientProfileEditComponent } from './patient-profile-edit/patient-profile-edit.component';
 import { PatientDoctorDirectoryComponent } from './patient-doctor-directory/patient-doctor-directory.component';
 import { DoctorProfileEditComponent } from './doctor-profile-edit/doctor-profile-edit.component';
+import { SharedModule } from './shared/shared.module';
 
 @NgModule({
   declarations: [
@@ -41,13 +40,11 @@ import { DoctorProfileEditComponent } from './doctor-profile-edit/doctor-profile
     PatientFormComponent,
     HomeComponent,
     DoctordashComponent,
-    MedicinelistComponent,
     CreateMedicineComponent,
     PatientDetailsComponent,
     LoginComponent,
     AdminDoctorsComponent,
     AdminDoctorsListComponent,
-    StaffNavbarComponent,
     PatientSignupComponent,
     PatientPortalComponent,
     PatientBookingComponent,
@@ -56,7 +53,7 @@ import { DoctorProfileEditComponent } from './doctor-profile-edit/doctor-profile
     PatientDoctorDirectoryComponent,
     DoctorProfileEditComponent,
   ],
-  imports: [BrowserModule, AppRoutingModule, HttpClientModule, FormsModule],
+  imports: [BrowserModule, AppRoutingModule, HttpClientModule, FormsModule, SharedModule],
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideZoneChangeDetection(),

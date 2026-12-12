@@ -6,7 +6,6 @@ import { CreateAppointmmentComponent } from './create-appointmment/create-appoin
 import { PatientFormComponent } from './patient-form/patient-form.component';
 import { HomeComponent } from './home/home.component';
 import { DoctordashComponent } from './doctordash/doctordash.component';
-import { MedicinelistComponent } from './medicinelist/medicinelist.component';
 import { CreateMedicineComponent } from './create-medicine/create-medicine.component';
 import { PatientDetailsComponent } from './patient-details/patient-details.component';
 import { LoginComponent } from './doclogin/doclogin.component';
@@ -35,7 +34,7 @@ const routes: Routes = [
   { path:'home', component: HomeComponent },
   { path: '', redirectTo: '/home', pathMatch: 'full' },
   { path: 'doctor', component: DoctordashComponent, canActivate: [RoleGuardService], data: { roles: ['DOCTOR'] } },
-  { path: 'medicine', component: MedicinelistComponent, canActivate: [RoleGuardService], data: { roles: ['ADMIN', 'DOCTOR', 'MEDICINE'] } },
+  { path: 'medicine', loadChildren: () => import('./medicine-workspace/medicine-workspace.module').then((module) => module.MedicineWorkspaceModule) },
   { path: 'create-medicine', component: CreateMedicineComponent, canActivate: [RoleGuardService], data: { roles: ['ADMIN', 'MEDICINE'] } },
   { path: 'doctor/edit-profile', component: DoctorProfileEditComponent, canActivate: [RoleGuardService], data: { roles: ['DOCTOR'] } },
   { path: 'login', component: LoginComponent },

@@ -1,0 +1,96 @@
+<app-staff-navbar (logoutRequested)="logout()"></app-staff-navbar>
+
+<main class="container py-4">
+  <header class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+    <div>
+      <h1 class="h2 mb-1">Medicine dashboard</h1>
+      <p class="text-secondary mb-0">Today’s sales and current inventory at a glance.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a class="btn btn-outline-primary" routerLink="/medicine">Inventory</a>
+      <a class="btn btn-primary" routerLink="/medicine/sales">Sell medicines</a>
+    </div>
+  </header>
+
+  @if (errorMessage) {
+    <div class="alert alert-danger d-flex justify-content-between align-items-center gap-3" role="alert">
+      <span>{{ errorMessage }}</span>
+      <button type="button" class="btn btn-outline-danger" [disabled]="isLoading" (click)="loadDashboard()">Retry</button>
+    </div>
+  }
+
+  @if (isLoading && !dashboard) {
+    <div class="text-center text-secondary py-5" role="status">Loading dashboard...</div>
+  } @else if (dashboard) {
+    <section class="row g-3 mb-4" aria-label="Medicine business summary">
+      <div class="col-12 col-sm-6 col-xl-3">
+        <article class="card h-100 dashboard-stat">
+          <div class="card-body">
+            <p class="text-secondary mb-2">Sales today</p>
+            <p class="h3 mb-1">{{ dashboard.todaySalesTotal | currency:'INR':'symbol':'1.2-2' }}</p>
+            <small class="text-secondary">{{ dashboard.todaySaleCount }} completed sales</small>
+          </div>
+        </article>
+      </div>
+      <div class="col-12 col-sm-6 col-xl-3">
+        <article class="card h-100 dashboard-stat">
+          <div class="card-body">
+            <p class="text-secondary mb-2">GST collected today</p>
+            <p class="h3 mb-1">{{ dashboard.todayTaxTotal | currency:'INR':'symbol':'1.2-2' }}</p>
+            <small class="text-secondary">From completed medicine sales</small>
+          </div>
+        </article>
+      </div>
+      <div class="col-12 col-sm-6 col-xl-3">
+        <article class="card h-100 dashboard-stat">
+          <div class="card-body">
+            <p class="text-secondary mb-2">Medicine types</p>
+            <p class="h3 mb-1">{{ dashboard.medicineCount }}</p>
+            <small class="text-secondary">{{ dashboard.stockUnitCount }} total units in stock</small>
+          </div>
+        </article>
+      </div>
+      <div class="col-12 col-sm-6 col-xl-3">
+        <article class="card h-100 dashboard-stat" [class.dashboard-stat-alert]="dashboard.outOfStockCount > 0">
+          <div class="card-body">
+            <p class="text-secondary mb-2">Out of stock</p>
+            <p class="h3 mb-1">{{ dashboard.outOfStockCount }}</p>
+            <small class="text-secondary">Medicine types that need replenishment</small>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header bg-white d-flex justify-content-between align-items-center gap-3">
+        <h2 class="h5 mb-0">Recent sales</h2>
+        <a routerLink="/medicine/sales">View all sales</a>
+      </div>
+      @if (dashboard.recentSales.length === 0) {
+        <p class="text-secondary text-center py-4 mb-0">No medicine sales have been recorded yet.</p>
+      } @else {
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead>
+              <tr><th>Date</th><th>Receipt</th><th>Customer</th><th>Items</th><th>Total</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+              @for (sale of dashboard.recentSales; track sale.id) {
+                <tr>
+                  <td data-label="Date">{{ sale.createdAt | date:'medium':'+0530' }}</td>
+                  <td data-label="Receipt"><span class="font-monospace">{{ sale.id.slice(0, 8) }}</span></td>
+                  <td data-label="Customer">{{ sale.customerName || 'Walk-in' }}</td>
+                  <td data-label="Items">{{ sale.itemCount }}</td>
+                  <td data-label="Total">{{ sale.total | currency:'INR':'symbol':'1.2-2' }}</td>
+                  <td data-label="Action">
+                    <a class="btn btn-outline-primary btn-sm" [routerLink]="['/medicine/sales']" [queryParams]="{ receipt: sale.id }">Receipt</a>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  }
+</main>

@@ -42,10 +42,14 @@ export class MedicinelistComponent {
   isLoading = false;
   deletingId: string | null = null;
   updatingId: string | null = null;
+  editingStockId: string | null = null;
+  stockDraft: number | null = null;
   editingNameId: string | null = null;
   nameDraft: string | null = null;
   editingPriceId: string | null = null;
   priceDraft: number | null = null;
+  editingGstId: string | null = null;
+  gstRateDraft: number | null = null;
 
   constructor(
     private medicineService: MedicineService,
@@ -59,7 +63,10 @@ export class MedicinelistComponent {
   }
 
   get isEditingField(): boolean {
-    return this.editingNameId !== null || this.editingPriceId !== null;
+    return this.editingStockId !== null ||
+      this.editingNameId !== null ||
+      this.editingPriceId !== null ||
+    this.editingGstId !== null;
   }
 
   ngOnInit(): void {
@@ -93,34 +100,49 @@ export class MedicinelistComponent {
     return Number(medicine.stock) > 0;
   }
 
-  adjustStock(medicine: MedicineClass, amount: 1 | -1): void {
-    if (!this.canManageMedicines) {
-      this.actionErrorMessage = 'Only administrators and medicine profiles can update medicine stock.';
+  beginStockEdit(medicine: MedicineClass): void {
+    if (
+      !this.canManageMedicines ||
+      medicine.id === undefined ||
+      this.updatingId !== null ||
+      this.deletingId !== null ||
+      this.isEditingField
+    ) {
       return;
     }
 
-    if (medicine.id === undefined) {
-      this.actionErrorMessage = 'Cannot update stock because this medicine ID is missing.';
-      return;
-    }
-
-    if (this.updatingId !== null || this.deletingId !== null || this.isEditingField) {
-      return;
-    }
-
-    const stock = Number(medicine.stock);
-    if (!Number.isInteger(stock) || stock < 0 || (amount < 0 && stock === 0)) {
-      return;
-    }
-
-    const nextStock = stock + amount;
     this.actionErrorMessage = '';
-    this.updatingId = medicine.id;
-    this.medicineService.updateMedicine(medicine.id, { stock: nextStock }).subscribe({
+    this.editingStockId = medicine.id;
+    this.stockDraft = medicine.stock;
+  }
+
+  cancelStockEdit(): void {
+    this.editingStockId = null;
+    this.stockDraft = null;
+  }
+
+  saveStock(id: string | undefined): void {
+    if (!this.canManageMedicines || id === undefined || id !== this.editingStockId) {
+      return;
+    }
+    if (this.updatingId !== null || this.deletingId !== null) {
+      return;
+    }
+
+    const stock = this.stockDraft;
+    if (stock === null || !Number.isInteger(stock) || stock < 0) {
+      this.actionErrorMessage = 'Stock must be a whole number of zero or more.';
+      return;
+    }
+
+    this.actionErrorMessage = '';
+    this.updatingId = id;
+    this.medicineService.updateMedicine(id, { stock }).subscribe({
       next: (updatedMedicine) => {
         this.medicines.update((medicines) =>
           medicines.map((current) => current.id === updatedMedicine.id ? updatedMedicine : current));
         this.updatingId = null;
+        this.cancelStockEdit();
       },
       error: (error: unknown) => {
         console.error('Failed to update medicine stock:', error);
@@ -152,6 +174,63 @@ export class MedicinelistComponent {
   cancelPriceEdit(): void {
     this.editingPriceId = null;
     this.priceDraft = null;
+  }
+
+  beginGstEdit(medicine: MedicineClass): void {
+    if (
+      !this.canManageMedicines ||
+      medicine.id === undefined ||
+      this.updatingId !== null ||
+      this.deletingId !== null ||
+      this.isEditingField
+    ) {
+      return;
+    }
+
+    this.actionErrorMessage = '';
+    this.editingGstId = medicine.id;
+    this.gstRateDraft = medicine.gstRate ?? 0;
+  }
+
+  cancelGstEdit(): void {
+    this.editingGstId = null;
+    this.gstRateDraft = null;
+  }
+
+  saveGst(id: string | undefined): void {
+    if (!this.canManageMedicines || id === undefined || id !== this.editingGstId) {
+      return;
+    }
+    if (this.updatingId !== null || this.deletingId !== null) {
+      return;
+    }
+
+    const gstRate = this.gstRateDraft;
+    if (gstRate === null || !Number.isFinite(gstRate) || gstRate < 0 || gstRate > 100) {
+      this.actionErrorMessage = 'GST rate must be between 0 and 100 percent.';
+      return;
+    }
+    if (Number(gstRate.toFixed(2)) !== gstRate) {
+      this.actionErrorMessage = 'GST rate must have no more than two decimal places.';
+      return;
+    }
+
+    this.actionErrorMessage = '';
+    this.updatingId = id;
+    this.medicineService.updateMedicine(id, { gstRate }).subscribe({
+      next: (updatedMedicine) => {
+        this.medicines.update((medicines) =>
+          medicines.map((current) => current.id === id ? updatedMedicine : current));
+        this.updatingId = null;
+        this.cancelGstEdit();
+      },
+      error: (error: unknown) => {
+        console.error('Failed to update medicine tax details:', error);
+        this.updatingId = null;
+        this.actionErrorMessage = getValidationErrorMessage(error)
+          ?? 'Unable to update medicine tax details. Please try again.';
+      },
+    });
   }
 
   beginNameEdit(medicine: MedicineClass): void {

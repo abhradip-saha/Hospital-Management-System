@@ -89,7 +89,7 @@ describe('LoginComponent', () => {
 
     component.login();
 
-    expect(navigate).toHaveBeenCalledWith(['/medicine']);
+    expect(navigate).toHaveBeenCalledWith(['/medicine/dashboard']);
   });
 
   it('toggles password visibility', () => {

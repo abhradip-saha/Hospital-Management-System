@@ -1,0 +1,216 @@
+<app-staff-navbar (logoutRequested)="logout()"></app-staff-navbar>
+
+<main class="container py-4">
+  <header class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+    <div>
+      <h1 class="h2 mb-1">Medicine sales</h1>
+      <p class="text-secondary mb-0">Create a sale, deduct stock, and issue a GST breakdown receipt.</p>
+    </div>
+    <a class="btn btn-outline-primary" routerLink="/medicine/dashboard">Dashboard</a>
+  </header>
+
+  @if (errorMessage) {
+    <div class="alert alert-danger" role="alert">{{ errorMessage }}</div>
+  }
+
+  <section class="card mb-4">
+    <div class="card-header bg-white">
+      <h2 class="h5 mb-0">New sale</h2>
+    </div>
+    <form class="card-body" (ngSubmit)="submitSale()">
+      <div class="mb-3">
+        <label for="customer-name" class="form-label">Customer name <span class="text-secondary">(optional)</span></label>
+        <input
+          id="customer-name"
+          class="form-control"
+          type="text"
+          maxlength="255"
+          autocomplete="off"
+          [(ngModel)]="customerName"
+          name="customerName"
+        />
+      </div>
+
+      <div class="table-responsive mb-3">
+        <table class="table align-middle mb-0">
+          <thead>
+            <tr><th>Medicine</th><th>Available</th><th>Quantity</th><th>Price before GST</th><th>GST</th><th>Line total</th><th></th></tr>
+          </thead>
+          <tbody>
+            @for (line of cart; track line.key) {
+              <tr>
+                <td data-label="Medicine">
+                  <select
+                    class="form-select"
+                    [attr.aria-label]="'Medicine for item ' + line.key"
+                    [(ngModel)]="line.medicineId"
+                    [ngModelOptions]="{ standalone: true }"
+                    [disabled]="isLoadingMedicines || isSaving"
+                  >
+                    <option value="">Select a medicine</option>
+                    @for (medicine of medicines; track medicine.id) {
+                      <option
+                        [value]="medicine.id"
+                        [disabled]="isOutOfStock(medicine) || isMedicineSelectedElsewhere(medicine.id, line.key)"
+                      >
+                        {{ medicine.drugName }}{{ isOutOfStock(medicine)
+                          ? ' (out of stock)'
+                          : isMedicineSelectedElsewhere(medicine.id, line.key)
+                            ? ' (already added)'
+                            : '' }}
+                      </option>
+                    }
+                  </select>
+                </td>
+                <td data-label="Available">{{ findMedicine(line.medicineId)?.stock ?? '—' }}</td>
+                <td data-label="Quantity">
+                  <input
+                    class="form-control quantity-input"
+                    type="number"
+                    min="1"
+                    step="1"
+                    [attr.aria-label]="'Quantity for item ' + line.key"
+                    [(ngModel)]="line.quantity"
+                    [ngModelOptions]="{ standalone: true }"
+                    [disabled]="isSaving"
+                  />
+                </td>
+                <td data-label="Price before GST">{{ (findMedicine(line.medicineId)?.price ?? 0) | currency:'INR':'symbol':'1.2-2' }}</td>
+                <td data-label="GST">{{ findMedicine(line.medicineId)?.gstRate ?? 0 }}% · {{ lineTax(line) | currency:'INR':'symbol':'1.2-2' }}</td>
+                <td data-label="Line total">{{ (lineSubtotal(line) + lineTax(line)) | currency:'INR':'symbol':'1.2-2' }}</td>
+                <td data-label="Action">
+                  <button
+                    type="button"
+                    class="btn btn-outline-danger btn-sm"
+                    [attr.aria-label]="'Remove item ' + line.key"
+                    [disabled]="isSaving || cart.length === 1"
+                    (click)="removeCartLine(line.key)"
+                  >Remove</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-3">
+        <button type="button" class="btn btn-outline-secondary" [disabled]="isSaving || cart.length >= 50" (click)="addCartLine()">
+          + Add medicine
+        </button>
+        <div class="sale-totals">
+          <div><span>Subtotal</span><strong>{{ estimatedSubtotal | currency:'INR':'symbol':'1.2-2' }}</strong></div>
+          <div><span>GST</span><strong>{{ estimatedTax | currency:'INR':'symbol':'1.2-2' }}</strong></div>
+          <div class="sale-grand-total"><span>Estimated total</span><strong>{{ estimatedTotal | currency:'INR':'symbol':'1.2-2' }}</strong></div>
+          <button type="submit" class="btn btn-primary w-100 mt-2" [disabled]="!canSubmitSale">
+            {{ isSaving ? 'Completing sale...' : 'Complete sale' }}
+          </button>
+          <small class="text-secondary d-block mt-2">Final prices and stock are validated by the server before the sale is saved.</small>
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <section class="card">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center gap-3">
+      <h2 class="h5 mb-0">Sales history</h2>
+      <button type="button" class="btn btn-outline-secondary btn-sm" [disabled]="isLoadingSales" (click)="loadSales()">Refresh</button>
+    </div>
+    @if (isLoadingSales && !salesPage) {
+      <p class="text-secondary text-center py-4 mb-0" role="status">Loading sales...</p>
+    } @else if (salesPage?.content?.length === 0) {
+      <p class="text-secondary text-center py-4 mb-0">No sales recorded yet.</p>
+    } @else if (salesPage) {
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr><th>Date</th><th>Receipt</th><th>Customer</th><th>Items</th><th>Subtotal</th><th>GST</th><th>Total</th><th>Action</th></tr>
+          </thead>
+          <tbody>
+            @for (sale of salesPage.content; track sale.id) {
+              <tr>
+                <td data-label="Date">{{ sale.createdAt | date:'medium':'+0530' }}</td>
+                <td data-label="Receipt"><span class="font-monospace">{{ sale.id.slice(0, 8) }}</span></td>
+                <td data-label="Customer">{{ sale.customerName || 'Walk-in' }}</td>
+                <td data-label="Items">{{ sale.itemCount }}</td>
+                <td data-label="Subtotal">{{ sale.subtotal | currency:'INR':'symbol':'1.2-2' }}</td>
+                <td data-label="GST">{{ sale.taxTotal | currency:'INR':'symbol':'1.2-2' }}</td>
+                <td data-label="Total">{{ sale.total | currency:'INR':'symbol':'1.2-2' }}</td>
+                <td data-label="Action">
+                  <button
+                    type="button"
+                    class="btn btn-outline-primary btn-sm"
+                    [attr.aria-label]="receiptButtonLabel(sale)"
+                    [disabled]="isLoadingReceipt"
+                    (click)="openReceipt(sale.id)"
+                  >Receipt</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="d-flex justify-content-between align-items-center gap-3 p-3">
+        <button type="button" class="btn btn-outline-secondary btn-sm" [disabled]="salesPage.first || isLoadingSales" (click)="previousPage()">Previous</button>
+        <span class="text-secondary small">
+          Page {{ salesPage.number + 1 }} of {{ salesPage.totalPages || 1 }} · {{ salesPage.totalElements }} sales
+        </span>
+        <button type="button" class="btn btn-outline-secondary btn-sm" [disabled]="salesPage.last || isLoadingSales" (click)="nextPage()">Next</button>
+      </div>
+    }
+  </section>
+
+  @if (isLoadingReceipt) {
+    <div class="text-center text-secondary py-3" role="status">Loading receipt...</div>
+  }
+
+  @if (receipt) {
+    <section class="receipt-overlay" role="dialog" aria-modal="true" aria-labelledby="receipt-title">
+      <div class="receipt-panel">
+        <div class="receipt-print-area">
+          <header class="d-flex justify-content-between align-items-start gap-3 mb-4">
+            <div>
+              <p class="text-secondary text-uppercase small fw-bold mb-1">Abhradip Hospitals</p>
+              <h2 id="receipt-title" class="h3 mb-1">Medicine sale receipt</h2>
+              <p class="text-secondary mb-0">Receipt # <span class="font-monospace">{{ receipt.id }}</span></p>
+            </div>
+            <button type="button" class="btn-close receipt-screen-only" aria-label="Close receipt" (click)="closeReceipt()"></button>
+          </header>
+          <div class="row g-2 mb-4">
+            <div class="col-sm-6"><strong>Date:</strong> {{ receipt.createdAt | date:'medium':'+0530' }}</div>
+            <div class="col-sm-6"><strong>Customer:</strong> {{ receipt.customerName || 'Walk-in customer' }}</div>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-sm align-middle">
+              <thead>
+                <tr><th>Medicine</th><th>Qty</th><th>Rate before GST</th><th>Taxable value</th><th>GST</th><th>Tax</th><th>Line total</th></tr>
+              </thead>
+              <tbody>
+                @for (item of receipt.items; track item.medicineId) {
+                  <tr>
+                    <td data-label="Medicine">{{ item.medicineName }}</td>
+                    <td data-label="Qty">{{ item.quantity }}</td>
+                    <td data-label="Rate before GST">{{ item.unitPrice | currency:'INR':'symbol':'1.2-2' }}</td>
+                    <td data-label="Taxable value">{{ item.lineSubtotal | currency:'INR':'symbol':'1.2-2' }}</td>
+                    <td data-label="GST">{{ item.gstRate }}%</td>
+                    <td data-label="Tax">{{ item.lineTax | currency:'INR':'symbol':'1.2-2' }}</td>
+                    <td data-label="Line total">{{ (item.lineSubtotal + item.lineTax) | currency:'INR':'symbol':'1.2-2' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <div class="receipt-totals ms-auto">
+            <div><span>Subtotal</span><strong>{{ receipt.subtotal | currency:'INR':'symbol':'1.2-2' }}</strong></div>
+            <div><span>Total GST</span><strong>{{ receipt.taxTotal | currency:'INR':'symbol':'1.2-2' }}</strong></div>
+            <div class="sale-grand-total"><span>Grand total</span><strong>{{ receipt.total | currency:'INR':'symbol':'1.2-2' }}</strong></div>
+          </div>
+          <p class="text-secondary small mt-4 mb-0">Tax is calculated from the GST rate configured for each medicine.</p>
+        </div>
+        <footer class="receipt-screen-only d-flex justify-content-end gap-2 mt-4">
+          <button type="button" class="btn btn-outline-secondary" (click)="closeReceipt()">Close</button>
+          <button type="button" class="btn btn-primary" (click)="printReceipt()">Print receipt</button>
+        </footer>
+      </div>
+    </section>
+  }
+</main>

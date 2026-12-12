@@ -51,6 +51,7 @@ describe('CreateMedicineComponent', () => {
       drugName: 'Paracetamol',
       stock: 20,
       price: 12.5,
+      gstRate: 0,
     });
     expect(router.navigate).toHaveBeenCalledWith(['/medicine']);
   });

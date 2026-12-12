@@ -12,6 +12,7 @@ import com.Hospital.Management.System.doclogin.entity.Medicine;
 import com.Hospital.Management.System.doclogin.entity.Appointment;
 import com.Hospital.Management.System.doclogin.repository.AppointmentsRepository;
 import com.Hospital.Management.System.doclogin.repository.MedicineRepository;
+import com.Hospital.Management.System.medicinesales.repository.MedicineSaleRepository;
 import com.Hospital.Management.System.entity.Doctor;
 import com.Hospital.Management.System.entity.Patient;
 import com.Hospital.Management.System.repository.DoctorRepository;
@@ -36,6 +37,9 @@ class HospitalManagementSystemApplicationTests {
 
     @Autowired
     private MedicineRepository medicineRepository;
+
+    @Autowired
+    private MedicineSaleRepository medicineSaleRepository;
 
     @Autowired
     private AppointmentsRepository appointmentsRepository;
@@ -196,6 +200,105 @@ class HospitalManagementSystemApplicationTests {
         mockMvc.perform(get("/api/patients")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void medicineSalesAtomicallyDeductStockAndKeepReceiptTaxSnapshots() throws Exception {
+        medicineSaleRepository.deleteAll();
+        medicineRepository.deleteAll();
+        String adminToken = adminAccessToken();
+        String medicineToken = accessToken("medicine", "hospital-medicine-password", "MEDICINE");
+
+        mockMvc.perform(post("/api/medicines/insert")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "drugName":"Sale test medicine",
+                                  "stock":5,
+                                  "price":12.50,
+                                  "gstRate":5.00
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.gstRate").value(5.0));
+
+        Medicine medicine = medicineRepository.findAll().stream()
+                .filter(candidate -> candidate.getDrugName().equals("Sale test medicine"))
+                .findFirst()
+                .orElseThrow();
+
+        MvcResult saleResult = mockMvc.perform(post("/api/medicine-sales")
+                        .header("Authorization", "Bearer " + medicineToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "customerName":"Walk-in buyer",
+                                  "items":[
+                                    {"medicineId":"%s","quantity":1},
+                                    {"medicineId":"%s","quantity":1}
+                                  ]
+                                }
+                                """.formatted(medicine.getId(), medicine.getId())))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.customerName").value("Walk-in buyer"))
+                .andExpect(jsonPath("$.subtotal").value(25.0))
+                .andExpect(jsonPath("$.taxTotal").value(1.25))
+                .andExpect(jsonPath("$.total").value(26.25))
+                .andExpect(jsonPath("$.items.length()").value(1))
+                .andExpect(jsonPath("$.items[0].quantity").value(2))
+                .andExpect(jsonPath("$.items[0].gstRate").value(5.0))
+                .andExpect(jsonPath("$.items[0].lineTax").value(1.25))
+                .andReturn();
+
+        String saleId = Pattern.compile("\"id\":\"([^\"]+)\"")
+                .matcher(saleResult.getResponse().getContentAsString())
+                .results()
+                .findFirst()
+                .orElseThrow()
+                .group(1);
+        assertTrue(medicineRepository.findById(medicine.getId()).orElseThrow().getStock() == 3);
+
+        mockMvc.perform(patch("/api/medicines/{id}", medicine.getId())
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"drugName":"Updated sale medicine","price":99.00,"gstRate":12.00}
+                                """))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/medicine-sales/{id}", saleId)
+                        .header("Authorization", "Bearer " + medicineToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].medicineName").value("Sale test medicine"))
+                .andExpect(jsonPath("$.items[0].unitPrice").value(12.50))
+                .andExpect(jsonPath("$.items[0].gstRate").value(5.0))
+                .andExpect(jsonPath("$.total").value(26.25));
+
+        mockMvc.perform(get("/api/medicine-sales")
+                        .header("Authorization", "Bearer " + medicineToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(1))
+                .andExpect(jsonPath("$.content[0].itemCount").value(1))
+                .andExpect(jsonPath("$.content[0].total").value(26.25));
+
+        mockMvc.perform(post("/api/medicine-sales")
+                        .header("Authorization", "Bearer " + medicineToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"items":[{"medicineId":"%s","quantity":4}]}
+                                """.formatted(medicine.getId())))
+                .andExpect(status().isConflict());
+        assertTrue(medicineRepository.findById(medicine.getId()).orElseThrow().getStock() == 3);
+        assertTrue(medicineSaleRepository.count() == 1);
+
+        mockMvc.perform(get("/api/medicine-sales/dashboard")
+                        .header("Authorization", "Bearer " + medicineToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.todaySaleCount").value(1))
+                .andExpect(jsonPath("$.todaySalesTotal").value(26.25))
+                .andExpect(jsonPath("$.todayTaxTotal").value(1.25))
+                .andExpect(jsonPath("$.outOfStockCount").value(0));
     }
 
     @Test

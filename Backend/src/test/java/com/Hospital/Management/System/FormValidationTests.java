@@ -95,6 +95,21 @@ class FormValidationTests {
     }
 
     @Test
+    void rejectsInvalidMedicineGstRates() {
+        Medicine medicine = new Medicine();
+        medicine.setDrugName("Paracetamol");
+        medicine.setStock(10);
+        medicine.setPrice(new BigDecimal("12.50"));
+        medicine.setGstRate(new BigDecimal("100.01"));
+
+        Set<ConstraintViolation<Medicine>> violations = validator.validate(medicine);
+        assertTrue(hasViolation(violations, "gstRate"));
+
+        medicine.setGstRate(new BigDecimal("5.001"));
+        assertTrue(hasViolation(validator.validate(medicine), "gstRate"));
+    }
+
+    @Test
     void rejectsBloodGroupsOutsideTheSupportedOptions() {
         Patient patient = validPatient();
         patient.setBlood("C+");

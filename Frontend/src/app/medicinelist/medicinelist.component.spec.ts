@@ -92,7 +92,7 @@ describe('MedicinelistComponent', () => {
     expect(fixture.nativeElement.querySelector('th')?.textContent).toContain('Medicine');
     expect(fixture.nativeElement.querySelectorAll('th').length).toBe(3);
 
-    component.adjustStock(availableMedicine, 1);
+    component.saveStock(availableMedicine.id);
     component.deleteMedicine(availableMedicine);
 
     expect(updateMedicine).not.toHaveBeenCalled();
@@ -112,10 +112,10 @@ describe('MedicinelistComponent', () => {
     expect(fixture.nativeElement.querySelector('a[routerLink="/create-medicine"]')).not.toBeNull();
     const headers = fixture.nativeElement.querySelectorAll('th') as NodeListOf<Element>;
     expect(Array.from(headers, (header) => header.textContent?.trim()))
-      .toEqual(['Medicine', 'Stock', 'Price', 'Action']);
+      .toEqual(['Medicine', 'Stock', 'Price before GST', 'GST', 'Action']);
     expect(fixture.nativeElement.textContent).not.toContain('Update');
     expect(fixture.nativeElement.textContent).toContain('Delete');
-    expect(fixture.nativeElement.querySelector('[aria-label="Increase stock for Paracetamol"]')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('[aria-label="Edit stock for Paracetamol"]')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('[aria-label="Edit name for Paracetamol"]')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('[aria-label="Edit price for Paracetamol"]')).not.toBeNull();
   });
@@ -135,7 +135,7 @@ describe('MedicinelistComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('Delete');
   });
 
-  it('updates stock with plus and minus controls and disables minus at zero', () => {
+  it('updates stock through an inline editor and saves zero as a valid quantity', () => {
     role = 'MEDICINE';
     const medicine = Object.assign(new MedicineClass(), {
       id: 'medicine-id',
@@ -152,27 +152,21 @@ describe('MedicinelistComponent', () => {
     })));
     fixture.detectChanges();
 
-    const decreaseButton = fixture.nativeElement.querySelector(
-      '[aria-label="Decrease stock for Paracetamol"]',
-    ) as HTMLButtonElement;
-    const increaseButton = fixture.nativeElement.querySelector(
-      '[aria-label="Increase stock for Paracetamol"]',
-    ) as HTMLButtonElement;
-    expect(decreaseButton.disabled).toBe(false);
-    expect(increaseButton.disabled).toBe(false);
-
-    decreaseButton.click();
+    expect(fixture.nativeElement.querySelector('[aria-label="Decrease stock for Paracetamol"]')).toBeNull();
+    expect(fixture.nativeElement.querySelector('[aria-label="Increase stock for Paracetamol"]')).toBeNull();
+    fixture.nativeElement.querySelector('[aria-label="Edit stock for Paracetamol"]').click();
+    fixture.detectChanges();
+    const stockInput = fixture.nativeElement.querySelector('[aria-label="Stock quantity"]') as HTMLInputElement;
+    stockInput.value = '0';
+    stockInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    fixture.nativeElement.querySelector('[aria-label="Save stock for Paracetamol"]').click();
     fixture.detectChanges();
 
     expect(updateMedicine).toHaveBeenCalledWith('medicine-id', { stock: 0 });
-    expect(fixture.nativeElement.querySelector('[aria-label="Stock quantity"]')?.textContent).toBe('0');
-    expect((fixture.nativeElement.querySelector(
-      '[aria-label="Decrease stock for Paracetamol"]',
-    ) as HTMLButtonElement).disabled).toBe(true);
-
-    increaseButton.click();
-
-    expect(updateMedicine).toHaveBeenLastCalledWith('medicine-id', { stock: 1 });
+    expect(fixture.nativeElement.querySelector('[aria-label="Stock quantity"]')?.textContent).toContain('0');
+    expect(fixture.nativeElement.querySelector('[aria-label="Stock quantity"]')?.tagName).toBe('SPAN');
+    expect(fixture.nativeElement.querySelector('[aria-label="Edit stock for Paracetamol"]')).not.toBeNull();
   });
 
   it('lets medicine managers edit the price inline', () => {
@@ -205,6 +199,37 @@ describe('MedicinelistComponent', () => {
     expect(updateMedicine).toHaveBeenCalledWith('medicine-id', { price: 15.75 });
     expect(fixture.nativeElement.textContent).toContain('15.75');
     expect(fixture.nativeElement.querySelector('[aria-label="Price in rupees"]')).toBeNull();
+  });
+
+  it('lets medicine managers edit the GST rate inline', () => {
+    role = 'MEDICINE';
+    const medicine = Object.assign(new MedicineClass(), {
+      id: 'medicine-id',
+      drugName: 'Paracetamol',
+      stock: 10,
+      price: 12.5,
+      gstRate: 5,
+    });
+    getMedicines.mockReturnValue(of([medicine]));
+    updateMedicine.mockReturnValue(of(Object.assign(new MedicineClass(), {
+      ...medicine,
+      gstRate: 12,
+    })));
+    fixture.detectChanges();
+
+    fixture.nativeElement.querySelector('[aria-label="Edit GST for Paracetamol"]').click();
+    fixture.detectChanges();
+    const gstInput = fixture.nativeElement.querySelector('[aria-label="GST rate percentage"]') as HTMLInputElement;
+    gstInput.value = '12';
+    gstInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[aria-label="Save GST for Paracetamol"]')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('[aria-label="Cancel GST edit for Paracetamol"]')).not.toBeNull();
+    fixture.nativeElement.querySelector('[aria-label="Save GST for Paracetamol"]').click();
+    fixture.detectChanges();
+
+    expect(updateMedicine).toHaveBeenCalledWith('medicine-id', { gstRate: 12 });
+    expect(fixture.nativeElement.querySelector('[aria-label="GST rate percentage"]')).toBeNull();
   });
 
   it('lets medicine managers edit the name inline', () => {

@@ -94,6 +94,29 @@ ALTER TABLE medicines ADD COLUMN price DECIMAL(12,2) NOT NULL DEFAULT 0.00;
 Fresh databases create this column automatically. Medicine prices are in rupees
 and support up to two decimal places.
 
+### Existing database migration for medicine GST rates
+
+Before starting the updated backend against an existing database, back up the
+database and add the medicine GST rate field. Existing medicines start at a 0%
+GST rate until their applicable rate is verified:
+
+```sql
+ALTER TABLE medicines ADD COLUMN gst_rate DECIMAL(5,2) NOT NULL DEFAULT 0.00;
+```
+
+Medicine prices are treated as pre-tax. GST rates are configured per medicine;
+the application does not infer a rate from a medicine name or assume one
+universal rate. Verify each product's applicable rate before recording taxable
+sales. Sales persist a snapshot of the medicine name, unit price, GST rate, line
+subtotal, and line tax, so later inventory edits do not change past receipts.
+If an `hsn_code` column was added by an earlier version, it can remain unused;
+the application no longer reads or writes it.
+
+The receipt provides a sales and GST calculation breakdown; it is not a
+substitute for a compliant GST tax invoice. Configure seller GSTIN, registered
+address, place-of-supply/state rules, and any required invoice numbering before
+using this system for statutory invoicing.
+
 ### Existing database migration for appointment patient names
 
 Appointments now store the patient name in the `booked_by` text column instead
@@ -185,19 +208,33 @@ All endpoints return and accept JSON where applicable.
 | Patients | `GET /api/patients` | `GET /api/patients/{id}` | `POST /api/patients/insert` | `PUT /api/patients/update/{id}` | `DELETE /api/patients/delete/{id}` |
 | Appointments | `GET /api/appointments` | `GET /api/appointments/{id}` | `POST /api/appointments/insert` | `PUT /api/appointments/update/{id}` | `DELETE /api/appointments/delete/{id}` |
 | Medicines | `GET /api/medicines` | `GET /api/medicines/{id}` | `POST /api/medicines/insert` | `PATCH /api/medicines/update/{id}` | `DELETE /api/medicines/delete/{id}` |
+| Medicine sales | `GET /api/medicine-sales` (paginated) | `GET /api/medicine-sales/{id}` | `POST /api/medicine-sales` | Immutable | Immutable |
+| Medicine dashboard | `GET /api/medicine-sales/dashboard` | — | — | — | — |
 
-Medicine updates also accept `PATCH /api/medicines/{id}`. Requests that reference
+Medicine updates also accept `PATCH /api/medicines/{id}`. Sale endpoints and
+the medicine dashboard are available to admins and medicine profiles. Creating
+a sale accepts an optional customer name and medicine IDs and quantities; the
+backend locks inventory, checks available stock, calculates prices and GST from
+current medicine data, deducts stock, and saves the sale plus its item snapshots
+in one transaction.
+Failed or insufficient-stock sales do not change inventory. Completed sales are
+immutable and the sales history is paginated. Each medicine appears once on a
+receipt with its sold quantity; duplicate medicine IDs in a request are combined
+into one receipt line.
+
+Requests that reference
 an unknown ID return `404` for the endpoints that use `ResponseEntity`.
 
 Create and update requests are validated on the server. Required text fields
 must not be blank and are limited to 255 characters; ages and medicine stock
 must be non-negative whole numbers; medicine prices and fees are non-negative
-rupee amounts with up to two decimal places. Medicine updates may change the
-name, stock, or price; names remain unique ignoring case. Blood groups and
-urgency are restricted to the form options. Appointment phone numbers are
-validated internationally and stored in E.164 format. Invalid requests return
-`400` with a `fieldErrors` map so the frontend can show the field-specific
-messages.
+rupee amounts with up to two decimal places; GST rates are from 0 to 100 percent
+with up to two decimal places. Medicine updates may change the name, stock,
+price, or GST rate; names remain unique ignoring case. Blood groups and urgency
+are restricted to the form options.
+Appointment phone numbers are validated internationally and stored in E.164
+format. Invalid requests return `400` with a `fieldErrors` map so the frontend
+can show the field-specific messages.
 
 ## CORS and deployment
 

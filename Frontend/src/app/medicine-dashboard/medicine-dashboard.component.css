@@ -1,0 +1,12 @@
+.dashboard-stat {
+  border-top: 3px solid #2f6fed;
+}
+
+.dashboard-stat .h3 {
+  color: #1d2939;
+  font-variant-numeric: tabular-nums;
+}
+
+.dashboard-stat-alert {
+  border-top-color: #dc3545;
+}

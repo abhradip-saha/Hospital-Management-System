@@ -1,0 +1,82 @@
+.quantity-input {
+  min-width: 5rem;
+  max-width: 7rem;
+}
+
+.sale-totals,
+.receipt-totals {
+  width: min(100%, 22rem);
+}
+
+.sale-totals > div,
+.receipt-totals > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.35rem 0;
+}
+
+.sale-grand-total {
+  margin-top: 0.35rem;
+  padding-top: 0.75rem !important;
+  border-top: 1px solid var(--surface-border);
+  font-size: 1.1rem;
+}
+
+.receipt-overlay {
+  position: fixed;
+  z-index: 1050;
+  inset: 0;
+  display: grid;
+  overflow: auto;
+  padding: 1rem;
+  place-items: center;
+  background: rgb(16 24 40 / 55%);
+}
+
+.receipt-panel {
+  width: min(100%, 70rem);
+  max-height: calc(100vh - 2rem);
+  overflow: auto;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: 0 1rem 3rem rgb(0 0 0 / 20%);
+}
+
+@media print {
+  :host {
+    position: fixed;
+    z-index: 9999;
+    inset: 0;
+    background: #fff;
+  }
+
+  :host > *:not(main) {
+    display: none !important;
+  }
+
+  main > *:not(.receipt-overlay) {
+    display: none !important;
+  }
+
+  .receipt-overlay {
+    position: static;
+    display: block;
+    overflow: visible;
+    padding: 0;
+    background: #fff;
+  }
+
+  .receipt-panel {
+    width: 100%;
+    max-height: none;
+    overflow: visible;
+    padding: 0;
+    box-shadow: none;
+  }
+
+  .receipt-screen-only {
+    display: none !important;
+  }
+}

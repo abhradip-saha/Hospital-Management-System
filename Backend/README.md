@@ -192,11 +192,12 @@ an unknown ID return `404` for the endpoints that use `ResponseEntity`.
 Create and update requests are validated on the server. Required text fields
 must not be blank and are limited to 255 characters; ages and medicine stock
 must be non-negative whole numbers; medicine prices and fees are non-negative
-rupee amounts with up to two decimal places. Medicine updates may change stock
-or price, but not the medicine name. Blood groups and urgency are restricted to
-the form options. Appointment phone numbers are validated internationally and
-stored in E.164 format. Invalid requests return `400` with a `fieldErrors` map
-so the frontend can show the field-specific messages.
+rupee amounts with up to two decimal places. Medicine updates may change the
+name, stock, or price; names remain unique ignoring case. Blood groups and
+urgency are restricted to the form options. Appointment phone numbers are
+validated internationally and stored in E.164 format. Invalid requests return
+`400` with a `fieldErrors` map so the frontend can show the field-specific
+messages.
 
 ## CORS and deployment
 

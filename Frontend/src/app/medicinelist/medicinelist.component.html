@@ -77,7 +77,60 @@
         <tbody>
           @for (medicine of filteredMedicines(); track medicine.id) {
             <tr>
-              <td data-label="Medicine">{{ medicine.drugName }}</td>
+              <td data-label="Medicine">
+                @if (canManageMedicines && editingNameId === medicine.id) {
+                  <div class="medicine-price-editor">
+                    <input
+                      type="text"
+                      class="form-control form-control-sm medicine-inline-input"
+                      aria-label="Medicine name"
+                      maxlength="255"
+                      required
+                      [(ngModel)]="nameDraft"
+                      [ngModelOptions]="{ standalone: true }"
+                    />
+                    <button
+                      type="button"
+                      class="btn btn-success btn-sm medicine-price-icon-button"
+                      [attr.aria-label]="'Save name for ' + medicine.drugName"
+                      title="Save name"
+                      [disabled]="updatingId !== null"
+                      (click)="saveName(medicine.id)"
+                    >
+                      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+                        <path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3-3a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0z"/>
+                      </svg>
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-outline-secondary btn-sm medicine-price-icon-button"
+                      [attr.aria-label]="'Cancel name edit for ' + medicine.drugName"
+                      title="Cancel"
+                      [disabled]="updatingId !== null"
+                      (click)="cancelNameEdit()"
+                    >
+                      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+                        <path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708z"/>
+                      </svg>
+                    </button>
+                  </div>
+                } @else {
+                  <span>{{ medicine.drugName }}</span>
+                  @if (canManageMedicines) {
+                    <button
+                      type="button"
+                      class="btn btn-link btn-sm p-1 ms-1"
+                      [attr.aria-label]="'Edit name for ' + medicine.drugName"
+                      [disabled]="updatingId !== null || deletingId !== null || isEditingField"
+                      (click)="beginNameEdit(medicine)"
+                    >
+                      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+                        <path d="M12.146.854a.5.5 0 0 1 .708 0l2.292 2.292a.5.5 0 0 1 0 .708L5.5 13.5 1 15l1.5-4.5L12.146.854zM11.207 2.5 13.5 4.793l.646-.647-2.292-2.292-.647.646z"/>
+                      </svg>
+                    </button>
+                  }
+                }
+              </td>
               <td data-label="Stock">
                 @if (canManageMedicines) {
                   <div class="d-inline-flex align-items-center gap-2">
@@ -85,7 +138,7 @@
                       type="button"
                       class="btn btn-outline-secondary btn-sm"
                       [attr.aria-label]="'Decrease stock for ' + medicine.drugName"
-                      [disabled]="updatingId !== null || deletingId !== null || !isInStock(medicine)"
+                      [disabled]="updatingId !== null || deletingId !== null || isEditingField || !isInStock(medicine)"
                       (click)="adjustStock(medicine, -1)"
                     >-</button>
                     <span aria-label="Stock quantity">{{ medicine.stock }}</span>
@@ -93,7 +146,7 @@
                       type="button"
                       class="btn btn-outline-secondary btn-sm"
                       [attr.aria-label]="'Increase stock for ' + medicine.drugName"
-                      [disabled]="updatingId !== null || deletingId !== null"
+                      [disabled]="updatingId !== null || deletingId !== null || isEditingField"
                       (click)="adjustStock(medicine, 1)"
                     >+</button>
                   </div>
@@ -150,7 +203,7 @@
                       type="button"
                       class="btn btn-link btn-sm p-1 ms-1"
                       [attr.aria-label]="'Edit price for ' + medicine.drugName"
-                      [disabled]="updatingId !== null || deletingId !== null"
+                      [disabled]="updatingId !== null || deletingId !== null || isEditingField"
                       (click)="beginPriceEdit(medicine)"
                     >
                       <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
@@ -167,7 +220,7 @@
                       type="button"
                       (click)="deleteMedicine(medicine.id)"
                       class="btn btn-danger text-nowrap"
-                      [disabled]="deletingId !== null || updatingId !== null"
+                      [disabled]="deletingId !== null || updatingId !== null || isEditingField"
                     >
                       {{ deletingId === medicine.id ? 'Deleting...' : 'Delete' }}
                     </button>

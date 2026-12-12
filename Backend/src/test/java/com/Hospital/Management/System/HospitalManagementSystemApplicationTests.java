@@ -145,9 +145,18 @@ class HospitalManagementSystemApplicationTests {
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"drugName":"Other medicine"}
+                                {"drugName":" Ibuprofen Plus "}
                                 """))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.drugName").value("Ibuprofen Plus"));
+
+        mockMvc.perform(patch("/api/medicines/{id}", ibuprofen.getId())
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"drugName":"Paracetamol"}
+                                """))
+                .andExpect(status().isConflict());
     }
 
     @Test

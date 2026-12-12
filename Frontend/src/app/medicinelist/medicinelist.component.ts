@@ -5,7 +5,7 @@ import { MedicineClass } from '../class/medicine.class';
 import { Router } from '@angular/router';
 import { AuthService } from '../service/auth.service';
 import { AuthSessionService } from '../service/auth-session.service';
-import { getValidationErrorMessage } from '../validation-error';
+import { getServerErrorMessage, getValidationErrorMessage } from '../validation-error';
 
 @Component({
   selector: 'app-medicinelist.component',
@@ -42,6 +42,8 @@ export class MedicinelistComponent {
   isLoading = false;
   deletingId: string | null = null;
   updatingId: string | null = null;
+  editingNameId: string | null = null;
+  nameDraft: string | null = null;
   editingPriceId: string | null = null;
   priceDraft: number | null = null;
 
@@ -54,6 +56,10 @@ export class MedicinelistComponent {
 
   get canManageMedicines(): boolean {
     return this.authSession.hasAnyRole(['ADMIN', 'MEDICINE']);
+  }
+
+  get isEditingField(): boolean {
+    return this.editingNameId !== null || this.editingPriceId !== null;
   }
 
   ngOnInit(): void {
@@ -98,7 +104,7 @@ export class MedicinelistComponent {
       return;
     }
 
-    if (this.updatingId !== null || this.deletingId !== null) {
+    if (this.updatingId !== null || this.deletingId !== null || this.isEditingField) {
       return;
     }
 
@@ -128,7 +134,13 @@ export class MedicinelistComponent {
   }
 
   beginPriceEdit(medicine: MedicineClass): void {
-    if (!this.canManageMedicines || medicine.id === undefined || this.updatingId !== null || this.deletingId !== null) {
+    if (
+      !this.canManageMedicines ||
+      medicine.id === undefined ||
+      this.updatingId !== null ||
+      this.deletingId !== null ||
+      this.isEditingField
+    ) {
       return;
     }
 
@@ -142,11 +154,72 @@ export class MedicinelistComponent {
     this.priceDraft = null;
   }
 
+  beginNameEdit(medicine: MedicineClass): void {
+    if (
+      !this.canManageMedicines ||
+      medicine.id === undefined ||
+      this.updatingId !== null ||
+      this.deletingId !== null ||
+      this.isEditingField
+    ) {
+      return;
+    }
+
+    this.actionErrorMessage = '';
+    this.editingNameId = medicine.id;
+    this.nameDraft = medicine.drugName;
+  }
+
+  cancelNameEdit(): void {
+    this.editingNameId = null;
+    this.nameDraft = null;
+  }
+
+  saveName(id: string | undefined): void {
+    if (!this.canManageMedicines || id === undefined || id !== this.editingNameId) {
+      return;
+    }
+    if (this.updatingId !== null || this.deletingId !== null || this.editingPriceId !== null) {
+      return;
+    }
+
+    const drugName = this.nameDraft?.trim() ?? '';
+    if (!drugName) {
+      this.actionErrorMessage = 'Medicine name is required.';
+      return;
+    }
+    if (drugName.length > 255) {
+      this.actionErrorMessage = 'Medicine name must be 255 characters or fewer.';
+      return;
+    }
+
+    this.actionErrorMessage = '';
+    this.updatingId = id;
+    this.medicineService.updateMedicine(id, { drugName }).subscribe({
+      next: (updatedMedicine) => {
+        this.medicines.update((medicines) =>
+          medicines.map((current) => current.id === id ? updatedMedicine : current));
+        this.updatingId = null;
+        this.cancelNameEdit();
+      },
+      error: (error: unknown) => {
+        console.error('Failed to update medicine name:', error);
+        this.updatingId = null;
+        this.actionErrorMessage =
+          error instanceof HttpErrorResponse && error.status === 404
+            ? 'Medicine not found.'
+            : error instanceof HttpErrorResponse && error.status === 409
+              ? getServerErrorMessage(error) ?? 'A medicine with this name already exists.'
+              : getValidationErrorMessage(error) ?? 'Unable to update medicine name. Please try again.';
+      },
+    });
+  }
+
   savePrice(id: string | undefined): void {
     if (!this.canManageMedicines || id === undefined || id !== this.editingPriceId) {
       return;
     }
-    if (this.updatingId !== null || this.deletingId !== null) {
+    if (this.updatingId !== null || this.deletingId !== null || this.editingNameId !== null) {
       return;
     }
 
@@ -194,7 +267,7 @@ export class MedicinelistComponent {
       return;
     }
 
-    if (this.deletingId !== null || this.updatingId !== null) {
+    if (this.deletingId !== null || this.updatingId !== null || this.isEditingField) {
       return;
     }
 

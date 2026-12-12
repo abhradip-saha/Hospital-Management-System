@@ -46,6 +46,12 @@
   min-width: 4.75rem;
 }
 
+.medicine-inline-input {
+  flex: 1 1 5.5rem;
+  width: 5.5rem;
+  min-width: 4.75rem;
+}
+
 .medicine-price-editor .btn {
   flex: 0 0 auto;
   white-space: nowrap;

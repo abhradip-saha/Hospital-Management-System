@@ -38,6 +38,8 @@ Edit `.env` and set values for:
 | `JWT_SECRET` | Base64-encoded random secret of at least 32 bytes for signing access tokens | Generate as shown below |
 | `BOOTSTRAP_ADMIN_USERNAME` | Initial admin username, used only if no admin account exists | `admin` |
 | `BOOTSTRAP_ADMIN_PASSWORD` | Initial admin password, at least 8 characters | Set a unique secret |
+| `BOOTSTRAP_MEDICINE_USERNAME` | Initial medicine-profile username | `medicine` |
+| `BOOTSTRAP_MEDICINE_PASSWORD` | Initial medicine-profile password, at least 8 characters | `hospital-medicine-password` |
 
 `application.properties` loads `.env` when the backend is started from either
 the repository root or this directory. The root `.gitignore` excludes `.env`;
@@ -54,26 +56,29 @@ $rng.GetBytes($bytes)
 ```
 
 The first backend startup creates the initial admin account from the bootstrap
-variables. Change or remove the bootstrap password after the account has been
-created; it is not used to overwrite an existing admin account. Admins create
-doctor accounts from the admin dashboard. Patients can register from the public
-home page and use the separate patient login.
+variables and the medicine account from its bootstrap variables. Existing
+accounts are not overwritten. The default medicine login is `medicine` /
+`hospital-medicine-password`; set a unique `BOOTSTRAP_MEDICINE_PASSWORD` in
+deployed environments before first startup. Admins create doctor accounts from
+the admin dashboard. Patients can register from the public home page and use
+the separate patient login.
 
 Hibernate updates the schema on startup.
 
-### Existing database migration for patient accounts
+### Existing database migration for account roles
 
-Patient accounts add the `PATIENT` value to `user_accounts.user_role`. Existing
-MySQL databases may have a shorter or `ENUM` role column that does not accept
-that value; Hibernate's schema update does not reliably widen it. Back up the
-database, then run this statement once in the `hospital_management_system`
-schema before registering patients:
+Patient and medicine accounts add the `PATIENT` and `MEDICINE` values to
+`user_accounts.user_role`. Existing MySQL databases may have a shorter or
+`ENUM` role column that does not accept those values; Hibernate's schema update
+does not reliably widen it. Back up the database, then run this statement once
+in the `hospital_management_system` schema before registering patients or
+starting the medicine profile:
 
 ```sql
 ALTER TABLE user_accounts MODIFY COLUMN user_role VARCHAR(16) NOT NULL;
 ```
 
-This preserves existing role values while allowing `PATIENT`. Fresh databases
+This preserves existing role values while allowing both roles. Fresh databases
 created from the current entity mapping already use a 16-character role column.
 
 ### Existing database migration for appointment patient names
@@ -137,17 +142,18 @@ java -jar target\Hospital-Management-System-0.0.1-SNAPSHOT.jar
 
 Use employee login at `/login` and patient login at `/patient-login`. Patient
 registration is available at `/patient-signup`. The backend determines whether
-the account is an `ADMIN`, `DOCTOR`, or `PATIENT`; the login form does not let
-the user choose a role. Passwords are stored as BCrypt hashes. Successful
-login returns a signed Bearer token that expires after 30 minutes.
+the account is an `ADMIN`, `DOCTOR`, `PATIENT`, or `MEDICINE`; the login form
+does not let the user choose a role. Passwords are stored as BCrypt hashes.
+Successful login returns a signed Bearer token that expires after 30 minutes.
 
-Employees can use patient, appointment, and medicine APIs. Patients can view
-their own profile and appointments, view the doctor directory, and submit
-appointment requests. Patient appointment status begins as `pending`; patients
-cannot change it. Admins can update appointment status and create doctor
-accounts through `POST /api/admin/doctors`. All other API routes are denied
-unless explicitly authorized. Keep `JWT_SECRET` private and use HTTPS outside
-local development.
+Admins and doctors can use patient and appointment APIs. Admins and medicine
+profiles can create, update, and delete medicines; doctors can view them.
+Patients can view their own profile and appointments, view the doctor directory,
+and submit appointment requests. Patient appointment status begins as `pending`;
+patients cannot change it. Admins can update appointment status and create
+doctor accounts through `POST /api/admin/doctors`. All other API routes are
+denied unless explicitly authorized. Keep `JWT_SECRET` private and use HTTPS
+outside local development.
 
 ## REST endpoints
 

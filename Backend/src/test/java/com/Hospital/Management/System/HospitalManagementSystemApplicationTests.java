@@ -141,6 +141,45 @@ class HospitalManagementSystemApplicationTests {
     }
 
     @Test
+    void medicineProfileCanManageMedicinesButCannotAccessOtherStaffApis() throws Exception {
+        medicineRepository.deleteAll();
+        String token = accessToken("medicine", "hospital-medicine-password", "MEDICINE");
+
+        mockMvc.perform(get("/api/medicines")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk());
+        mockMvc.perform(post("/api/medicines/insert")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"drugName":"Medicine-profile test","stock":4}
+                                """))
+                .andExpect(status().isOk());
+
+        Medicine medicine = medicineRepository.findAll().stream()
+                .filter(candidate -> candidate.getDrugName().equals("Medicine-profile test"))
+                .findFirst()
+                .orElseThrow();
+        mockMvc.perform(patch("/api/medicines/{id}", medicine.getId())
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"stock":5}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.stock").value(5));
+        mockMvc.perform(delete("/api/medicines/delete/{id}", medicine.getId())
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/doctors")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/patients")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
     void appointmentTokensResetDailyAndDoctorDirectoryIsAvailableToDoctors() throws Exception {
         appointmentsRepository.deleteAll();
         patientRepository.deleteAll();

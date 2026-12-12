@@ -2,7 +2,6 @@ import { Component, computed, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { MedicineService } from '../service/medicine.service';
 import { MedicineClass } from '../class/medicine.class';
-import { navigateWithHandling } from '../navigation';
 import { Router } from '@angular/router';
 import { AuthService } from '../service/auth.service';
 import { AuthSessionService } from '../service/auth-session.service';
@@ -23,7 +22,10 @@ export class MedicinelistComponent {
     const stockFilter = this.stockFilter();
 
     return this.medicines().filter((medicine) => {
-      const matchesSearch = [medicine.drugName, String(medicine.stock ?? '')]
+      const searchableValues = this.canManageMedicines
+        ? [medicine.drugName, String(medicine.stock ?? '')]
+        : [medicine.drugName];
+      const matchesSearch = searchableValues
         .some((value) => value.toLocaleLowerCase().includes(query));
       const hasStock = Number(medicine.stock) > 0;
       const matchesStock =
@@ -38,6 +40,7 @@ export class MedicinelistComponent {
   loadErrorMessage = '';
   isLoading = false;
   deletingId: string | null = null;
+  updatingId: string | null = null;
 
   constructor(
     private medicineService: MedicineService,
@@ -46,8 +49,8 @@ export class MedicinelistComponent {
     private authSession: AuthSessionService,
   ) {}
 
-  get isAdmin(): boolean {
-    return this.authSession.getRole() === 'ADMIN';
+  get canManageMedicines(): boolean {
+    return this.authSession.hasAnyRole(['ADMIN', 'MEDICINE']);
   }
 
   ngOnInit(): void {
@@ -77,33 +80,57 @@ export class MedicinelistComponent {
     this.stockFilter.set('all');
   }
 
-  updateMedicine(medicine: MedicineClass): void {
-    if (!this.isAdmin) {
-      this.actionErrorMessage = 'Only administrators can update medicines.';
+  isInStock(medicine: MedicineClass): boolean {
+    return Number(medicine.stock) > 0;
+  }
+
+  adjustStock(medicine: MedicineClass, amount: 1 | -1): void {
+    if (!this.canManageMedicines) {
+      this.actionErrorMessage = 'Only administrators and medicine profiles can update medicine stock.';
       return;
     }
 
     if (medicine.id === undefined) {
-      this.actionErrorMessage = 'Cannot update this medicine because its ID is missing.';
+      this.actionErrorMessage = 'Cannot update stock because this medicine ID is missing.';
       return;
     }
 
+    if (this.updatingId !== null || this.deletingId !== null) {
+      return;
+    }
+
+    const stock = Number(medicine.stock);
+    if (!Number.isInteger(stock) || stock < 0 || (amount < 0 && stock === 0)) {
+      return;
+    }
+
+    const nextStock = stock + amount;
     this.actionErrorMessage = '';
-    navigateWithHandling(this.router, ['/edit-medicine', medicine.id], (reason, error) => {
-      if (reason === 'error') {
-        console.error('Failed to open medicine editor:', error);
-      }
-      this.actionErrorMessage = reason === 'cancelled'
-        ? 'Opening the medicine editor was cancelled.'
-        : 'Unable to open the medicine editor. Please try again.';
-    }, {
-      state: { medicine },
+    this.updatingId = medicine.id;
+    this.medicineService.updateMedicine(medicine.id, { stock: nextStock }).subscribe({
+      next: (updatedMedicine) => {
+        this.medicines.update((medicines) =>
+          medicines.map((current) => current.id === updatedMedicine.id ? updatedMedicine : current));
+        this.updatingId = null;
+      },
+      error: (error: unknown) => {
+        console.error('Failed to update medicine stock:', error);
+        this.updatingId = null;
+        this.actionErrorMessage =
+          error instanceof HttpErrorResponse && error.status === 404
+            ? 'Medicine not found.'
+            : 'Unable to update medicine stock. Please try again.';
+      },
     });
   }
 
   deleteMedicine(id: string | undefined): void {
-    if (!this.isAdmin) {
-      this.actionErrorMessage = 'Only administrators can delete medicines.';
+    if (!this.canManageMedicines) {
+      this.actionErrorMessage = 'Only administrators and medicine profiles can delete medicines.';
+      return;
+    }
+
+    if (this.deletingId !== null || this.updatingId !== null) {
       return;
     }
 

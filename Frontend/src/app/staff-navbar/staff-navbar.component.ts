@@ -35,6 +35,10 @@ export class StaffNavbarComponent {
       ];
     }
 
+    if (this.authSession.getRole() === 'MEDICINE') {
+      return [{ label: 'Medicines', path: '/medicine' }];
+    }
+
     return [
       { label: 'My Profile', path: '/doctor' },
       { label: 'My Appointments', path: '/appointmentlist' },

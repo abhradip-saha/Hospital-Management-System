@@ -6,7 +6,7 @@ import { StaffNavbarComponent } from './staff-navbar.component';
 
 describe('StaffNavbarComponent', () => {
   let fixture: ComponentFixture<StaffNavbarComponent>;
-  let role: 'ADMIN' | 'DOCTOR' | 'PATIENT';
+  let role: 'ADMIN' | 'DOCTOR' | 'PATIENT' | 'MEDICINE';
 
   beforeEach(async () => {
     role = 'ADMIN';
@@ -59,5 +59,17 @@ describe('StaffNavbarComponent', () => {
       label: 'Doctor directory',
       path: '/patient/doctors',
     });
+  });
+
+  it('shows only medicines for the medicine profile', () => {
+    role = 'MEDICINE';
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Medicines');
+    expect(fixture.nativeElement.textContent).not.toContain('Appointments');
+    expect(fixture.nativeElement.textContent).not.toContain('Patients');
+    expect(fixture.componentInstance.navigationItems).toEqual([
+      { label: 'Medicines', path: '/medicine' },
+    ]);
   });
 });

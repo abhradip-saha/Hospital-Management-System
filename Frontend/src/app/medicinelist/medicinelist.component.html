@@ -8,7 +8,7 @@
       <h1 class="h2 mb-1">Medicines</h1>
       <p class="text-secondary mb-0">View Medicines</p>
     </div>
-    @if (isAdmin) {
+    @if (canManageMedicines) {
       <a class="btn btn-primary" routerLink="/create-medicine">
         <span aria-hidden="true">+</span> Add Medicine
       </a>
@@ -63,12 +63,12 @@
         </div>
       } @else {
       <table class="table table-striped table-hover align-middle mb-0 medicine-table"
-        [class.medicine-table-readonly]="!isAdmin">
+        [class.medicine-table-readonly]="!canManageMedicines">
         <thead>
           <tr>
             <th>Medicine</th>
             <th>Stock</th>
-            @if (isAdmin) {
+            @if (canManageMedicines) {
               <th>Action</th>
             }
           </tr>
@@ -77,12 +77,42 @@
           @for (medicine of filteredMedicines(); track medicine.id) {
             <tr>
               <td data-label="Medicine">{{ medicine.drugName }}</td>
-              <td data-label="Stock">{{ medicine.stock }}</td>
-              @if (isAdmin) {
+              <td data-label="Stock">
+                @if (canManageMedicines) {
+                  <div class="d-inline-flex align-items-center gap-2">
+                    <button
+                      type="button"
+                      class="btn btn-outline-secondary btn-sm"
+                      [attr.aria-label]="'Decrease stock for ' + medicine.drugName"
+                      [disabled]="updatingId !== null || deletingId !== null || !isInStock(medicine)"
+                      (click)="adjustStock(medicine, -1)"
+                    >-</button>
+                    <span aria-label="Stock quantity">{{ medicine.stock }}</span>
+                    <button
+                      type="button"
+                      class="btn btn-outline-secondary btn-sm"
+                      [attr.aria-label]="'Increase stock for ' + medicine.drugName"
+                      [disabled]="updatingId !== null || deletingId !== null"
+                      (click)="adjustStock(medicine, 1)"
+                    >+</button>
+                  </div>
+                } @else {
+                  <span
+                    class="badge"
+                    [class.text-bg-success]="isInStock(medicine)"
+                    [class.text-bg-danger]="!isInStock(medicine)"
+                  >{{ isInStock(medicine) ? 'In stock' : 'Out of stock' }}</span>
+                }
+              </td>
+              @if (canManageMedicines) {
                 <td data-label="Action">
                   <div class="action-buttons">
-                    <button (click)="updateMedicine(medicine)" class="btn btn-primary">Update</button>
-                    <button (click)="deleteMedicine(medicine.id)" class="btn btn-danger" [disabled]="deletingId !== null">
+                    <button
+                      type="button"
+                      (click)="deleteMedicine(medicine.id)"
+                      class="btn btn-danger"
+                      [disabled]="deletingId !== null || updatingId !== null"
+                    >
                       {{ deletingId === medicine.id ? 'Deleting...' : 'Delete' }}
                     </button>
                   </div>

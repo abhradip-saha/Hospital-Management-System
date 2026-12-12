@@ -78,6 +78,20 @@ describe('LoginComponent', () => {
     expect(navigate).toHaveBeenCalledWith(['/patient']);
   });
 
+  it('routes a medicine profile to medicine management', () => {
+    login.mockReturnValue(of({
+      accessToken: 'token',
+      tokenType: 'Bearer',
+      username: 'medicine',
+      role: 'MEDICINE',
+      expiresAt: new Date().toISOString(),
+    }));
+
+    component.login();
+
+    expect(navigate).toHaveBeenCalledWith(['/medicine']);
+  });
+
   it('toggles password visibility', () => {
     const passwordInput = fixture.nativeElement.querySelector('#password') as HTMLInputElement;
     const showButton = fixture.nativeElement.querySelector('[aria-label="Show password"]') as HTMLButtonElement;

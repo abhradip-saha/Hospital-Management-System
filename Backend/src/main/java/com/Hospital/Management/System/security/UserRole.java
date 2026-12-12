@@ -3,5 +3,6 @@ package com.Hospital.Management.System.security;
 public enum UserRole {
     ADMIN,
     DOCTOR,
-    PATIENT
+    PATIENT,
+    MEDICINE
 }

@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 
-export type UserRole = 'ADMIN' | 'DOCTOR' | 'PATIENT';
+export type UserRole = 'ADMIN' | 'DOCTOR' | 'PATIENT' | 'MEDICINE';
 
 export interface AuthSession {
   accessToken: string;
@@ -21,7 +21,7 @@ export class AuthSessionService {
 
   getRole(): UserRole | null {
     const role = sessionStorage.getItem(this.roleKey);
-    return role === 'ADMIN' || role === 'DOCTOR' || role === 'PATIENT' ? role : null;
+    return role === 'ADMIN' || role === 'DOCTOR' || role === 'PATIENT' || role === 'MEDICINE' ? role : null;
   }
 
   isAuthenticated(): boolean {
@@ -35,7 +35,7 @@ export class AuthSessionService {
 
   getHomeRoute(): string {
     const role = this.getRole();
-    return role === 'ADMIN' ? '/admin' : role === 'PATIENT' ? '/patient' : '/doctor';
+    return role === 'ADMIN' ? '/admin' : role === 'PATIENT' ? '/patient' : role === 'MEDICINE' ? '/medicine' : '/doctor';
   }
 
   save(session: AuthSession): void {

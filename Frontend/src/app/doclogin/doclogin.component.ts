@@ -46,7 +46,13 @@ export class LoginComponent {
             : 'Patient accounts must use patient login.');
           return;
         }
-        const destination = session.role === 'ADMIN' ? '/admin' : session.role === 'PATIENT' ? '/patient' : '/doctor';
+        const destination = session.role === 'ADMIN'
+          ? '/admin'
+          : session.role === 'PATIENT'
+            ? '/patient'
+            : session.role === 'MEDICINE'
+              ? '/medicine'
+              : '/doctor';
         navigateWithHandling(this.router, [destination], (reason, error) => {
           if (reason === 'cancelled') {
             this.errorMessage.set('Signed in, but navigation to your workspace was cancelled.');

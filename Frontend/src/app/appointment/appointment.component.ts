@@ -138,14 +138,21 @@ export class Appointment {
     });
   }
 
-  deleteAppointment(id: string | undefined) {
+  deleteAppointment(appointment: AppointmentClass) {
     if (this.isDoctor) {
       this.actionErrorMessage = 'Doctors cannot delete appointments.';
       return;
     }
 
+    const id = appointment.id;
     if (id === undefined) {
       this.actionErrorMessage = 'Cannot delete this appointment because its ID is missing.';
+      return;
+    }
+
+    if (!window.confirm(
+      `Delete the appointment for ${appointment.name} on ${appointment.appointmentDate}?`,
+    )) {
       return;
     }
 

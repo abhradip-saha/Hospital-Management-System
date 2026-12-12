@@ -71,7 +71,10 @@ describe('Appointment', () => {
   it('blocks doctor appointment deletion even if the handler is called directly', () => {
     getRole.mockReturnValue('DOCTOR');
 
-    component.deleteAppointment('appointment-id');
+    component.deleteAppointment(Object.assign(new AppointmentClass(), {
+      id: 'appointment-id',
+      name: 'Taylor',
+    }));
 
     expect(deleteAppointment).not.toHaveBeenCalled();
     expect(component.actionErrorMessage).toBe('Doctors cannot delete appointments.');
@@ -79,17 +82,28 @@ describe('Appointment', () => {
 
   it('shows patient update and delete actions for their appointments', () => {
     getRole.mockReturnValue('PATIENT');
-    component.appointments.set([Object.assign(new AppointmentClass(), {
+    const appointment = Object.assign(new AppointmentClass(), {
       id: 'appointment-id',
+      name: 'Taylor Patient',
       patientName: 'Taylor',
       appointmentDate: component.today,
       appointmentStatus: 'pending',
-    })]);
+    });
+    component.appointments.set([appointment]);
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('a[routerLink="/patient/book-appointment"]')).not.toBeNull();
     expect(fixture.nativeElement.textContent).toContain('Update');
     expect(fixture.nativeElement.textContent).toContain('Delete');
+
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    (fixture.nativeElement.querySelector('table .btn-danger') as HTMLButtonElement).click();
+
+    expect(confirm).toHaveBeenCalledWith(
+      `Delete the appointment for Taylor Patient on ${component.today}?`,
+    );
+    expect(deleteAppointment).not.toHaveBeenCalled();
+    confirm.mockRestore();
   });
 
   it('shows an empty state instead of an empty table for admins', () => {

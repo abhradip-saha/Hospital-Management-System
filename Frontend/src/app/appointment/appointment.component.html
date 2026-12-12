@@ -127,7 +127,7 @@
                 <div class="action-buttons">
                   <button (click)="updateAppointment(appointment)" class="btn btn-primary">Update</button>
                   @if (isAdmin || isPatient) {
-                    <button (click)="deleteAppointment(appointment.id)" class="btn btn-danger" [disabled]="deletingId !== null">
+                    <button (click)="deleteAppointment(appointment)" class="btn btn-danger" [disabled]="deletingId !== null">
                       {{ deletingId === appointment.id ? 'Deleting...' : 'Delete' }}
                     </button>
                   }

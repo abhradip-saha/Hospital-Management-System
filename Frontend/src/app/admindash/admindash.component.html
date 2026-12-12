@@ -69,7 +69,7 @@
               <td data-label="Action">
                 <div class="action-buttons">
                   <button (click)="updatePatient(patient)" class="btn btn-primary">Update</button>
-                  <button (click)="deletePatient(patient.id)" class="btn btn-danger" [disabled]="deletingId !== null">
+                  <button (click)="deletePatient(patient)" class="btn btn-danger" [disabled]="deletingId !== null">
                     {{ deletingId === patient.id ? 'Deleting...' : 'Delete' }}
                   </button>
                 </div>

@@ -261,7 +261,7 @@ export class MedicinelistComponent {
     });
   }
 
-  deleteMedicine(id: string | undefined): void {
+  deleteMedicine(medicine: MedicineClass): void {
     if (!this.canManageMedicines) {
       this.actionErrorMessage = 'Only administrators and medicine profiles can delete medicines.';
       return;
@@ -271,8 +271,13 @@ export class MedicinelistComponent {
       return;
     }
 
+    const id = medicine.id;
     if (id === undefined) {
       this.actionErrorMessage = 'Cannot delete this medicine because its ID is missing.';
+      return;
+    }
+
+    if (!window.confirm(`Delete ${medicine.drugName}? This action cannot be undone.`)) {
       return;
     }
 

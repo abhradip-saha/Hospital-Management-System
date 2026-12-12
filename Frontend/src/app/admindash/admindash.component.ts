@@ -87,9 +87,14 @@ export class Admindash {
     });
   }
 
-  deletePatient(id: string | undefined): void {
+  deletePatient(patient: Patient): void {
+    const id = patient.id;
     if (id === undefined) {
       this.actionErrorMessage = 'Cannot delete this patient because its ID is missing.';
+      return;
+    }
+
+    if (!window.confirm(`Delete patient ${patient.name}? This action cannot be undone.`)) {
       return;
     }
 

@@ -93,7 +93,7 @@ describe('MedicinelistComponent', () => {
     expect(fixture.nativeElement.querySelectorAll('th').length).toBe(3);
 
     component.adjustStock(availableMedicine, 1);
-    component.deleteMedicine(availableMedicine.id);
+    component.deleteMedicine(availableMedicine);
 
     expect(updateMedicine).not.toHaveBeenCalled();
     expect(deleteMedicine).not.toHaveBeenCalled();
@@ -237,5 +237,22 @@ describe('MedicinelistComponent', () => {
     expect(updateMedicine).toHaveBeenCalledWith('medicine-id', { drugName: 'Ibuprofen Plus' });
     expect(fixture.nativeElement.textContent).toContain('Ibuprofen Plus');
     expect(fixture.nativeElement.querySelector('[aria-label="Medicine name"]')).toBeNull();
+  });
+
+  it('asks before deleting a medicine and skips deletion when canceled', () => {
+    role = 'ADMIN';
+    const medicine = Object.assign(new MedicineClass(), {
+      id: 'medicine-id',
+      drugName: 'Paracetamol',
+      stock: 10,
+      price: 12.5,
+    });
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+
+    component.deleteMedicine(medicine);
+
+    expect(confirm).toHaveBeenCalledWith('Delete Paracetamol? This action cannot be undone.');
+    expect(deleteMedicine).not.toHaveBeenCalled();
+    confirm.mockRestore();
   });
 });

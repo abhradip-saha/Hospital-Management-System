@@ -1,5 +1,5 @@
 @if (isAuthenticated()) {
-  <app-staff-navbar (logoutRequested)="logout()"></app-staff-navbar>
+  <app-staff-navbar class="home-navbar-aligned" (logoutRequested)="logout()"></app-staff-navbar>
 } @else {
   <nav class="navbar navbar-expand-md navbar-dark bg-dark home-navbar">
     <div class="container">

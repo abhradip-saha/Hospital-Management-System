@@ -16,6 +16,23 @@ body {
   padding-right: 12px;
 }
 
+.home-navbar-aligned .navbar {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.home-navbar-aligned .navbar > .container {
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+@media (max-width: 767.98px) {
+  .home-navbar-aligned .navbar > .container {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+}
+
 @media (min-width: 576px) {
   .navbar {
     padding-left: calc((100vw - 540px) / 2 + 12px);

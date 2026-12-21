@@ -106,6 +106,30 @@ describe('Appointment', () => {
     confirm.mockRestore();
   });
 
+  it('shows a patient receipt with the 3% convenience fee', () => {
+    getRole.mockReturnValue('PATIENT');
+    const appointment = Object.assign(new AppointmentClass(), {
+      id: 'appointment-id',
+      name: 'Taylor Patient',
+      doctorName: 'Ada Lovelace',
+      appointmentDate: component.today,
+      appointmentStatus: 'pending',
+      appointmentToken: 12,
+      fees: 100,
+    });
+    component.appointments.set([appointment]);
+    fixture.detectChanges();
+
+    const receiptButton = fixture.nativeElement.querySelector('.btn-outline-primary') as HTMLButtonElement;
+    receiptButton.click();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Payment receipt');
+    expect(fixture.nativeElement.textContent).toContain('Convenience fee (3%)');
+    expect(fixture.nativeElement.textContent).toContain('₹3.00');
+    expect(fixture.nativeElement.textContent).toContain('₹103.00');
+  });
+
   it('shows an empty state instead of an empty table for admins', () => {
     fixture.detectChanges();
 

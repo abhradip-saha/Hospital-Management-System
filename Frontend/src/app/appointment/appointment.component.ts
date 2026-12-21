@@ -1,7 +1,7 @@
 import { Component, computed, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AppointmentService } from '../service/appointment.service';
-import { AppointmentClass } from '../class/appointment.class';
+import { AppointmentClass, calculateAppointmentTotal, calculateConvenienceFee } from '../class/appointment.class';
 import { navigateWithHandling } from '../navigation';
 import { Router } from '@angular/router';
 import { AuthService } from '../service/auth.service';
@@ -68,6 +68,7 @@ export class Appointment {
   loadErrorMessage = '';
   isLoading = false;
   deletingId: string | null = null;
+  receiptAppointmentId: string | null = null;
 
   constructor(
     private appointmentService: AppointmentService,
@@ -86,6 +87,20 @@ export class Appointment {
 
   get isDoctor(): boolean {
     return this.authSession.getRole() === 'DOCTOR';
+  }
+
+  convenienceFee(appointment: AppointmentClass): number {
+    return calculateConvenienceFee(appointment.fees);
+  }
+
+  totalAppointmentFee(appointment: AppointmentClass): number {
+    return calculateAppointmentTotal(appointment.fees);
+  }
+
+  toggleReceipt(appointment: AppointmentClass): void {
+    this.receiptAppointmentId = this.receiptAppointmentId === appointment.id
+      ? null
+      : appointment.id ?? null;
   }
 
   ngOnInit(): void {

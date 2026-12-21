@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { AppointmentClass } from '../class/appointment.class';
+import { AppointmentClass, calculateAppointmentTotal, calculateConvenienceFee } from '../class/appointment.class';
 import { Patient } from '../class/patient.class';
 import { navigateWithHandling } from '../navigation';
 import { AppointmentService } from '../service/appointment.service';
@@ -21,7 +21,7 @@ function localDateString(): string {
   standalone: false,
   templateUrl: './patient-booking.component.html',
 })
-export class PatientBookingComponent implements OnInit {
+export class PatientBookingComponent implements OnInit, OnDestroy {
   profile: Patient | null = null;
   doctors: DoctorDirectoryEntry[] = [];
   patientName = '';
@@ -34,10 +34,14 @@ export class PatientBookingComponent implements OnInit {
   appointmentDate = localDateString();
   readonly minAppointmentDate = localDateString();
   appointment: AppointmentClass | null = null;
+  isReviewingPayment = false;
+  redirectCountdown = 3;
   loadError = '';
   errorMessage = '';
+  statusMessage = '';
   isLoading = false;
   isSubmitting = false;
+  private redirectTimeout: ReturnType<typeof setTimeout> | undefined;
 
   constructor(
     private readonly patientService: PatientService,
@@ -51,8 +55,30 @@ export class PatientBookingComponent implements OnInit {
     return this.doctors.find((doctor) => doctor.id === this.doctorId);
   }
 
+  get convenienceFee(): number {
+    return calculateConvenienceFee(this.selectedDoctor?.doctorFee ?? null);
+  }
+
+  get totalFee(): number {
+    return calculateAppointmentTotal(this.selectedDoctor?.doctorFee ?? null);
+  }
+
+  getConvenienceFee(fee: number | null): number {
+    return calculateConvenienceFee(fee);
+  }
+
+  getAppointmentTotal(fee: number | null): number {
+    return calculateAppointmentTotal(fee);
+  }
+
   ngOnInit(): void {
     this.loadFormData();
+  }
+
+  ngOnDestroy(): void {
+    if (this.redirectTimeout !== undefined) {
+      clearTimeout(this.redirectTimeout);
+    }
   }
 
   loadFormData(): void {
@@ -91,12 +117,13 @@ export class PatientBookingComponent implements OnInit {
     });
   }
 
-  bookAppointment(): void {
+  reviewPayment(): void {
     if (this.isSubmitting || this.appointment !== null || this.profile === null || this.selectedDoctor === undefined) {
       return;
     }
 
     this.errorMessage = '';
+    this.statusMessage = '';
     if (
       this.patientName.trim() === '' ||
       this.patientAge === null ||
@@ -107,11 +134,33 @@ export class PatientBookingComponent implements OnInit {
       return;
     }
 
+    this.isReviewingPayment = true;
+  }
+
+  cancelPayment(): void {
+    this.isReviewingPayment = false;
+    this.statusMessage = 'Booking cancelled. No appointment has been created.';
+    this.errorMessage = '';
+  }
+
+  payNow(): void {
+    if (this.isSubmitting || this.appointment !== null || !this.isReviewingPayment ||
+      this.profile === null || this.selectedDoctor === undefined) {
+      return;
+    }
+
+    this.errorMessage = '';
+    const patientAge = this.patientAge;
+    if (patientAge === null) {
+      this.errorMessage = 'Complete the patient details before booking.';
+      return;
+    }
+
     this.isSubmitting = true;
     this.appointmentService.bookAppointment({
       doctorId: this.doctorId,
       name: this.patientName.trim(),
-      age: this.patientAge,
+      age: patientAge,
       blood: this.blood,
       phoneNumber: this.patientPhoneNumber.trim(),
       symptoms: this.symptoms.trim(),
@@ -121,6 +170,8 @@ export class PatientBookingComponent implements OnInit {
       next: (appointment) => {
         this.appointment = appointment;
         this.isSubmitting = false;
+        this.redirectCountdown = 3;
+        this.scheduleAppointmentsRedirect();
       },
       error: (error: unknown) => {
         console.error('Failed to submit patient appointment:', error);
@@ -133,6 +184,19 @@ export class PatientBookingComponent implements OnInit {
         this.isSubmitting = false;
       },
     });
+  }
+
+  private scheduleAppointmentsRedirect(): void {
+    this.redirectTimeout = setTimeout(() => {
+      if (this.redirectCountdown > 1) {
+        this.redirectCountdown -= 1;
+        this.scheduleAppointmentsRedirect();
+        return;
+      }
+
+      this.redirectCountdown = 0;
+      this.viewAppointments();
+    }, 1000);
   }
 
   viewAppointments(): void {

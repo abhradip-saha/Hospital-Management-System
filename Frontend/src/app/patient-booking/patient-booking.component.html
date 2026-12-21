@@ -15,13 +15,20 @@
   @if (errorMessage) {
     <div class="alert alert-danger" role="alert">{{ errorMessage }}</div>
   }
+  @if (statusMessage) {
+    <div class="alert alert-info" role="status">{{ statusMessage }}</div>
+  }
   @if (isLoading) {
     <div class="alert alert-info" role="status">Loading your profile and the doctor directory...</div>
   }
   @if (appointment; as booked) {
     <section class="card shadow-sm" aria-labelledby="booking-success-title">
       <div class="card-body p-4">
-        <h2 class="h4" id="booking-success-title">Appointment request submitted</h2>
+        <h2 class="h4" id="booking-success-title">Payment successful</h2>
+        <p>Your appointment request has been submitted. Thank you for your payment.</p>
+        <p class="fw-semibold" role="status">
+          Redirecting you to appointments in {{ redirectCountdown }} seconds...
+        </p>
         <p>Your request is pending hospital review.</p>
         <dl class="row mb-4">
           <dt class="col-sm-4">Doctor</dt><dd class="col-sm-8">{{ booked.doctorName }}</dd>
@@ -29,12 +36,42 @@
           <dt class="col-sm-4">Status</dt><dd class="col-sm-8">{{ booked.appointmentStatus }}</dd>
           <dt class="col-sm-4">Token</dt><dd class="col-sm-8">{{ booked.appointmentToken }}</dd>
           <dt class="col-sm-4">Doctor fee</dt><dd class="col-sm-8">{{ booked.fees | currency:'INR' }}</dd>
+          <dt class="col-sm-4">Convenience fee (3%)</dt>
+          <dd class="col-sm-8">{{ getConvenienceFee(booked.fees) | currency:'INR' }}</dd>
+          <dt class="col-sm-4">Total paid</dt>
+          <dd class="col-sm-8">{{ getAppointmentTotal(booked.fees) | currency:'INR' }}</dd>
         </dl>
-        <button class="btn btn-primary" type="button" (click)="viewAppointments()">View my appointments</button>
+        <button class="btn btn-primary" type="button" (click)="viewAppointments()">View appointments now</button>
+      </div>
+    </section>
+  } @else if (isReviewingPayment && selectedDoctor) {
+    <section class="card shadow-sm" aria-labelledby="payment-title">
+      <div class="card-body p-4">
+        <h2 class="h4 mb-3" id="payment-title">Review and pay</h2>
+        <p class="text-secondary">Confirm the appointment charge before booking.</p>
+        <dl class="row mb-4">
+          <dt class="col-sm-6">Doctor</dt>
+          <dd class="col-sm-6">Dr. {{ selectedDoctor.firstName }} {{ selectedDoctor.lastName }}</dd>
+          <dt class="col-sm-6">Appointment date</dt><dd class="col-sm-6">{{ appointmentDate }}</dd>
+          <dt class="col-sm-6">Doctor fee</dt>
+          <dd class="col-sm-6">{{ selectedDoctor.doctorFee | currency:'INR' }}</dd>
+          <dt class="col-sm-6">Convenience fee (3%)</dt>
+          <dd class="col-sm-6">{{ convenienceFee | currency:'INR' }}</dd>
+          <dt class="col-sm-6 fw-bold">Total</dt>
+          <dd class="col-sm-6 fw-bold">{{ totalFee | currency:'INR' }}</dd>
+        </dl>
+        <div class="d-flex flex-wrap gap-2">
+          <button class="btn btn-primary" type="button" [disabled]="isSubmitting" (click)="payNow()">
+            {{ isSubmitting ? 'Processing...' : 'Pay now' }}
+          </button>
+          <button class="btn btn-outline-secondary" type="button" [disabled]="isSubmitting" (click)="cancelPayment()">
+            Cancel booking
+          </button>
+        </div>
       </div>
     </section>
   } @else if (profile) {
-    <form #bookingForm="ngForm" class="card shadow-sm" autocomplete="off" (ngSubmit)="bookAppointment()">
+    <form #bookingForm="ngForm" class="card shadow-sm" autocomplete="off" (ngSubmit)="reviewPayment()">
       <div class="card-body p-4">
         <h2 class="h5 mb-3">Patient details</h2>
         <div class="row g-3 mb-4">
@@ -109,7 +146,7 @@
         <div class="d-flex gap-2">
           <button class="btn btn-primary" type="submit"
             [disabled]="bookingForm.invalid || isSubmitting || isLoading || loadError !== '' || doctors.length === 0">
-            {{ isSubmitting ? 'Submitting request...' : 'Submit appointment request' }}
+            Continue to payment
           </button>
           <button class="btn btn-secondary" type="button" (click)="viewAppointments()">Cancel</button>
         </div>

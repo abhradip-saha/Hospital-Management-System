@@ -17,3 +17,12 @@ export class AppointmentClass {
     appointmentDate:string="";
     appointmentToken:number | null=null;
 }
+
+export function calculateConvenienceFee(fee: number | null): number {
+    return Math.round((Math.max(0, fee ?? 0) * 0.03 + Number.EPSILON) * 100) / 100;
+}
+
+export function calculateAppointmentTotal(fee: number | null): number {
+    const doctorFee = Math.max(0, fee ?? 0);
+    return Math.round((doctorFee + calculateConvenienceFee(doctorFee)) * 100) / 100;
+}

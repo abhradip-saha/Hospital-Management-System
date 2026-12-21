@@ -125,6 +125,13 @@
               <td data-label="Token">{{ appointment.appointmentToken }}</td>
               <td data-label="Action">
                 <div class="action-buttons">
+                  @if (isPatient) {
+                    <button type="button" class="btn btn-outline-primary"
+                      [attr.aria-expanded]="receiptAppointmentId === appointment.id"
+                      (click)="toggleReceipt(appointment)">
+                      {{ receiptAppointmentId === appointment.id ? 'Hide receipt' : 'View receipt' }}
+                    </button>
+                  }
                   <button (click)="updateAppointment(appointment)" class="btn btn-primary">Update</button>
                   @if (isAdmin || isPatient) {
                     <button (click)="deleteAppointment(appointment)" class="btn btn-danger" [disabled]="deletingId !== null">
@@ -134,6 +141,27 @@
                 </div>
               </td>
             </tr>
+            @if (isPatient && receiptAppointmentId === appointment.id) {
+              <tr class="table-light">
+                <td colspan="14">
+                  <section class="p-3" [attr.aria-label]="'Payment receipt for appointment ' + appointment.appointmentToken">
+                    <h3 class="h6">Payment receipt</h3>
+                    <dl class="row mb-0">
+                      <dt class="col-sm-3">Doctor</dt>
+                      <dd class="col-sm-9">{{ appointment.doctorName }}</dd>
+                      <dt class="col-sm-3">Appointment date</dt>
+                      <dd class="col-sm-9">{{ appointment.appointmentDate }}</dd>
+                      <dt class="col-sm-3">Doctor fee</dt>
+                      <dd class="col-sm-9">{{ appointment.fees | currency:'INR' }}</dd>
+                      <dt class="col-sm-3">Convenience fee (3%)</dt>
+                      <dd class="col-sm-9">{{ convenienceFee(appointment) | currency:'INR' }}</dd>
+                      <dt class="col-sm-3 fw-bold">Total paid</dt>
+                      <dd class="col-sm-9 fw-bold">{{ totalAppointmentFee(appointment) | currency:'INR' }}</dd>
+                    </dl>
+                  </section>
+                </td>
+              </tr>
+            }
           }
         </tbody>
       </table>

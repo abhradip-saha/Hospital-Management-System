@@ -23,7 +23,13 @@ describe('PatientBookingComponent', () => {
     patient.age = 32;
     patient.phoneNumber = '+14155552671';
     patient.blood = 'O+';
-    bookAppointment = vi.fn(() => of(new AppointmentClass()));
+    bookAppointment = vi.fn(() => of(Object.assign(new AppointmentClass(), {
+      fees: 100,
+      doctorName: 'Ada Lovelace',
+      appointmentDate: '2099-01-05',
+      appointmentStatus: 'pending',
+      appointmentToken: 1,
+    })));
 
     await TestBed.configureTestingModule({
       declarations: [PatientBookingComponent],
@@ -70,7 +76,7 @@ describe('PatientBookingComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('Cancel');
   });
 
-  it('submits the supplied attendee details and blood group', () => {
+  it('shows the 3% payment review and books only after Pay now', () => {
     const component = fixture.componentInstance;
     component.patientName = 'Jordan Patient';
     component.patientAge = 18;
@@ -80,7 +86,16 @@ describe('PatientBookingComponent', () => {
     component.urgency = 'medium';
     component.appointmentDate = '2099-01-05';
 
-    component.bookAppointment();
+    component.reviewPayment();
+
+    expect(component.convenienceFee).toBe(3);
+    expect(component.totalFee).toBe(103);
+    expect(bookAppointment).not.toHaveBeenCalled();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Convenience fee (3%)');
+    expect(fixture.nativeElement.textContent).toContain('Pay now');
+
+    component.payNow();
 
     expect(bookAppointment).toHaveBeenCalledWith({
       doctorId: 'doctor-1',
@@ -92,5 +107,24 @@ describe('PatientBookingComponent', () => {
       urgency: 'medium',
       appointmentDate: '2099-01-05',
     });
+    expect(component.appointment?.fees).toBe(100);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Payment successful');
+    fixture.destroy();
+  });
+
+  it('cancels the payment review without creating an appointment', () => {
+    const component = fixture.componentInstance;
+    component.patientName = 'Jordan Patient';
+    component.patientAge = 18;
+    component.patientPhoneNumber = '+14155552672';
+    component.blood = 'AB+';
+
+    component.reviewPayment();
+    component.cancelPayment();
+
+    expect(bookAppointment).not.toHaveBeenCalled();
+    expect(component.isReviewingPayment).toBe(false);
+    expect(component.statusMessage).toContain('No appointment has been created');
   });
 });

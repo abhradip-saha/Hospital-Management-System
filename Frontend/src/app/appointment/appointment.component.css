@@ -1,5 +1,7 @@
 .receipt-totals {
   width: min(100%, 22rem);
+  margin-left: 0;
+  margin-right: 0;
 }
 
 .receipt-totals > div {
@@ -7,6 +9,11 @@
   justify-content: space-between;
   gap: 1rem;
   padding: 0.35rem 0;
+}
+
+.receipt-totals strong {
+  min-width: 7rem;
+  text-align: right;
 }
 
 .receipt-grand-total {

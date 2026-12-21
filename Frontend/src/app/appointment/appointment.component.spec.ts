@@ -124,10 +124,17 @@ describe('Appointment', () => {
     receiptButton.click();
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.textContent).toContain('Payment receipt');
+    expect(fixture.nativeElement.querySelector('[role="dialog"]')).not.toBeNull();
+    expect(fixture.nativeElement.textContent).toContain('Appointment payment receipt');
     expect(fixture.nativeElement.textContent).toContain('Convenience fee (3%)');
     expect(fixture.nativeElement.textContent).toContain('₹3.00');
     expect(fixture.nativeElement.textContent).toContain('₹103.00');
+    expect(fixture.nativeElement.textContent).toContain('Print receipt');
+
+    const closeButton = fixture.nativeElement.querySelector('.btn-close') as HTMLButtonElement;
+    closeButton.click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[role="dialog"]')).toBeNull();
   });
 
   it('shows an empty state instead of an empty table for admins', () => {

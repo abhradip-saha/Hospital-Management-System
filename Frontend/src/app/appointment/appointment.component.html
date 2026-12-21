@@ -127,10 +127,8 @@
                 <div class="action-buttons">
                   @if (isPatient) {
                     <button type="button" class="btn btn-outline-primary"
-                      [attr.aria-expanded]="receiptAppointmentId === appointment.id"
-                      (click)="toggleReceipt(appointment)">
-                      {{ receiptAppointmentId === appointment.id ? 'Hide receipt' : 'View receipt' }}
-                    </button>
+                      [attr.aria-label]="'Receipt for appointment ' + appointment.appointmentToken"
+                      (click)="openReceipt(appointment)">Receipt</button>
                   }
                   <button (click)="updateAppointment(appointment)" class="btn btn-primary">Update</button>
                   @if (isAdmin || isPatient) {
@@ -141,31 +139,50 @@
                 </div>
               </td>
             </tr>
-            @if (isPatient && receiptAppointmentId === appointment.id) {
-              <tr class="table-light">
-                <td colspan="14">
-                  <section class="p-3" [attr.aria-label]="'Payment receipt for appointment ' + appointment.appointmentToken">
-                    <h3 class="h6">Payment receipt</h3>
-                    <dl class="row mb-0">
-                      <dt class="col-sm-3">Doctor</dt>
-                      <dd class="col-sm-9">{{ appointment.doctorName }}</dd>
-                      <dt class="col-sm-3">Appointment date</dt>
-                      <dd class="col-sm-9">{{ appointment.appointmentDate }}</dd>
-                      <dt class="col-sm-3">Doctor fee</dt>
-                      <dd class="col-sm-9">{{ appointment.fees | currency:'INR' }}</dd>
-                      <dt class="col-sm-3">Convenience fee (3%)</dt>
-                      <dd class="col-sm-9">{{ convenienceFee(appointment) | currency:'INR' }}</dd>
-                      <dt class="col-sm-3 fw-bold">Total paid</dt>
-                      <dd class="col-sm-9 fw-bold">{{ totalAppointmentFee(appointment) | currency:'INR' }}</dd>
-                    </dl>
-                  </section>
-                </td>
-              </tr>
-            }
           }
         </tbody>
       </table>
       }
     </div>
   </section>
+
+  @if (receipt) {
+    <section class="receipt-overlay" role="dialog" aria-modal="true" aria-labelledby="receipt-title">
+      <div class="receipt-panel">
+        <div class="receipt-print-area">
+          <header class="d-flex justify-content-between align-items-start gap-3 mb-4">
+            <div>
+              <p class="text-secondary text-uppercase small fw-bold mb-1">Abhradip Hospitals</p>
+              <h2 id="receipt-title" class="h3 mb-1">Appointment payment receipt</h2>
+              <p class="text-secondary mb-0">
+                Receipt # <span class="font-monospace">{{ receipt.id || receipt.appointmentToken }}</span>
+              </p>
+            </div>
+            <button type="button" class="btn-close receipt-screen-only"
+              aria-label="Close receipt" (click)="closeReceipt()"></button>
+          </header>
+          <div class="row g-2 mb-4">
+            <div class="col-sm-6"><strong>Patient:</strong> {{ receipt.name }}</div>
+            <div class="col-sm-6"><strong>Doctor:</strong> {{ receipt.doctorName }}</div>
+            <div class="col-sm-6"><strong>Appointment date:</strong> {{ receipt.appointmentDate }}</div>
+            <div class="col-sm-6"><strong>Appointment token:</strong> {{ receipt.appointmentToken }}</div>
+            <div class="col-sm-6"><strong>Status:</strong> {{ receipt.appointmentStatus }}</div>
+          </div>
+          <div class="receipt-totals ms-auto">
+            <div><span>Doctor fee</span><strong>{{ receipt.fees | currency:'INR':'symbol':'1.2-2' }}</strong></div>
+            <div><span>Convenience fee (3%)</span>
+              <strong>{{ convenienceFee(receipt) | currency:'INR':'symbol':'1.2-2' }}</strong>
+            </div>
+            <div class="receipt-grand-total"><span>Total paid</span>
+              <strong>{{ totalAppointmentFee(receipt) | currency:'INR':'symbol':'1.2-2' }}</strong>
+            </div>
+          </div>
+        </div>
+        <footer class="receipt-screen-only d-flex justify-content-end gap-2 mt-4">
+          <button type="button" class="btn btn-outline-secondary" (click)="closeReceipt()">Close</button>
+          <button type="button" class="btn btn-primary" (click)="printReceipt()">Print receipt</button>
+        </footer>
+      </div>
+    </section>
+  }
 </main>

@@ -68,7 +68,7 @@ export class Appointment {
   loadErrorMessage = '';
   isLoading = false;
   deletingId: string | null = null;
-  receiptAppointmentId: string | null = null;
+  receipt: AppointmentClass | null = null;
 
   constructor(
     private appointmentService: AppointmentService,
@@ -97,10 +97,16 @@ export class Appointment {
     return calculateAppointmentTotal(appointment.fees);
   }
 
-  toggleReceipt(appointment: AppointmentClass): void {
-    this.receiptAppointmentId = this.receiptAppointmentId === appointment.id
-      ? null
-      : appointment.id ?? null;
+  openReceipt(appointment: AppointmentClass): void {
+    this.receipt = appointment;
+  }
+
+  closeReceipt(): void {
+    this.receipt = null;
+  }
+
+  printReceipt(): void {
+    window.print();
   }
 
   ngOnInit(): void {

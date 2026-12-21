@@ -1,166 +1,152 @@
-
-<!doctype html>
-<html lang="en">
-
-<head>
-    
-</head>
-
-<body>
-    @if (isAuthenticated()) {
-        <app-staff-navbar (logoutRequested)="logout()"></app-staff-navbar>
-    } @else {
-        <nav class="navbar navbar-expand-md navbar-dark bg-dark home-navbar">
-            <div class="container">
-                <a class="navbar-brand" routerLink="/home"><b>ABHRADIP HOSPITALS</b></a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent"
-                    aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="collapse navbar-collapse" id="navbarSupportedContent">
-                    <div class="navbar-nav ms-auto align-items-start align-items-md-center gap-2 py-2 py-md-0">
-                        <a class="btn btn-outline-light text-decoration-none" routerLink="/login">Employee Login</a>
-                        <a class="btn btn-danger text-decoration-none" routerLink="/patient-login">Patient Login</a>
-                    </div>
-                </div>
-            </div>
-        </nav>
-    }
-
- 
-  
-
-  
-  
-  
-
-    <div id="carouselExampleCaptions" class="carousel slide carousel-fade home-carousel container" data-bs-ride="carousel">
-        <div class="carousel-inner">
-            <div class="carousel-item active">
-                <img src="assets/1.jpg" class="d-block w-100" alt="Doctors and nurses walking through a hospital corridor">
-                <div class="carousel-caption d-block">
-                    <div class="carousel-caption-panel">
-                        <h2>Welcome to ABHRADIP Hospitals</h2>
-                        <ul class="carousel-highlights">
-                            <li>10,000+ Healing Hands</li>
-                            <li>Advanced Treatment</li>
-                            <li>Best Clinical Outcomes</li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-            <div class="carousel-item">
-                <img src="assets/2.jpg" class="d-block w-100" alt="Doctor talking with a patient during a consultation">
-                <div class="carousel-caption d-block">
-                    <div class="carousel-caption-panel">
-                        <h2>Advanced Care, Delivered with Confidence</h2>
-                        <ul class="carousel-highlights">
-                            <li>10,000+ Healing Hands</li>
-                            <li>Advanced Treatment</li>
-                            <li>Best Clinical Outcomes</li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-            <div class="carousel-item">
-                <img src="assets/3.jpg" class="d-block w-100" alt="Surgeons working together in an operating room">
-                <div class="carousel-caption d-block">
-                    <div class="carousel-caption-panel">
-                        <h2>Prevention Is Better Than Cure</h2>
-                        <ul class="carousel-highlights">
-                            <li>10,000+ Healing Hands</li>
-                            <li>Advanced Treatment</li>
-                            <li>Best Clinical Outcomes</li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
+@if (isAuthenticated()) {
+  <app-staff-navbar (logoutRequested)="logout()"></app-staff-navbar>
+} @else {
+  <nav class="navbar navbar-expand-md navbar-dark bg-dark home-navbar">
+    <div class="container">
+      <a class="navbar-brand" routerLink="/home"><b>ABHRADIP HOSPITALS</b></a>
+      <button
+        class="navbar-toggler"
+        type="button"
+        data-bs-toggle="collapse"
+        data-bs-target="#navbarSupportedContent"
+        aria-controls="navbarSupportedContent"
+        aria-expanded="false"
+        aria-label="Toggle navigation"
+      >
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarSupportedContent">
+        <div class="navbar-nav ms-auto align-items-start align-items-md-center gap-2 py-2 py-md-0">
+          <a class="btn btn-outline-light text-decoration-none" routerLink="/login">Employee Login</a>
+          <a class="btn btn-danger text-decoration-none" routerLink="/patient-login">Patient Login</a>
         </div>
-        <div class="carousel-indicators">
-            <button type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
-            <button type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide-to="1" aria-label="Slide 2"></button>
-            <button type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide-to="2" aria-label="Slide 3"></button>
-        </div>
-        <a class="carousel-control-prev" href="#carouselExampleCaptions" role="button" data-bs-slide="prev">
-            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-            <span class="visually-hidden">Previous</span>
-        </a>
-        <a class="carousel-control-next" href="#carouselExampleCaptions" role="button" data-bs-slide="next">
-            <span class="carousel-control-next-icon" aria-hidden="true"></span>
-            <span class="visually-hidden">Next</span>
-        </a>
+      </div>
     </div>
+  </nav>
+}
 
-    <div class="container my-4">
-        <div class="row mb-2">
-            <div class="col-md-6">
-              <div class="row g-0 home-feature-card border rounded overflow-hidden mb-4 shadow-sm position-relative">
-                <div class="col p-4 d-flex flex-column home-feature-copy">
-                  
-                  <h3 class="mb-0">Why Choose ABHRADIP Healthcare?</h3>
-                  
-                  <p class="card-text mb-auto">Largest network of the worlds finest and brightest medical experts who provide compassionate care using outstanding expertise and advanced technology.</p>
-                  
-                </div>
-                <div class="col-auto home-feature-image">
-                  <img src="assets/4.jpg" alt="Hospital exterior">
-                </div>
-              </div>
-            </div>
-            <div class="col-md-6">
-              <div class="row g-0 home-feature-card border rounded overflow-hidden mb-4 shadow-sm position-relative">
-                <div class="col p-4 d-flex flex-column home-feature-copy">
-                  <strong class="d-inline-block mb-2 text-success"></strong>
-                  <h3 class="mb-0">Stop The Stroke!</h3>
-                
-                  <p class="mb-auto">When someone has stroke, we lose crucial braincells, the key to mobility, communication and memory.</p>
-                
-                </div>
-                <div class="col-auto home-feature-image">
-                    <img src="assets/5.jpg" alt="Doctor consulting with a patient in a hospital bed">
-
-                </div>
-              </div>
+<main class="home-page">
+  <section class="home-carousel container" aria-label="Hospital highlights">
+    <div id="carouselExampleCaptions" class="carousel slide carousel-fade" data-bs-ride="carousel">
+      <div class="carousel-inner">
+        <div class="carousel-item active">
+          <img src="assets/1.jpg" class="d-block w-100" alt="Doctors and nurses walking through a hospital corridor">
+          <div class="carousel-caption d-block">
+            <div class="carousel-caption-panel">
+              <p class="home-eyebrow">Compassionate care. Advanced medicine.</p>
+              <h1>Welcome to ABHRADIP Hospitals</h1>
+              <p class="home-hero-description">Expert-led care and thoughtful support for every step of your health journey.</p>
+              <ul class="carousel-highlights">
+                <li>10,000+ Healing Hands</li>
+                <li>Advanced Treatment</li>
+                <li>Best Clinical Outcomes</li>
+              </ul>
             </div>
           </div>
-        <div class="row mb-2">
-            <div class="col-md-6">
-              <div class="row g-0 home-feature-card border rounded overflow-hidden mb-4 shadow-sm position-relative">
-                <div class="col p-4 d-flex flex-column home-feature-copy">
-                  <strong class="d-inline-block mb-2 text-danger"></strong>
-                  <h3 class="mb-0">ABHRADIP Heart Institute Expertise</h3>
-                  
-                  <p class="card-text mb-auto">The ABHRADIP Heart Institutes are regarded as one of the best heart hospitals in India, performing a multitude of treatments and procedures in cardiology and cardiothoracic surgery. </p>
-                  
-                </div>
-                <div class="col-auto home-feature-image">
-                  <img src="assets/6.jpg" alt="Clinician holding a heart-shaped stethoscope">
-                </div>
-              </div>
-            </div>
-            <div class="col-md-6">
-              <div class="row g-0 home-feature-card border rounded overflow-hidden mb-4 shadow-sm position-relative">
-                <div class="col p-4 d-flex flex-column home-feature-copy">
-                  <strong class="d-inline-block mb-2 text-warning"></strong>
-                  <h3 class="mb-0">ABHRADIP Never Sleeps</h3>
-                  
-                  <p class="mb-auto">Get the most advance emergency care anywhere in minutes just. For free ambulence service dial "1066"</p>
-                  
-                </div>
-                <div class="col-auto home-feature-image">
-                    <img src="assets/7.jpg" alt="Surgeons performing an operation">
-
-                </div>
-              </div>
+        </div>
+        <div class="carousel-item">
+          <img src="assets/2.jpg" class="d-block w-100" alt="Doctor talking with a patient during a consultation">
+          <div class="carousel-caption d-block">
+            <div class="carousel-caption-panel">
+              <p class="home-eyebrow">Personalized support, every day</p>
+              <h2>Advanced Care, Delivered with Confidence</h2>
+              <p class="home-hero-description">Clear guidance and attentive care, from consultation through recovery.</p>
+              <ul class="carousel-highlights">
+                <li>10,000+ Healing Hands</li>
+                <li>Advanced Treatment</li>
+                <li>Best Clinical Outcomes</li>
+              </ul>
             </div>
           </div>
+        </div>
+        <div class="carousel-item">
+          <img src="assets/3.jpg" class="d-block w-100" alt="Surgeons working together in an operating room">
+          <div class="carousel-caption d-block">
+            <div class="carousel-caption-panel">
+              <p class="home-eyebrow">Here for every stage of health</p>
+              <h2>Prevention Is Better Than Cure</h2>
+              <p class="home-hero-description">Our care teams bring skill and compassion to the moments that matter.</p>
+              <ul class="carousel-highlights">
+                <li>10,000+ Healing Hands</li>
+                <li>Advanced Treatment</li>
+                <li>Best Clinical Outcomes</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="carousel-indicators">
+        <button type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
+        <button type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide-to="1" aria-label="Slide 2"></button>
+        <button type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide-to="2" aria-label="Slide 3"></button>
+      </div>
+      <a class="carousel-control-prev" href="#carouselExampleCaptions" role="button" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Previous</span>
+      </a>
+      <a class="carousel-control-next" href="#carouselExampleCaptions" role="button" data-bs-slide="next">
+        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Next</span>
+      </a>
     </div>
-    <footer class="container home-footer d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 py-3 mt-4">
-        <p class="mb-0">Contact: +91 825 886 0905</p>
-        <p class="mb-0">© 2027 ABHRADIP hospitals, Inc.</p>
-      </footer>
-    
-    
-</body>
+  </section>
 
-</html>
+  <section class="container home-features" id="care-services" aria-labelledby="home-features-title">
+    <header class="home-section-heading">
+      <p class="home-eyebrow">Care for every need</p>
+      <h2 id="home-features-title">Expertise with a human touch</h2>
+      <p>Explore the care, specialists, and services available at ABHRADIP Hospitals.</p>
+    </header>
+
+    <div class="home-feature-grid">
+      <article class="home-feature-card">
+        <div class="home-feature-image">
+          <img src="assets/4.jpg" alt="Hospital exterior">
+        </div>
+        <div class="home-feature-copy">
+          <span class="home-feature-category">About our hospital</span>
+          <h3>Why Choose ABHRADIP Healthcare?</h3>
+          <p>Largest network of the world's finest and brightest medical experts who provide compassionate care using outstanding expertise and advanced technology.</p>
+        </div>
+      </article>
+
+      <article class="home-feature-card">
+        <div class="home-feature-image">
+          <img src="assets/5.jpg" alt="Doctor consulting with a patient in a hospital bed">
+        </div>
+        <div class="home-feature-copy">
+          <span class="home-feature-category">Health awareness</span>
+          <h3>Stop The Stroke!</h3>
+          <p>When someone has a stroke, we lose crucial brain cells, the key to mobility, communication, and memory.</p>
+        </div>
+      </article>
+
+      <article class="home-feature-card">
+        <div class="home-feature-image">
+          <img src="assets/6.jpg" alt="Clinician holding a heart-shaped stethoscope">
+        </div>
+        <div class="home-feature-copy">
+          <span class="home-feature-category">Cardiac care</span>
+          <h3>ABHRADIP Heart Institute Expertise</h3>
+          <p>The ABHRADIP Heart Institutes are regarded as one of the best heart hospitals in India, performing a multitude of treatments and procedures in cardiology and cardiothoracic surgery.</p>
+        </div>
+      </article>
+
+      <article class="home-feature-card">
+        <div class="home-feature-image">
+          <img src="assets/7.jpg" alt="Surgeons performing an operation">
+        </div>
+        <div class="home-feature-copy">
+          <span class="home-feature-category">Emergency care</span>
+          <h3>ABHRADIP Never Sleeps</h3>
+          <p>Get the most advanced emergency care anywhere in minutes. For free ambulance service, dial "1066".</p>
+        </div>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer class="container home-footer">
+  <p class="mb-0">Contact: +91 825 886 0905</p>
+  <p class="mb-0">© 2027 ABHRADIP hospitals, Inc.</p>
+</footer>

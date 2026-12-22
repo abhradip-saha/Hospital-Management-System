@@ -127,8 +127,14 @@ export class PatientSignupComponent {
       error: (error: unknown) => {
         this.isSubmitting = false;
         const status = error instanceof HttpErrorResponse ? error.status : null;
+        const responseMessage = error instanceof HttpErrorResponse
+          && typeof error.error?.message === 'string'
+          ? error.error.message
+          : null;
         this.errorMessage = status === 409
-          ? 'That username is already in use. Choose another username.'
+          ? responseMessage === 'Email is not unique.'
+            ? 'That email is already in use. Use another email address.'
+            : 'That username is already in use. Choose another username.'
           : status === 0
             ? 'Could not reach the server. Check your connection and try again.'
             : status === 400

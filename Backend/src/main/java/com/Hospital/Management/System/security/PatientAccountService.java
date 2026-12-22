@@ -2,6 +2,7 @@ package com.Hospital.Management.System.security;
 
 import com.Hospital.Management.System.entity.Patient;
 import com.Hospital.Management.System.entity.UserAccount;
+import com.Hospital.Management.System.repository.DoctorRepository;
 import com.Hospital.Management.System.repository.PatientRepository;
 import com.Hospital.Management.System.repository.UserAccountRepository;
 import java.nio.charset.StandardCharsets;
@@ -19,14 +20,17 @@ public class PatientAccountService {
 
     private final UserAccountRepository userAccountRepository;
     private final PatientRepository patientRepository;
+    private final DoctorRepository doctorRepository;
     private final PasswordEncoder passwordEncoder;
 
     public PatientAccountService(
             UserAccountRepository userAccountRepository,
             PatientRepository patientRepository,
+            DoctorRepository doctorRepository,
             PasswordEncoder passwordEncoder) {
         this.userAccountRepository = userAccountRepository;
         this.patientRepository = patientRepository;
+        this.doctorRepository = doctorRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -50,6 +54,12 @@ public class PatientAccountService {
                 || patientRepository.existsByUsername(normalizedUsername)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Username is not unique.");
         }
+        String normalizedEmail = email == null || email.isBlank() ? null : email.trim();
+        if (normalizedEmail != null
+                && (patientRepository.existsByEmailIgnoreCase(normalizedEmail)
+                || doctorRepository.existsByEmailIgnoreCase(normalizedEmail))) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Email is not unique.");
+        }
 
         UserAccount account = new UserAccount(
                 normalizedUsername,
@@ -59,7 +69,7 @@ public class PatientAccountService {
 
         Patient patient = new Patient();
         patient.setName(name.trim());
-        patient.setEmail(email == null || email.isBlank() ? null : email.trim());
+        patient.setEmail(normalizedEmail);
         patient.setPhoneNumber(phoneNumber.trim());
         patient.setAge(age);
         patient.setBlood(blood);

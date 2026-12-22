@@ -1,7 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, provideRouter, Router, RouterModule } from '@angular/router';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { vi } from 'vitest';
 import { Patient } from '../class/patient.class';
 import { AuthService } from '../service/auth.service';
@@ -107,5 +108,20 @@ describe('PatientSignupComponent', () => {
       phoneNumber: '+912222222222',
       age: 32,
     }));
+  });
+
+  it('shows a specific message when the email is already registered', () => {
+    fillRequiredFields('casey@example.com');
+    registerPatient.mockReturnValue(throwError(() => new HttpErrorResponse({
+      status: 409,
+      error: { message: 'Email is not unique.' },
+    })));
+
+    submitForm();
+
+    expect(component.errorMessage)
+      .toBe('That email is already in use. Use another email address.');
+    expect(fixture.nativeElement.querySelector('.alert-danger')?.textContent)
+      .toContain('That email is already in use.');
   });
 });

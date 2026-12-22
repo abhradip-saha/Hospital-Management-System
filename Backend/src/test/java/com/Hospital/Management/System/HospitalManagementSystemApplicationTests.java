@@ -94,6 +94,38 @@ class HospitalManagementSystemApplicationTests {
                                 """.formatted(patientEmail, patientUsername)))
                 .andExpect(status().isCreated());
 
+        mockMvc.perform(post("/api/auth/patient-signup")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "name":"Another Patient",
+                                  "email":"%s",
+                                  "phoneNumber":"+14155552675",
+                                  "age":30,
+                                  "blood":"B+",
+                                  "username":"another-%s",
+                                  "password":"patient-password-123"
+                                }
+                                """.formatted(patientEmail.toUpperCase(Locale.ROOT), suffix)))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("Email is not unique."));
+
+        mockMvc.perform(post("/api/auth/patient-signup")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "name":"Another Patient",
+                                  "email":"%s",
+                                  "phoneNumber":"+14155552675",
+                                  "age":30,
+                                  "blood":"B+",
+                                  "username":"staff-email-%s",
+                                  "password":"patient-password-123"
+                                }
+                                """.formatted(doctorEmail, suffix)))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("Email is not unique."));
+
         mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""

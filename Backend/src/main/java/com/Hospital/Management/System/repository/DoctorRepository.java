@@ -24,6 +24,8 @@ public interface DoctorRepository extends JpaRepository<Doctor, UUID> {
     @EntityGraph(attributePaths = "userAccount")
     List<Doctor> findAllByEmailIgnoreCase(String email);
 
+    boolean existsByEmailIgnoreCase(String email);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select doctor from Doctor doctor")
     List<Doctor> lockAllForAppointmentTokenAllocation();

@@ -1,7 +1,6 @@
 <nav class="navbar navbar-dark bg-dark">
   <div class="container">
     <a class="navbar-brand fw-bold" routerLink="/home">ABHRADIP HOSPITALS</a>
-    <a class="btn btn-outline-light" routerLink="/patient-login">Patient login</a>
   </div>
 </nav>
 
@@ -29,14 +28,14 @@
             }
           </div>
           <div class="col-md-6">
-            <label class="form-label" for="patient-email">Email (optional)</label>
+            <label class="form-label" for="patient-email">Email</label>
             <input id="patient-email" class="form-control" type="email" email name="email" [(ngModel)]="email"
               #emailModel="ngModel" maxlength="254" autocomplete="off"
               [class.is-invalid]="emailModel.invalid && (emailModel.dirty || emailModel.touched || signupForm.submitted)"
-              aria-describedby="patient-email-error" />
+              aria-describedby="patient-email-error" required />
             @if (emailModel.invalid && (emailModel.dirty || emailModel.touched || signupForm.submitted)) {
               <div id="patient-email-error" class="invalid-feedback d-block" role="alert">
-                {{ emailModel.errors?.['email'] ? 'Enter a valid email address.' : 'Email must be 254 characters or fewer.' }}
+                {{ emailModel.errors?.['required'] ? 'Email is required.' : emailModel.errors?.['email'] ? 'Enter a valid email address.' : 'Email must be 254 characters or fewer.' }}
               </div>
             }
           </div>
@@ -137,6 +136,9 @@
           [disabled]="isSubmitting || registrationComplete">
           {{ isSubmitting ? 'Creating account...' : 'Create patient account' }}
         </button>
+        <p class="text-center mt-3 mb-0">
+          <a class="patient-signup-login-link" routerLink="/patient-login">Already have an account? Log in</a>
+        </p>
       </form>
     </div>
   </section>

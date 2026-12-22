@@ -77,6 +77,7 @@ public class AuthController {
             @NotBlank(message = "Name is required.")
             @Size(max = 255, message = "Name must be 255 characters or fewer.")
             String name,
+            @NotBlank(message = "Email is required.")
             @Email(message = "Enter a valid email address.")
             @Size(max = 254, message = "Email must be 254 characters or fewer.")
             String email,

@@ -54,10 +54,12 @@ public class PatientAccountService {
                 || patientRepository.existsByUsername(normalizedUsername)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Username is not unique.");
         }
-        String normalizedEmail = email == null || email.isBlank() ? null : email.trim();
-        if (normalizedEmail != null
-                && (patientRepository.existsByEmailIgnoreCase(normalizedEmail)
-                || doctorRepository.existsByEmailIgnoreCase(normalizedEmail))) {
+        if (email == null || email.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Email is required.");
+        }
+        String normalizedEmail = email.trim();
+        if (patientRepository.existsByEmailIgnoreCase(normalizedEmail)
+                || doctorRepository.existsByEmailIgnoreCase(normalizedEmail)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Email is not unique.");
         }
 

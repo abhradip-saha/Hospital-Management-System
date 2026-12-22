@@ -61,13 +61,25 @@ describe('PatientSignupComponent', () => {
 
   it('allows invalid submissions to display validation messages without registering', () => {
     const submitButton = fixture.nativeElement.querySelector('button[type="submit"]') as HTMLButtonElement;
+    const emailInput = fixture.nativeElement.querySelector('#patient-email') as HTMLInputElement;
 
     expect(submitButton.disabled).toBe(false);
+    expect(emailInput.required).toBe(true);
     submitForm();
 
     expect(registerPatient).not.toHaveBeenCalled();
     expect(fixture.nativeElement.querySelectorAll('.invalid-feedback').length).toBeGreaterThan(0);
+    expect(fixture.nativeElement.querySelector('#patient-email-error')?.textContent)
+      .toContain('Email is required.');
     expect(submitButton.disabled).toBe(false);
+  });
+
+  it('shows the existing-account login link below the form instead of in the navbar', () => {
+    expect(fixture.nativeElement.querySelector('nav a[routerLink="/patient-login"]')).toBeNull();
+    expect(fixture.nativeElement.querySelector('form a[routerLink="/patient-login"]')?.textContent)
+      .toContain('Log in');
+    expect(fixture.nativeElement.querySelector('form')?.textContent)
+      .toContain('Already have an account?');
   });
 
   it('uses a username pattern valid with the browser v-flag regex syntax', () => {

@@ -10,6 +10,7 @@ import { PhoneCountryOption, phoneCountryOptions } from '../service/phone-countr
   selector: 'app-patient-signup',
   standalone: false,
   templateUrl: './patient-signup.component.html',
+  styleUrl: './patient-signup.component.css',
 })
 export class PatientSignupComponent {
   name = '';

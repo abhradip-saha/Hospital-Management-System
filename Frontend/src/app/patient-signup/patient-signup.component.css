@@ -1,0 +1,10 @@
+.patient-signup-login-link {
+  color: #475467;
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+
+.patient-signup-login-link:hover {
+  color: #116b75;
+  text-decoration: underline;
+}

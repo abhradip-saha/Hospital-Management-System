@@ -98,6 +98,21 @@ class HospitalManagementSystemApplicationTests {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
+                                  "name":"Patient Without Email",
+                                  "phoneNumber":"+14155552675",
+                                  "age":30,
+                                  "blood":"B+",
+                                  "username":"no-email-%s",
+                                  "password":"patient-password-123"
+                                }
+                                """.formatted(suffix)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors.email").value("Email is required."));
+
+        mockMvc.perform(post("/api/auth/patient-signup")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
                                   "name":"Another Patient",
                                   "email":"%s",
                                   "phoneNumber":"+14155552675",

@@ -17,6 +17,7 @@ describe('MedicineSalesComponent', () => {
   let component: MedicineSalesComponent;
   let createSale: ReturnType<typeof vi.fn>;
   let getSale: ReturnType<typeof vi.fn>;
+  let role: 'ADMIN' | 'MEDICINE';
   let medicine: MedicineClass;
   const receipt: MedicineSale = {
     id: '550e8400-e29b-41d4-a716-446655440000',
@@ -38,6 +39,7 @@ describe('MedicineSalesComponent', () => {
   };
 
   beforeEach(async () => {
+    role = 'MEDICINE';
     medicine = Object.assign(new MedicineClass(), {
       id: 'medicine-id',
       drugName: 'Paracetamol',
@@ -68,7 +70,7 @@ describe('MedicineSalesComponent', () => {
         { provide: AuthService, useValue: { logout: vi.fn() } },
         {
           provide: AuthSessionService,
-          useValue: { getRole: () => 'MEDICINE', hasAnyRole: (roles: string[]) => roles.includes('MEDICINE') },
+          useValue: { getRole: () => role, hasAnyRole: (roles: string[]) => roles.includes(role) },
         },
       ],
     }).compileComponents();
@@ -78,6 +80,28 @@ describe('MedicineSalesComponent', () => {
     createSale = salesService.createSale;
     getSale = salesService.getSale;
     fixture.detectChanges();
+  });
+
+  it('provides inventory and dashboard navigation from medicine sales', () => {
+    expect(fixture.nativeElement.querySelector('a[routerLink="/medicine"]')?.textContent)
+      .toContain('Inventory');
+    expect(fixture.nativeElement.querySelector('a[routerLink="/medicine/dashboard"]')?.textContent)
+      .toContain('Dashboard');
+  });
+
+  it('hides new-sale controls from admins while keeping sales history available', () => {
+    role = 'ADMIN';
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).not.toContain('New sale');
+    expect(fixture.nativeElement.querySelector('button[type="submit"]')).toBeNull();
+    expect(fixture.nativeElement.textContent).toContain('Sales history');
+    expect(fixture.nativeElement.textContent).toContain('Review completed medicine sales and receipts.');
+  });
+
+  it('keeps new-sale controls available to the medicine profile', () => {
+    expect(fixture.nativeElement.textContent).toContain('New sale');
+    expect(fixture.nativeElement.querySelector('button[type="submit"]')).not.toBeNull();
   });
 
   it('calculates the estimate and submits only medicine IDs and quantities', () => {

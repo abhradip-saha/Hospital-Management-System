@@ -14,18 +14,22 @@ import com.Hospital.Management.System.entity.UserAccount;
 import com.Hospital.Management.System.doclogin.repository.AppointmentsRepository;
 import com.Hospital.Management.System.repository.DoctorRepository;
 import com.Hospital.Management.System.repository.UserAccountRepository;
+import com.Hospital.Management.System.security.BootstrapAdminRunner;
+import com.Hospital.Management.System.security.BootstrapMedicineRunner;
 import com.Hospital.Management.System.security.DoctorAccountService;
 import com.Hospital.Management.System.security.JwtTokenService;
 import com.Hospital.Management.System.security.UserRole;
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import java.time.Instant;
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 import org.springframework.http.HttpStatus;
 import org.junit.jupiter.api.Test;
+import org.springframework.boot.ApplicationArguments;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
@@ -34,6 +38,66 @@ import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.web.server.ResponseStatusException;
 
 class AuthSecurityTests {
+    @Test
+    void updatesExistingBootstrapUsernamesAndPasswords() throws Exception {
+        UserAccountRepository repository = mock(UserAccountRepository.class);
+        BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+        UserAccount admin = new UserAccount("admin", passwordEncoder.encode("old-admin-password"), UserRole.ADMIN);
+        UserAccount medicine = new UserAccount("medicine", passwordEncoder.encode("old-medicine-password"), UserRole.MEDICINE);
+        when(repository.findAllByRole(UserRole.ADMIN)).thenReturn(List.of(admin));
+        when(repository.findAllByRole(UserRole.MEDICINE)).thenReturn(List.of(medicine));
+        when(repository.existsByUsername("admin@hospital.com")).thenReturn(false);
+        when(repository.existsByUsername("medicine@hospital.com")).thenReturn(false);
+        ApplicationArguments arguments = mock(ApplicationArguments.class);
+
+        new BootstrapAdminRunner(
+                repository,
+                passwordEncoder,
+                "admin@hospital.com",
+                "admin_password")
+                .run(arguments);
+        new BootstrapMedicineRunner(
+                repository,
+                passwordEncoder,
+                "medicine@hospital.com",
+                "medicine_password")
+                .run(arguments);
+
+        assertEquals("admin@hospital.com", admin.getUsername());
+        assertTrue(passwordEncoder.matches("admin_password", admin.getPasswordHash()));
+        assertEquals("medicine@hospital.com", medicine.getUsername());
+        assertTrue(passwordEncoder.matches("medicine_password", medicine.getPasswordHash()));
+        verify(repository).save(admin);
+        verify(repository).save(medicine);
+    }
+
+    @Test
+    void updatesConfiguredBootstrapPasswordsWhenUsernamesAlreadyMatch() throws Exception {
+        UserAccountRepository repository = mock(UserAccountRepository.class);
+        BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+        UserAccount admin = new UserAccount(
+                "admin@hospital.com",
+                passwordEncoder.encode("old-admin-password"),
+                UserRole.ADMIN);
+        UserAccount medicine = new UserAccount(
+                "medicine@hospital.com",
+                passwordEncoder.encode("old-medicine-password"),
+                UserRole.MEDICINE);
+        when(repository.findAllByRole(UserRole.ADMIN)).thenReturn(List.of(admin));
+        when(repository.findAllByRole(UserRole.MEDICINE)).thenReturn(List.of(medicine));
+        ApplicationArguments arguments = mock(ApplicationArguments.class);
+
+        new BootstrapAdminRunner(repository, passwordEncoder, "admin@hospital.com", "admin_password")
+                .run(arguments);
+        new BootstrapMedicineRunner(repository, passwordEncoder, "medicine@hospital.com", "medicine_password")
+                .run(arguments);
+
+        assertTrue(passwordEncoder.matches("admin_password", admin.getPasswordHash()));
+        assertTrue(passwordEncoder.matches("medicine_password", medicine.getPasswordHash()));
+        verify(repository).save(admin);
+        verify(repository).save(medicine);
+    }
+
     @Test
     void createsAndValidatesRoleBearingAccessTokens() {
         SecretKey key = new SecretKeySpec(new byte[32], "HmacSHA256");

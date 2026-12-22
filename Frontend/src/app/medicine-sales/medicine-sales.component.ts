@@ -3,6 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MedicineClass } from '../class/medicine.class';
 import { AuthService } from '../service/auth.service';
+import { AuthSessionService } from '../service/auth-session.service';
 import { MedicineService } from '../service/medicine.service';
 import {
   CreateMedicineSale,
@@ -44,12 +45,15 @@ export class MedicineSalesComponent {
     private readonly medicineService: MedicineService,
     private readonly salesService: MedicineSalesService,
     private readonly authService: AuthService,
+    private readonly authSession: AuthSessionService,
     private readonly router: Router,
     private readonly route: ActivatedRoute,
   ) {}
 
   ngOnInit(): void {
-    this.loadMedicines();
+    if (this.isMedicineProfile) {
+      this.loadMedicines();
+    }
     this.loadSales();
     this.route.queryParamMap.subscribe((params) => {
       const receiptId = params.get('receipt');
@@ -57,6 +61,10 @@ export class MedicineSalesComponent {
         this.openReceipt(receiptId);
       }
     });
+  }
+
+  get isMedicineProfile(): boolean {
+    return this.authSession.getRole() === 'MEDICINE';
   }
 
   get canSubmitSale(): boolean {

@@ -109,6 +109,10 @@ describe('MedicinelistComponent', () => {
     })]));
     fixture.detectChanges();
 
+    expect(fixture.nativeElement.querySelector('a[routerLink="/medicine/dashboard"]')?.textContent)
+      .toContain('Medicine dashboard');
+    expect(fixture.nativeElement.querySelector('a[routerLink="/medicine/sales"]')?.textContent)
+      .toContain('Medicine sales');
     expect(fixture.nativeElement.querySelector('a[routerLink="/create-medicine"]')).not.toBeNull();
     const headers = fixture.nativeElement.querySelectorAll('th') as NodeListOf<Element>;
     expect(Array.from(headers, (header) => header.textContent?.trim()))
@@ -130,6 +134,8 @@ describe('MedicinelistComponent', () => {
     })]));
     fixture.detectChanges();
 
+    expect(fixture.nativeElement.querySelector('a[routerLink="/medicine/dashboard"]')).toBeNull();
+    expect(fixture.nativeElement.querySelector('a[routerLink="/medicine/sales"]')).toBeNull();
     expect(fixture.nativeElement.querySelector('a[routerLink="/create-medicine"]')).not.toBeNull();
     expect(fixture.nativeElement.textContent).not.toContain('Update');
     expect(fixture.nativeElement.textContent).toContain('Delete');

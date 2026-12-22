@@ -56,4 +56,8 @@ public class UserAccount {
     public void updateUsername(String username) {
         this.username = username;
     }
+
+    public void updatePasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
+    }
 }

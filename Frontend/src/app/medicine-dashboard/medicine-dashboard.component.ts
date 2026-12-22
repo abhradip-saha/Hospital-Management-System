@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { AuthService } from '../service/auth.service';
+import { AuthSessionService } from '../service/auth-session.service';
 import { MedicineSalesDashboard, MedicineSalesService } from '../service/medicine-sales.service';
 
 @Component({
@@ -17,8 +18,13 @@ export class MedicineDashboardComponent {
   constructor(
     private readonly salesService: MedicineSalesService,
     private readonly authService: AuthService,
+    private readonly authSession: AuthSessionService,
     private readonly router: Router,
   ) {}
+
+  get isAdmin(): boolean {
+    return this.authSession.getRole() === 'ADMIN';
+  }
 
   ngOnInit(): void {
     this.loadDashboard();

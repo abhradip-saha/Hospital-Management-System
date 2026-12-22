@@ -29,8 +29,8 @@ describe('StaffNavbarComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('Patients');
     expect(fixture.nativeElement.textContent).toContain('Appointments');
     expect(fixture.nativeElement.textContent).toContain('Medicines');
-    expect(fixture.nativeElement.textContent).toContain('Medicine dashboard');
-    expect(fixture.nativeElement.textContent).toContain('Medicine sales');
+    expect(fixture.nativeElement.textContent).not.toContain('Medicine dashboard');
+    expect(fixture.nativeElement.textContent).not.toContain('Medicine sales');
     expect(fixture.nativeElement.textContent).toContain('Doctor directory');
     expect(fixture.nativeElement.querySelector('.navbar-toggler')?.getAttribute('aria-controls'))
       .toBe('staffNavigation');
@@ -63,11 +63,13 @@ describe('StaffNavbarComponent', () => {
     });
   });
 
-  it('shows medicine workspace navigation only for the medicine profile', () => {
+  it('shows the original medicine workspace navigation for the medicine profile', () => {
     role = 'MEDICINE';
     fixture.detectChanges();
 
+    expect(fixture.nativeElement.textContent).toContain('Dashboard');
     expect(fixture.nativeElement.textContent).toContain('Medicines');
+    expect(fixture.nativeElement.textContent).toContain('Medicine sales');
     expect(fixture.nativeElement.textContent).not.toContain('Appointments');
     expect(fixture.nativeElement.textContent).not.toContain('Patients');
     expect(fixture.componentInstance.navigationItems).toEqual([

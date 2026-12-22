@@ -19,11 +19,9 @@ export class StaffNavbarComponent {
   get navigationItems(): NavigationItem[] {
     if (this.authSession.getRole() === 'ADMIN') {
       return [
-        { label: 'Medicine dashboard', path: '/medicine/dashboard' },
         { label: 'Patients', path: '/admin' },
         { label: 'Appointments', path: '/appointmentlist' },
         { label: 'Medicines', path: '/medicine' },
-        { label: 'Medicine sales', path: '/medicine/sales' },
         { label: 'Doctor directory', path: '/admin/doctors' },
       ];
     }

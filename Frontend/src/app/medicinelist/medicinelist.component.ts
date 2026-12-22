@@ -62,6 +62,10 @@ export class MedicinelistComponent {
     return this.authSession.hasAnyRole(['ADMIN', 'MEDICINE']);
   }
 
+  get isAdmin(): boolean {
+    return this.authSession.getRole() === 'ADMIN';
+  }
+
   get isEditingField(): boolean {
     return this.editingStockId !== null ||
       this.editingNameId !== null ||

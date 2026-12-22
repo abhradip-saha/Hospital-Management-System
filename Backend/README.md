@@ -36,10 +36,10 @@ Edit `.env` and set values for:
 | `DB_PASSWORD` | Password for that account | `your_mysql_password` |
 | `FRONTEND_URL` | Origin allowed to call the API from a browser | `http://localhost:4200` |
 | `JWT_SECRET` | Base64-encoded random secret of at least 32 bytes for signing access tokens | Generate as shown below |
-| `BOOTSTRAP_ADMIN_USERNAME` | Initial admin username, used only if no admin account exists | `admin` |
-| `BOOTSTRAP_ADMIN_PASSWORD` | Initial admin password, at least 8 characters | Set a unique secret |
-| `BOOTSTRAP_MEDICINE_USERNAME` | Initial medicine-profile username | `medicine` |
-| `BOOTSTRAP_MEDICINE_PASSWORD` | Initial medicine-profile password, at least 8 characters | `hospital-medicine-password` |
+| `BOOTSTRAP_ADMIN_USERNAME` | Admin username; updates the existing bootstrap admin username at startup | `admin@hospital.com` |
+| `BOOTSTRAP_ADMIN_PASSWORD` | Admin password used at creation or when migrating the bootstrap username; at least 8 characters | Set a unique secret |
+| `BOOTSTRAP_MEDICINE_USERNAME` | Medicine username; updates the existing bootstrap medicine username at startup | `medicine@hospital.com` |
+| `BOOTSTRAP_MEDICINE_PASSWORD` | Medicine password used at creation or when migrating the bootstrap username; at least 8 characters | Set a unique secret |
 
 `application.properties` loads `.env` when the backend is started from either
 the repository root or this directory. The root `.gitignore` excludes `.env`;
@@ -55,13 +55,12 @@ $rng.GetBytes($bytes)
 [Convert]::ToBase64String($bytes)
 ```
 
-The first backend startup creates the initial admin account from the bootstrap
-variables and the medicine account from its bootstrap variables. Existing
-accounts are not overwritten. The default medicine login is `medicine` /
-`hospital-medicine-password`; set a unique `BOOTSTRAP_MEDICINE_PASSWORD` in
-deployed environments before first startup. Admins create doctor accounts from
-the admin dashboard. Patients can register from the public home page and use
-the separate patient login.
+The first backend startup creates the initial admin and medicine accounts from
+their bootstrap variables. On startup, existing bootstrap usernames are
+synchronized with the configured usernames, and password hashes are updated
+when the configured password differs. Keep these values private in `.env`.
+Admins create doctor accounts from the admin dashboard. Patients can register
+from the public home page and use the separate patient login.
 
 Hibernate updates the schema on startup.
 

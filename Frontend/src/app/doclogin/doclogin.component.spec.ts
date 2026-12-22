@@ -111,10 +111,10 @@ describe('LoginComponent', () => {
     component.login();
     await fixture.whenStable();
 
-    expect(component.errorMessage()).toBe('Invalid username or password.');
+    expect(component.errorMessage()).toBe('Invalid username/email or password.');
     expect(component.isSubmitting()).toBe(false);
     expect(fixture.nativeElement.querySelector('.alert-danger')?.textContent)
-      .toContain('Invalid username or password.');
+      .toContain('Invalid username/email or password.');
   });
 
   it('stops waiting and shows an error when login does not respond', () => {

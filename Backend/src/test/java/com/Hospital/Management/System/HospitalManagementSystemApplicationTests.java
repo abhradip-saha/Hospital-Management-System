@@ -17,6 +17,8 @@ import com.Hospital.Management.System.entity.Doctor;
 import com.Hospital.Management.System.entity.Patient;
 import com.Hospital.Management.System.repository.DoctorRepository;
 import com.Hospital.Management.System.repository.PatientRepository;
+import java.util.Locale;
+import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
@@ -49,6 +51,67 @@ class HospitalManagementSystemApplicationTests {
 
     @Autowired
     private PatientRepository patientRepository;
+
+    @Test
+    void patientsAndDoctorsCanSignInWithTheirEmailAddress() throws Exception {
+        String suffix = UUID.randomUUID().toString().replace("-", "").substring(0, 8);
+        String doctorUsername = "doctor-" + suffix;
+        String doctorEmail = "doctor-" + suffix + "@example.com";
+        String patientUsername = "patient-" + suffix;
+        String patientEmail = "patient-" + suffix + "@example.com";
+        String adminToken = adminAccessToken();
+
+        mockMvc.perform(post("/api/admin/doctors")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "firstName":"Ada",
+                                  "lastName":"Lovelace",
+                                  "age":36,
+                                  "specialization":"Cardiology",
+                                  "email":"%s",
+                                  "phoneNumber":"+14155552671",
+                                  "doctorFee":125.00,
+                                  "username":"%s",
+                                  "password":"doctor-password-123"
+                                }
+                                """.formatted(doctorEmail, doctorUsername)))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(post("/api/auth/patient-signup")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "name":"Casey Patient",
+                                  "email":"%s",
+                                  "phoneNumber":"+14155552674",
+                                  "age":29,
+                                  "blood":"A+",
+                                  "username":"%s",
+                                  "password":"patient-password-123"
+                                }
+                                """.formatted(patientEmail, patientUsername)))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"username":"%s","password":"doctor-password-123"}
+                                """.formatted(doctorEmail.toUpperCase(Locale.ROOT))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.username").value(doctorUsername))
+                .andExpect(jsonPath("$.role").value("DOCTOR"));
+
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"username":"%s","password":"patient-password-123"}
+                                """.formatted(patientEmail.toUpperCase(Locale.ROOT))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.username").value(patientUsername))
+                .andExpect(jsonPath("$.role").value("PATIENT"));
+    }
 
     @Test
     void duplicateDoctorUsernameReturnsConflictForAdmin() throws Exception {

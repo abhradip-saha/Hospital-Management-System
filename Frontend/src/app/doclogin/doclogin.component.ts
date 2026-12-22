@@ -65,7 +65,7 @@ export class LoginComponent {
       error: (error: unknown) => {
         const status = error instanceof HttpErrorResponse ? error.status : null;
         this.errorMessage.set(status === 401
-          ? 'Invalid username or password.'
+          ? 'Invalid username/email or password.'
           : status === 0
             ? 'Could not reach the server. Check your connection and try again.'
             : error instanceof TimeoutError

@@ -66,9 +66,8 @@ public class AuthController {
     }
 
     public record LoginRequest(
-            @NotBlank(message = "Username is required.")
-            @Size(max = 64, message = "Username must be 64 characters or fewer.")
-            @Pattern(regexp = "[a-zA-Z0-9._-]{3,64}", message = "Username format is invalid.")
+            @NotBlank(message = "Username or email is required.")
+            @Size(max = 254, message = "Username or email must be 254 characters or fewer.")
             String username,
             @NotBlank(message = "Password is required.")
             String password) {

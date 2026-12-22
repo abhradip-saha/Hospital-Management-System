@@ -52,4 +52,17 @@ describe('AuthInterceptor', () => {
       expect(navigate).not.toHaveBeenCalled();
     });
   }
+
+  it('clears the session and redirects home when an authenticated request returns 401', async () => {
+    const request = new HttpRequest('GET', `${environment.apiBaseUrl}/patients/me`);
+    const next: HttpHandler = {
+      handle: () => throwError(() => new HttpErrorResponse({ status: 401 })),
+    };
+
+    await expect(lastValueFrom(interceptor.intercept(request, next)))
+      .rejects.toMatchObject({ status: 401 });
+
+    expect(clear).toHaveBeenCalledOnce();
+    expect(navigate).toHaveBeenCalledWith(['/home']);
+  });
 });

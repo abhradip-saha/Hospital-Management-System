@@ -35,7 +35,7 @@ export class AuthInterceptor implements HttpInterceptor {
       catchError((error: unknown) => {
         if (error instanceof HttpErrorResponse && error.status === 401 && !isPublicAuthRequest) {
           this.authSession.clear();
-          void this.router.navigate(['/login']);
+          void this.router.navigate(['/home']);
         }
         return throwError(() => error);
       }),

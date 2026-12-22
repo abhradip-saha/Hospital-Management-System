@@ -99,8 +99,8 @@ export class AdminDoctorsListComponent implements OnInit {
 
   logout(): void {
     this.authService.logout();
-    navigateWithHandling(this.router, ['/login'], (_reason, error) => {
-      console.error('Failed to navigate to login after logout:', error);
+    navigateWithHandling(this.router, ['/home'], (_reason, error) => {
+      console.error('Failed to navigate home after logout:', error);
     });
   }
 }

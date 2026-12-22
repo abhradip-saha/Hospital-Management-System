@@ -190,7 +190,7 @@ export class AdminDoctorsComponent implements OnInit {
 
   logout(): void {
     this.authService.logout();
-    void this.router.navigate(['/login']);
+    void this.router.navigate(['/home']);
   }
 
   togglePasswordVisibility(): void {

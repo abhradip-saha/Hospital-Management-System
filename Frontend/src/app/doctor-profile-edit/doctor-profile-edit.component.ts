@@ -137,7 +137,7 @@ export class DoctorProfileEditComponent implements OnInit {
 
   logout(): void {
     this.authService.logout();
-    void this.router.navigate(['/login']);
+    void this.router.navigate(['/home']);
   }
 
   private setPhoneCountryFromNumber(value: string): void {

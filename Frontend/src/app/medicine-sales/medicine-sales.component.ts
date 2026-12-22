@@ -254,7 +254,7 @@ export class MedicineSalesComponent {
 
   logout(): void {
     this.authService.logout();
-    void this.router.navigate(['/login']);
+    void this.router.navigate(['/home']);
   }
 
   private newCartLine(): CartLine {

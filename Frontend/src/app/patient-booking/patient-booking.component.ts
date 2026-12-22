@@ -212,6 +212,6 @@ export class PatientBookingComponent implements OnInit, OnDestroy {
 
   logout(): void {
     this.authService.logout();
-    void this.router.navigate(['/patient-login']);
+    void this.router.navigate(['/home']);
   }
 }

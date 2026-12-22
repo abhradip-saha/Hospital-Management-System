@@ -41,6 +41,6 @@ export class PatientDoctorDirectoryComponent implements OnInit {
 
   logout(): void {
     this.authService.logout();
-    void this.router.navigate(['/patient-login']);
+    void this.router.navigate(['/home']);
   }
 }

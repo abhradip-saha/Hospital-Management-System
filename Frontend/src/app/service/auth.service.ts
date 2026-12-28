@@ -28,7 +28,11 @@ export class AuthService {
     return this.http.post<Patient>(`${this.authUrl}/patient-signup`, request);
   }
 
-  forgotPassword(usernameOrEmail: string, newPassword: string, role: 'PATIENT' | 'DOCTOR'): Observable<{ message: string }> {
+  forgotPassword(
+    usernameOrEmail: string,
+    newPassword: string,
+    role: 'PATIENT' | 'DOCTOR' | 'ADMIN' | 'MEDICINE',
+  ): Observable<{ message: string }> {
     return this.http.post<{ message: string }>(`${this.authUrl}/forgot-password`, {
       usernameOrEmail,
       newPassword,

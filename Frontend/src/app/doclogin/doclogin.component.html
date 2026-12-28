@@ -29,6 +29,16 @@
 
       @if (forgotPasswordMode()) {
       <form class="doctor-login-form" autocomplete="off" (ngSubmit)="submitPasswordReset()">
+        @if (!isPatientLogin) {
+          <div class="mb-3">
+            <label for="reset-role" class="form-label">Account type</label>
+            <select id="reset-role" class="form-select" name="resetRole" [(ngModel)]="resetRole" required>
+              <option value="DOCTOR">Doctor</option>
+              <option value="ADMIN">Admin</option>
+              <option value="MEDICINE">Medicine</option>
+            </select>
+          </div>
+        }
         <div class="mb-3">
           <label for="reset-identifier" class="form-label">Username or email</label>
           <input

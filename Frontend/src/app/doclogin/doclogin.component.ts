@@ -25,6 +25,7 @@ export class LoginComponent {
   resetIdentifier = '';
   resetNewPassword = '';
   resetPasswordConfirmation = '';
+  resetRole: 'PATIENT' | 'DOCTOR' | 'ADMIN' | 'MEDICINE' = 'DOCTOR';
 
   constructor(
     private readonly router: Router,
@@ -90,6 +91,7 @@ export class LoginComponent {
     this.errorMessage.set(null);
     this.resetSuccessMessage.set(null);
     this.resetIdentifier = this.username.trim();
+    this.resetRole = this.isPatientLogin ? 'PATIENT' : 'DOCTOR';
   }
 
   cancelForgotPassword(): void {
@@ -126,7 +128,7 @@ export class LoginComponent {
     this.authService.forgotPassword(
       this.resetIdentifier.trim(),
       this.resetNewPassword,
-      this.isPatientLogin ? 'PATIENT' : 'DOCTOR',
+      this.isPatientLogin ? 'PATIENT' : this.resetRole,
     ).pipe(
       timeout({ first: 15_000 }),
       finalize(() => this.isResetting.set(false)),
@@ -139,7 +141,7 @@ export class LoginComponent {
       error: (error: unknown) => {
         const status = error instanceof HttpErrorResponse ? error.status : null;
         this.errorMessage.set(status === 404
-          ? 'No matching patient or doctor account was found.'
+          ? 'No matching account was found.'
           : status === 400
             ? 'Please check your account details and password.'
             : status === 0

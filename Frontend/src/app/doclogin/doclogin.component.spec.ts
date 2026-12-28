@@ -136,6 +136,22 @@ describe('LoginComponent', () => {
     expect(component.errorMessage()).toBe('Passwords do not match.');
   });
 
+  it('allows an employee to reset an admin password', () => {
+    component.openForgotPassword();
+    component.resetRole = 'ADMIN';
+    component.resetIdentifier = 'admin';
+    component.resetNewPassword = 'new-admin-password';
+    component.resetPasswordConfirmation = 'new-admin-password';
+
+    component.submitPasswordReset();
+
+    expect(forgotPassword).toHaveBeenCalledWith(
+      'admin',
+      'new-admin-password',
+      'ADMIN',
+    );
+  });
+
   it('shows a clear message for invalid credentials', async () => {
     login.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 401 })));
     fixture.autoDetectChanges();

@@ -43,7 +43,10 @@ public class PasswordResetService {
         if (newPassword.getBytes(StandardCharsets.UTF_8).length > 72) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Password exceeds the supported length.");
         }
-        if (role != UserRole.PATIENT && role != UserRole.DOCTOR) {
+        if (role != UserRole.PATIENT
+                && role != UserRole.DOCTOR
+                && role != UserRole.ADMIN
+                && role != UserRole.MEDICINE) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid account role.");
         }
 

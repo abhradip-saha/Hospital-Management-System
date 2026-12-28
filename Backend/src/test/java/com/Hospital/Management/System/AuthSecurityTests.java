@@ -48,8 +48,12 @@ class AuthSecurityTests {
         BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
         UserAccount patient = new UserAccount("patient1", passwordEncoder.encode("old-password"), UserRole.PATIENT);
         UserAccount doctor = new UserAccount("doctor1", passwordEncoder.encode("old-password"), UserRole.DOCTOR);
+        UserAccount admin = new UserAccount("admin", passwordEncoder.encode("old-password"), UserRole.ADMIN);
+        UserAccount medicine = new UserAccount("medicine", passwordEncoder.encode("old-password"), UserRole.MEDICINE);
         when(userAccountRepository.findByUsername("patient1")).thenReturn(Optional.of(patient));
         when(userAccountRepository.findByUsername("doctor1")).thenReturn(Optional.of(doctor));
+        when(userAccountRepository.findByUsername("admin")).thenReturn(Optional.of(admin));
+        when(userAccountRepository.findByUsername("medicine")).thenReturn(Optional.of(medicine));
 
         PasswordResetService service = new PasswordResetService(
                 userAccountRepository,
@@ -58,9 +62,13 @@ class AuthSecurityTests {
                 passwordEncoder);
         service.resetPassword("patient1", "patient-new-password", UserRole.PATIENT);
         service.resetPassword("doctor1", "doctor-new-password", UserRole.DOCTOR);
+        service.resetPassword("admin", "admin-new-password", UserRole.ADMIN);
+        service.resetPassword("medicine", "medicine-new-password", UserRole.MEDICINE);
 
         assertTrue(passwordEncoder.matches("patient-new-password", patient.getPasswordHash()));
         assertTrue(passwordEncoder.matches("doctor-new-password", doctor.getPasswordHash()));
+        assertTrue(passwordEncoder.matches("admin-new-password", admin.getPasswordHash()));
+        assertTrue(passwordEncoder.matches("medicine-new-password", medicine.getPasswordHash()));
         verify(userAccountRepository).save(patient);
         verify(userAccountRepository).save(doctor);
     }

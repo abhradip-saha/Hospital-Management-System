@@ -11,6 +11,7 @@ describe('LoginComponent', () => {
   let fixture: ComponentFixture<LoginComponent>;
   let component: LoginComponent;
   let login: ReturnType<typeof vi.fn>;
+  let forgotPassword: ReturnType<typeof vi.fn>;
   let navigate: ReturnType<typeof vi.fn>;
   let router: Router;
 
@@ -23,8 +24,10 @@ describe('LoginComponent', () => {
         role: 'ADMIN' as const,
         expiresAt: new Date().toISOString(),
       })),
+      forgotPassword: vi.fn(() => of({ message: 'Password reset successfully.' })),
     };
     login = authService.login;
+    forgotPassword = authService.forgotPassword;
 
     await TestBed.configureTestingModule({
       declarations: [LoginComponent],
@@ -102,6 +105,35 @@ describe('LoginComponent', () => {
 
     expect(passwordInput.type).toBe('text');
     expect(fixture.nativeElement.querySelector('[aria-label="Hide password"]')).not.toBeNull();
+  });
+
+  it('opens the forgot-password form and resets a patient password', () => {
+    component.isPatientLogin = true;
+    component.openForgotPassword();
+    component.resetIdentifier = 'patient1';
+    component.resetNewPassword = 'new-patient-password';
+    component.resetPasswordConfirmation = 'new-patient-password';
+
+    component.submitPasswordReset();
+
+    expect(forgotPassword).toHaveBeenCalledWith(
+      'patient1',
+      'new-patient-password',
+      'PATIENT',
+    );
+    expect(component.resetSuccessMessage()).toBe('Password reset successfully.');
+  });
+
+  it('requires matching passwords for reset', () => {
+    component.openForgotPassword();
+    component.resetIdentifier = 'doctor1';
+    component.resetNewPassword = 'new-doctor-password';
+    component.resetPasswordConfirmation = 'different-password';
+
+    component.submitPasswordReset();
+
+    expect(forgotPassword).not.toHaveBeenCalled();
+    expect(component.errorMessage()).toBe('Passwords do not match.');
   });
 
   it('shows a clear message for invalid credentials', async () => {

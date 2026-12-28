@@ -19,6 +19,12 @@ export class LoginComponent {
   readonly errorMessage = signal<string | null>(null);
   readonly isSubmitting = signal(false);
   readonly passwordVisible = signal(false);
+  readonly forgotPasswordMode = signal(false);
+  readonly isResetting = signal(false);
+  readonly resetSuccessMessage = signal<string | null>(null);
+  resetIdentifier = '';
+  resetNewPassword = '';
+  resetPasswordConfirmation = '';
 
   constructor(
     private readonly router: Router,
@@ -77,5 +83,69 @@ export class LoginComponent {
 
   togglePasswordVisibility(): void {
     this.passwordVisible.update((visible) => !visible);
+  }
+
+  openForgotPassword(): void {
+    this.forgotPasswordMode.set(true);
+    this.errorMessage.set(null);
+    this.resetSuccessMessage.set(null);
+    this.resetIdentifier = this.username.trim();
+  }
+
+  cancelForgotPassword(): void {
+    this.forgotPasswordMode.set(false);
+    this.errorMessage.set(null);
+    this.resetSuccessMessage.set(null);
+  }
+
+  submitPasswordReset(): void {
+    if (this.isResetting()) {
+      return;
+    }
+    this.errorMessage.set(null);
+    this.resetSuccessMessage.set(null);
+
+    if (!this.resetIdentifier.trim()) {
+      this.errorMessage.set('Enter your username or email.');
+      return;
+    }
+    if (this.resetNewPassword.length < 8) {
+      this.errorMessage.set('Password must be at least 8 characters.');
+      return;
+    }
+    if (new TextEncoder().encode(this.resetNewPassword).length > 72) {
+      this.errorMessage.set('Password must be no more than 72 UTF-8 bytes.');
+      return;
+    }
+    if (this.resetNewPassword !== this.resetPasswordConfirmation) {
+      this.errorMessage.set('Passwords do not match.');
+      return;
+    }
+
+    this.isResetting.set(true);
+    this.authService.forgotPassword(
+      this.resetIdentifier.trim(),
+      this.resetNewPassword,
+      this.isPatientLogin ? 'PATIENT' : 'DOCTOR',
+    ).pipe(
+      timeout({ first: 15_000 }),
+      finalize(() => this.isResetting.set(false)),
+    ).subscribe({
+      next: (response) => {
+        this.resetSuccessMessage.set(response.message);
+        this.resetNewPassword = '';
+        this.resetPasswordConfirmation = '';
+      },
+      error: (error: unknown) => {
+        const status = error instanceof HttpErrorResponse ? error.status : null;
+        this.errorMessage.set(status === 404
+          ? 'No matching patient or doctor account was found.'
+          : status === 400
+            ? 'Please check your account details and password.'
+            : status === 0
+              ? 'Could not reach the server. Check your connection and try again.'
+              : 'Unable to reset password. Please try again.');
+      },
+    });
   }
 }

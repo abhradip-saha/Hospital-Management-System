@@ -23,7 +23,60 @@
       @if (errorMessage(); as message) {
         <div class="alert alert-danger" role="alert">{{ message }}</div>
       }
+      @if (resetSuccessMessage(); as message) {
+        <div class="alert alert-success" role="status">{{ message }}</div>
+      }
 
+      @if (forgotPasswordMode()) {
+      <form class="doctor-login-form" autocomplete="off" (ngSubmit)="submitPasswordReset()">
+        <div class="mb-3">
+          <label for="reset-identifier" class="form-label">Username or email</label>
+          <input
+            id="reset-identifier"
+            class="form-control"
+            type="text"
+            name="resetIdentifier"
+            [(ngModel)]="resetIdentifier"
+            placeholder="Enter your username or email"
+            required
+          />
+        </div>
+        <div class="mb-3">
+          <label for="reset-password" class="form-label">New password</label>
+          <input
+            id="reset-password"
+            class="form-control"
+            type="password"
+            name="resetPassword"
+            [(ngModel)]="resetNewPassword"
+            minlength="8"
+            maxlength="72"
+            autocomplete="new-password"
+            required
+          />
+        </div>
+        <div class="mb-4">
+          <label for="reset-password-confirmation" class="form-label">Confirm new password</label>
+          <input
+            id="reset-password-confirmation"
+            class="form-control"
+            type="password"
+            name="resetPasswordConfirmation"
+            [(ngModel)]="resetPasswordConfirmation"
+            minlength="8"
+            maxlength="72"
+            autocomplete="new-password"
+            required
+          />
+        </div>
+        <button class="btn btn-primary w-100 doctor-login-submit" type="submit" [disabled]="isResetting()">
+          {{ isResetting() ? 'Resetting...' : 'Reset password' }}
+        </button>
+        <button class="doctor-login-back-link doctor-login-text-button" type="button" (click)="cancelForgotPassword()">
+          Back to sign in
+        </button>
+      </form>
+      } @else {
       <form class="doctor-login-form" [attr.autocomplete]="isPatientLogin ? 'off' : 'on'" (ngSubmit)="login()">
         <div class="mb-3">
           <label for="username" class="form-label">Username or email</label>
@@ -80,12 +133,16 @@
         <button class="btn btn-primary w-100 doctor-login-submit" type="submit" [disabled]="isSubmitting()">
           {{ isSubmitting() ? 'Signing in...' : 'Sign in' }}
         </button>
+        <button class="doctor-login-back-link doctor-login-text-button" type="button" (click)="openForgotPassword()">
+          Forgot password?
+        </button>
         @if (isPatientLogin) {
           <a class="doctor-login-back-link" routerLink="/patient-signup">New patient? Create an account</a>
         } @else {
           <a class="doctor-login-back-link" routerLink="/home">Return to home</a>
         }
       </form>
+      }
     </div>
   </section>
 </main>

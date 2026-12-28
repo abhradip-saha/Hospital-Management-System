@@ -5,6 +5,8 @@ import com.Hospital.Management.System.entity.Patient;
 import com.Hospital.Management.System.repository.UserAccountRepository;
 import com.Hospital.Management.System.security.JwtTokenService;
 import com.Hospital.Management.System.security.PatientAccountService;
+import com.Hospital.Management.System.security.PasswordResetService;
+import com.Hospital.Management.System.security.UserRole;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -30,16 +32,19 @@ public class AuthController {
     private final UserAccountRepository userAccountRepository;
     private final JwtTokenService jwtTokenService;
     private final PatientAccountService patientAccountService;
+    private final PasswordResetService passwordResetService;
 
     public AuthController(
             AuthenticationManager authenticationManager,
             UserAccountRepository userAccountRepository,
             JwtTokenService jwtTokenService,
-            PatientAccountService patientAccountService) {
+            PatientAccountService patientAccountService,
+            PasswordResetService passwordResetService) {
         this.authenticationManager = authenticationManager;
         this.userAccountRepository = userAccountRepository;
         this.jwtTokenService = jwtTokenService;
         this.patientAccountService = patientAccountService;
+        this.passwordResetService = passwordResetService;
     }
 
     @PostMapping("/login")
@@ -63,6 +68,20 @@ public class AuthController {
                 request.username(),
                 request.password());
         return ResponseEntity.status(201).body(patient);
+    }
+
+    @PostMapping("/forgot-password")
+    public ResponseEntity<java.util.Map<String, String>> forgotPassword(
+            @Valid @RequestBody ForgotPasswordRequest request) {
+        UserRole role;
+        try {
+            role = UserRole.valueOf(request.role().trim().toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException exception) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.BAD_REQUEST, "Invalid account role.");
+        }
+        passwordResetService.resetPassword(request.usernameOrEmail(), request.newPassword(), role);
+        return ResponseEntity.ok(java.util.Map.of("message", "Password reset successfully."));
     }
 
     public record LoginRequest(
@@ -98,5 +117,16 @@ public class AuthController {
             @NotBlank(message = "Password is required.")
             @Size(min = 8, message = "Password must be at least 8 characters.")
             String password) {
+    }
+
+    public record ForgotPasswordRequest(
+            @NotBlank(message = "Username or email is required.")
+            @Size(max = 254, message = "Username or email must be 254 characters or fewer.")
+            String usernameOrEmail,
+            @NotBlank(message = "New password is required.")
+            @Size(min = 8, message = "Password must be at least 8 characters.")
+            String newPassword,
+            @NotBlank(message = "Account role is required.")
+            String role) {
     }
 }

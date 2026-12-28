@@ -18,7 +18,9 @@ import com.Hospital.Management.System.security.BootstrapAdminRunner;
 import com.Hospital.Management.System.security.BootstrapMedicineRunner;
 import com.Hospital.Management.System.security.DoctorAccountService;
 import com.Hospital.Management.System.security.JwtTokenService;
+import com.Hospital.Management.System.security.PasswordResetService;
 import com.Hospital.Management.System.security.UserRole;
+import com.Hospital.Management.System.repository.PatientRepository;
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import java.time.Instant;
 import java.math.BigDecimal;
@@ -38,6 +40,30 @@ import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.web.server.ResponseStatusException;
 
 class AuthSecurityTests {
+    @Test
+    void resetsPatientAndDoctorPasswordsAsHashes() {
+        UserAccountRepository userAccountRepository = mock(UserAccountRepository.class);
+        PatientRepository patientRepository = mock(PatientRepository.class);
+        DoctorRepository doctorRepository = mock(DoctorRepository.class);
+        BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+        UserAccount patient = new UserAccount("patient1", passwordEncoder.encode("old-password"), UserRole.PATIENT);
+        UserAccount doctor = new UserAccount("doctor1", passwordEncoder.encode("old-password"), UserRole.DOCTOR);
+        when(userAccountRepository.findByUsername("patient1")).thenReturn(Optional.of(patient));
+        when(userAccountRepository.findByUsername("doctor1")).thenReturn(Optional.of(doctor));
+
+        PasswordResetService service = new PasswordResetService(
+                userAccountRepository,
+                patientRepository,
+                doctorRepository,
+                passwordEncoder);
+        service.resetPassword("patient1", "patient-new-password", UserRole.PATIENT);
+        service.resetPassword("doctor1", "doctor-new-password", UserRole.DOCTOR);
+
+        assertTrue(passwordEncoder.matches("patient-new-password", patient.getPasswordHash()));
+        assertTrue(passwordEncoder.matches("doctor-new-password", doctor.getPasswordHash()));
+        verify(userAccountRepository).save(patient);
+        verify(userAccountRepository).save(doctor);
+    }
     @Test
     void updatesExistingBootstrapUsernamesAndPasswords() throws Exception {
         UserAccountRepository repository = mock(UserAccountRepository.class);

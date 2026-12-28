@@ -127,8 +127,10 @@ export class LoginComponent {
         this.otpRequested.set(true);
         this.resetSuccessMessage.set(response.message);
       },
-      error: () => {
-        this.errorMessage.set('Unable to send the OTP. Please try again.');
+      error: (error: unknown) => {
+        this.errorMessage.set(error instanceof HttpErrorResponse && error.status === 503
+          ? 'Password reset delivery is not configured. Please contact support.'
+          : 'Unable to send the OTP. Please try again.');
       },
     });
   }

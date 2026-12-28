@@ -13,6 +13,8 @@ import java.time.Instant;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -22,6 +24,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class PasswordResetOtpService {
+    private static final Logger LOGGER = LoggerFactory.getLogger(PasswordResetOtpService.class);
     private final UserAccountRepository userAccountRepository;
     private final PatientRepository patientRepository;
     private final DoctorRepository doctorRepository;
@@ -55,17 +58,24 @@ public class PasswordResetOtpService {
             return;
         }
 
+        deliveryService.requireDeliveryConfigured(role);
+        AccountChannels channels;
         try {
-            AccountChannels channels = findChannels(identifier.trim().toLowerCase(Locale.ROOT), role);
-            String otp = String.format("%06d", secureRandom.nextInt(1_000_000));
-            String key = otpKey(channels.account().getUsername(), role);
-            pendingOtps.put(key, new PendingOtp(hash(otp), Instant.now().plusSeconds(expiryMinutes * 60)));
+            channels = findChannels(identifier.trim().toLowerCase(Locale.ROOT), role);
+        } catch (ResponseStatusException ignored) {
+            return;
+        }
+
+        String otp = String.format("%06d", secureRandom.nextInt(1_000_000));
+        try {
             deliveryService.sendEmail(channels.email(), otp);
             if (role == UserRole.PATIENT || role == UserRole.DOCTOR) {
                 deliveryService.sendSms(channels.phone(), otp);
             }
-        } catch (RuntimeException ignored) {
-            // Intentionally keep account existence hidden.
+            String key = otpKey(channels.account().getUsername(), role);
+            pendingOtps.put(key, new PendingOtp(hash(otp), Instant.now().plusSeconds(expiryMinutes * 60)));
+        } catch (RuntimeException exception) {
+            LOGGER.error("Password-reset OTP delivery failed for role {}.", role, exception);
         }
     }
 

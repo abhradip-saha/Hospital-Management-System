@@ -40,6 +40,20 @@ Edit `.env` and set values for:
 | `BOOTSTRAP_ADMIN_PASSWORD` | Admin password used at creation or when migrating the bootstrap username; at least 8 characters | Set a unique secret |
 | `BOOTSTRAP_MEDICINE_USERNAME` | Medicine username; updates the existing bootstrap medicine username at startup | `medicine@hospital.com` |
 | `BOOTSTRAP_MEDICINE_PASSWORD` | Medicine password used at creation or when migrating the bootstrap username; at least 8 characters | Set a unique secret |
+| `MAIL_HOST` | SMTP server used for password-reset OTP email | `smtp.gmail.com` |
+| `MAIL_PORT` | SMTP server port | `587` |
+| `MAIL_USERNAME` | SMTP account username | Set your SMTP account |
+| `MAIL_PASSWORD` | SMTP account password or app password | Keep this secret |
+| `MAIL_FROM` | Sender address accepted by the SMTP provider | `no-reply@your-domain.example` |
+| `TWILIO_ACCOUNT_SID` | Twilio account SID for patient/doctor OTP SMS | Keep this secret |
+| `TWILIO_AUTH_TOKEN` | Twilio auth token | Keep this secret |
+| `TWILIO_FROM_NUMBER` | Twilio phone number in E.164 format | `+15551234567` |
+
+Password-reset OTP delivery requires SMTP settings for every role. Patient and
+doctor OTPs additionally require the Twilio settings above. Until all required
+providers are configured, the request endpoint returns a service-unavailable
+response instead of pretending an OTP was sent. Bootstrap admin and medicine
+usernames must be email addresses if they are to receive reset OTPs.
 
 `application.properties` loads `.env` when the backend is started from either
 the repository root or this directory. The root `.gitignore` excludes `.env`;

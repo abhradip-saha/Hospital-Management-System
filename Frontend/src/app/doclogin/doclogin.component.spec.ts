@@ -28,7 +28,7 @@ describe('LoginComponent', () => {
       })),
       forgotPassword: vi.fn(() => of({ message: 'Password reset successfully.' })),
       requestPasswordResetOtp: vi.fn(() => of({
-        message: 'If this is a valid account, an OTP has been sent.',
+        message: 'If this is a valid account, an OTP would have been sent.',
       })),
       verifyPasswordResetOtp: vi.fn(() => of({ message: 'Password reset successfully.' })),
     };
@@ -177,6 +177,19 @@ describe('LoginComponent', () => {
     expect(requestPasswordResetOtp).toHaveBeenCalledWith('patient1', 'PATIENT');
     expect(component.otpRequested()).toBe(true);
     expect(component.resetSuccessMessage()).toContain('If this is a valid account');
+  });
+
+  it('explains when OTP delivery is not configured', () => {
+    requestPasswordResetOtp.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 503 })));
+    component.openForgotPassword();
+    component.resetIdentifier = 'patient1';
+
+    component.requestPasswordResetOtp();
+
+    expect(component.errorMessage()).toBe(
+      'Password reset delivery is not configured. Please contact support.',
+    );
+    expect(component.otpRequested()).toBe(false);
   });
 
   it('shows a clear message for invalid credentials', async () => {

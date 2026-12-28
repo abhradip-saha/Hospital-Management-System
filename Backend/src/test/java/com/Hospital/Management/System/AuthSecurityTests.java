@@ -2,6 +2,7 @@ package com.Hospital.Management.System;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -19,6 +20,7 @@ import com.Hospital.Management.System.security.BootstrapMedicineRunner;
 import com.Hospital.Management.System.security.DoctorAccountService;
 import com.Hospital.Management.System.security.JwtTokenService;
 import com.Hospital.Management.System.security.PasswordResetService;
+import com.Hospital.Management.System.security.OtpDeliveryService;
 import com.Hospital.Management.System.security.UserRole;
 import com.Hospital.Management.System.repository.PatientRepository;
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
@@ -33,6 +35,7 @@ import org.springframework.http.HttpStatus;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
@@ -40,6 +43,36 @@ import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.web.server.ResponseStatusException;
 
 class AuthSecurityTests {
+    @Test
+    void requiresEmailForAllOtpRequestsAndSmsForPatientAndDoctor() {
+        OtpDeliveryService emailOnly = new OtpDeliveryService(
+                Optional.of(mock(JavaMailSender.class)),
+                "smtp.example.com",
+                "no-reply@example.com",
+                "",
+                "",
+                "");
+
+        emailOnly.requireDeliveryConfigured(UserRole.ADMIN);
+        emailOnly.requireDeliveryConfigured(UserRole.MEDICINE);
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> emailOnly.requireDeliveryConfigured(UserRole.PATIENT));
+        assertEquals(HttpStatus.SERVICE_UNAVAILABLE, exception.getStatusCode());
+
+        OtpDeliveryService noEmail = new OtpDeliveryService(
+                Optional.empty(),
+                "",
+                "no-reply@example.com",
+                "sid",
+                "token",
+                "+15551234567");
+        ResponseStatusException emailException = assertThrows(
+                ResponseStatusException.class,
+                () -> noEmail.requireDeliveryConfigured(UserRole.MEDICINE));
+        assertEquals(HttpStatus.SERVICE_UNAVAILABLE, emailException.getStatusCode());
+    }
+
     @Test
     void resetsPatientAndDoctorPasswordsAsHashes() {
         UserAccountRepository userAccountRepository = mock(UserAccountRepository.class);

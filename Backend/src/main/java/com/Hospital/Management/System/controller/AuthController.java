@@ -76,8 +76,8 @@ public class AuthController {
         UserRole role = parseRole(request.role());
         passwordResetOtpService.requestOtp(request.usernameOrEmail(), role);
         String channelMessage = role == UserRole.PATIENT || role == UserRole.DOCTOR
-                ? "If this is a valid account, an OTP has been sent to the registered email and phone."
-                : "If this is a valid account, an OTP has been sent to the registered email.";
+                ? "If this is a valid account, an OTP would have been sent to the registered email and phone. Check your messages and spam folder."
+                : "If this is a valid account, an OTP would have been sent to the registered email. Check your spam folder.";
         return ResponseEntity.ok(java.util.Map.of("message", channelMessage));
     }
 

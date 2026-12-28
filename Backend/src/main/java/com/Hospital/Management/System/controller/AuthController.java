@@ -5,7 +5,7 @@ import com.Hospital.Management.System.entity.Patient;
 import com.Hospital.Management.System.repository.UserAccountRepository;
 import com.Hospital.Management.System.security.JwtTokenService;
 import com.Hospital.Management.System.security.PatientAccountService;
-import com.Hospital.Management.System.security.PasswordResetService;
+import com.Hospital.Management.System.security.PasswordResetOtpService;
 import com.Hospital.Management.System.security.UserRole;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -32,19 +32,19 @@ public class AuthController {
     private final UserAccountRepository userAccountRepository;
     private final JwtTokenService jwtTokenService;
     private final PatientAccountService patientAccountService;
-    private final PasswordResetService passwordResetService;
+    private final PasswordResetOtpService passwordResetOtpService;
 
     public AuthController(
             AuthenticationManager authenticationManager,
             UserAccountRepository userAccountRepository,
             JwtTokenService jwtTokenService,
             PatientAccountService patientAccountService,
-            PasswordResetService passwordResetService) {
+            PasswordResetOtpService passwordResetOtpService) {
         this.authenticationManager = authenticationManager;
         this.userAccountRepository = userAccountRepository;
         this.jwtTokenService = jwtTokenService;
         this.patientAccountService = patientAccountService;
-        this.passwordResetService = passwordResetService;
+        this.passwordResetOtpService = passwordResetOtpService;
     }
 
     @PostMapping("/login")
@@ -70,18 +70,36 @@ public class AuthController {
         return ResponseEntity.status(201).body(patient);
     }
 
-    @PostMapping("/forgot-password")
-    public ResponseEntity<java.util.Map<String, String>> forgotPassword(
-            @Valid @RequestBody ForgotPasswordRequest request) {
-        UserRole role;
+    @PostMapping("/forgot-password/request-otp")
+    public ResponseEntity<java.util.Map<String, String>> requestPasswordResetOtp(
+            @Valid @RequestBody PasswordResetOtpRequest request) {
+        UserRole role = parseRole(request.role());
+        passwordResetOtpService.requestOtp(request.usernameOrEmail(), role);
+        String channelMessage = role == UserRole.PATIENT || role == UserRole.DOCTOR
+                ? "If this is a valid account, an OTP has been sent to the registered email and phone."
+                : "If this is a valid account, an OTP has been sent to the registered email.";
+        return ResponseEntity.ok(java.util.Map.of("message", channelMessage));
+    }
+
+    @PostMapping("/forgot-password/verify-otp")
+    public ResponseEntity<java.util.Map<String, String>> verifyPasswordResetOtp(
+            @Valid @RequestBody VerifyPasswordResetOtpRequest request) {
+        UserRole role = parseRole(request.role());
+        passwordResetOtpService.verifyOtpAndReset(
+                request.usernameOrEmail(),
+                request.otp(),
+                request.newPassword(),
+                role);
+        return ResponseEntity.ok(java.util.Map.of("message", "Password reset successfully."));
+    }
+
+    private UserRole parseRole(String roleName) {
         try {
-            role = UserRole.valueOf(request.role().trim().toUpperCase(Locale.ROOT));
+            return UserRole.valueOf(roleName.trim().toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException exception) {
             throw new org.springframework.web.server.ResponseStatusException(
                     org.springframework.http.HttpStatus.BAD_REQUEST, "Invalid account role.");
         }
-        passwordResetService.resetPassword(request.usernameOrEmail(), request.newPassword(), role);
-        return ResponseEntity.ok(java.util.Map.of("message", "Password reset successfully."));
     }
 
     public record LoginRequest(
@@ -123,6 +141,28 @@ public class AuthController {
             @NotBlank(message = "Username or email is required.")
             @Size(max = 254, message = "Username or email must be 254 characters or fewer.")
             String usernameOrEmail,
+            @NotBlank(message = "New password is required.")
+            @Size(min = 8, message = "Password must be at least 8 characters.")
+            String newPassword,
+            @NotBlank(message = "Account role is required.")
+            String role) {
+    }
+
+    public record PasswordResetOtpRequest(
+            @NotBlank(message = "Username or email is required.")
+            @Size(max = 254, message = "Username or email must be 254 characters or fewer.")
+            String usernameOrEmail,
+            @NotBlank(message = "Account role is required.")
+            String role) {
+    }
+
+    public record VerifyPasswordResetOtpRequest(
+            @NotBlank(message = "Username or email is required.")
+            @Size(max = 254, message = "Username or email must be 254 characters or fewer.")
+            String usernameOrEmail,
+            @NotBlank(message = "OTP is required.")
+            @Pattern(regexp = "\\d{6}", message = "OTP must be 6 digits.")
+            String otp,
             @NotBlank(message = "New password is required.")
             @Size(min = 8, message = "Password must be at least 8 characters.")
             String newPassword,

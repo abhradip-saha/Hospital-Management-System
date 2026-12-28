@@ -46,7 +46,8 @@ public class SecurityConfiguration {
             boolean publicAuthRequest = "POST".equals(request.getMethod())
                     && (requestUri.endsWith("/api/auth/login")
                     || requestUri.endsWith("/api/auth/patient-signup")
-                    || requestUri.endsWith("/api/auth/forgot-password"));
+                    || requestUri.endsWith("/api/auth/forgot-password/request-otp")
+                    || requestUri.endsWith("/api/auth/forgot-password/verify-otp"));
             return publicAuthRequest ? null : defaultBearerTokenResolver.resolve(request);
         };
 
@@ -56,7 +57,12 @@ public class SecurityConfiguration {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/patient-signup", "/api/auth/forgot-password").permitAll()
+                        .requestMatchers(HttpMethod.POST,
+                                "/api/auth/login",
+                                "/api/auth/patient-signup",
+                                "/api/auth/forgot-password/request-otp",
+                                "/api/auth/forgot-password/verify-otp")
+                        .permitAll()
                         .requestMatchers("/api/admin/**").hasRole(UserRole.ADMIN.name())
                         .requestMatchers(HttpMethod.POST, "/api/appointments/book")
                         .hasRole(UserRole.PATIENT.name())

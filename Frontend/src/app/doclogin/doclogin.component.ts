@@ -26,6 +26,8 @@ export class LoginComponent {
   resetNewPassword = '';
   resetPasswordConfirmation = '';
   resetRole: 'PATIENT' | 'DOCTOR' | 'ADMIN' | 'MEDICINE' = 'DOCTOR';
+  resetOtp = '';
+  readonly otpRequested = signal(false);
 
   constructor(
     private readonly router: Router,
@@ -92,12 +94,43 @@ export class LoginComponent {
     this.resetSuccessMessage.set(null);
     this.resetIdentifier = this.username.trim();
     this.resetRole = this.isPatientLogin ? 'PATIENT' : 'DOCTOR';
+    this.resetOtp = '';
+    this.otpRequested.set(false);
   }
 
   cancelForgotPassword(): void {
     this.forgotPasswordMode.set(false);
     this.errorMessage.set(null);
     this.resetSuccessMessage.set(null);
+    this.otpRequested.set(false);
+  }
+
+  requestPasswordResetOtp(): void {
+    if (this.isResetting()) {
+      return;
+    }
+    this.errorMessage.set(null);
+    this.resetSuccessMessage.set(null);
+    if (!this.resetIdentifier.trim()) {
+      this.errorMessage.set('Enter your username or email.');
+      return;
+    }
+    this.isResetting.set(true);
+    this.authService.requestPasswordResetOtp(
+      this.resetIdentifier.trim(),
+      this.isPatientLogin ? 'PATIENT' : this.resetRole,
+    ).pipe(
+      timeout({ first: 15_000 }),
+      finalize(() => this.isResetting.set(false)),
+    ).subscribe({
+      next: (response) => {
+        this.otpRequested.set(true);
+        this.resetSuccessMessage.set(response.message);
+      },
+      error: () => {
+        this.errorMessage.set('Unable to send the OTP. Please try again.');
+      },
+    });
   }
 
   submitPasswordReset(): void {
@@ -123,10 +156,15 @@ export class LoginComponent {
       this.errorMessage.set('Passwords do not match.');
       return;
     }
+    if (!/^\d{6}$/.test(this.resetOtp.trim())) {
+      this.errorMessage.set('Enter the 6-digit OTP.');
+      return;
+    }
 
     this.isResetting.set(true);
-    this.authService.forgotPassword(
+    this.authService.verifyPasswordResetOtp(
       this.resetIdentifier.trim(),
+      this.resetOtp.trim(),
       this.resetNewPassword,
       this.isPatientLogin ? 'PATIENT' : this.resetRole,
     ).pipe(

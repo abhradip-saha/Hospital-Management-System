@@ -12,6 +12,8 @@ describe('LoginComponent', () => {
   let component: LoginComponent;
   let login: ReturnType<typeof vi.fn>;
   let forgotPassword: ReturnType<typeof vi.fn>;
+  let requestPasswordResetOtp: ReturnType<typeof vi.fn>;
+  let verifyPasswordResetOtp: ReturnType<typeof vi.fn>;
   let navigate: ReturnType<typeof vi.fn>;
   let router: Router;
 
@@ -25,9 +27,15 @@ describe('LoginComponent', () => {
         expiresAt: new Date().toISOString(),
       })),
       forgotPassword: vi.fn(() => of({ message: 'Password reset successfully.' })),
+      requestPasswordResetOtp: vi.fn(() => of({
+        message: 'If this is a valid account, an OTP has been sent.',
+      })),
+      verifyPasswordResetOtp: vi.fn(() => of({ message: 'Password reset successfully.' })),
     };
     login = authService.login;
     forgotPassword = authService.forgotPassword;
+    requestPasswordResetOtp = authService.requestPasswordResetOtp;
+    verifyPasswordResetOtp = authService.verifyPasswordResetOtp;
 
     await TestBed.configureTestingModule({
       declarations: [LoginComponent],
@@ -111,13 +119,16 @@ describe('LoginComponent', () => {
     component.isPatientLogin = true;
     component.openForgotPassword();
     component.resetIdentifier = 'patient1';
+    component.resetOtp = '123456';
+    component.otpRequested.set(true);
     component.resetNewPassword = 'new-patient-password';
     component.resetPasswordConfirmation = 'new-patient-password';
 
     component.submitPasswordReset();
 
-    expect(forgotPassword).toHaveBeenCalledWith(
+    expect(verifyPasswordResetOtp).toHaveBeenCalledWith(
       'patient1',
+      '123456',
       'new-patient-password',
       'PATIENT',
     );
@@ -133,6 +144,7 @@ describe('LoginComponent', () => {
     component.submitPasswordReset();
 
     expect(forgotPassword).not.toHaveBeenCalled();
+    expect(verifyPasswordResetOtp).not.toHaveBeenCalled();
     expect(component.errorMessage()).toBe('Passwords do not match.');
   });
 
@@ -140,16 +152,31 @@ describe('LoginComponent', () => {
     component.openForgotPassword();
     component.resetRole = 'ADMIN';
     component.resetIdentifier = 'admin';
+    component.resetOtp = '123456';
+    component.otpRequested.set(true);
     component.resetNewPassword = 'new-admin-password';
     component.resetPasswordConfirmation = 'new-admin-password';
 
     component.submitPasswordReset();
 
-    expect(forgotPassword).toHaveBeenCalledWith(
+    expect(verifyPasswordResetOtp).toHaveBeenCalledWith(
       'admin',
+      '123456',
       'new-admin-password',
       'ADMIN',
     );
+  });
+
+  it('requests an OTP and shows the generic valid-account message', () => {
+    component.openForgotPassword();
+    component.resetIdentifier = 'patient1';
+    component.resetRole = 'PATIENT';
+
+    component.requestPasswordResetOtp();
+
+    expect(requestPasswordResetOtp).toHaveBeenCalledWith('patient1', 'PATIENT');
+    expect(component.otpRequested()).toBe(true);
+    expect(component.resetSuccessMessage()).toContain('If this is a valid account');
   });
 
   it('shows a clear message for invalid credentials', async () => {

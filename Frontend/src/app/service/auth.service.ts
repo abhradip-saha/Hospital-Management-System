@@ -40,6 +40,30 @@ export class AuthService {
     });
   }
 
+  requestPasswordResetOtp(
+    usernameOrEmail: string,
+    role: 'PATIENT' | 'DOCTOR' | 'ADMIN' | 'MEDICINE',
+  ): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(`${this.authUrl}/forgot-password/request-otp`, {
+      usernameOrEmail,
+      role,
+    });
+  }
+
+  verifyPasswordResetOtp(
+    usernameOrEmail: string,
+    otp: string,
+    newPassword: string,
+    role: 'PATIENT' | 'DOCTOR' | 'ADMIN' | 'MEDICINE',
+  ): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(`${this.authUrl}/forgot-password/verify-otp`, {
+      usernameOrEmail,
+      otp,
+      newPassword,
+      role,
+    });
+  }
+
   logout(): void {
     this.authSession.clear();
   }
